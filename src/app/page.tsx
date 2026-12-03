@@ -45,7 +45,7 @@ export default function LandingPage() {
               See how it works
             </Link>
           </div>
-          <p className="t-caption mt-4 text-ink-mute">
+          <p className="t-caption mt-4 text-ink-secondary">
             Demo workspace — any email signs you in. No card, no setup.
           </p>
 
@@ -57,7 +57,7 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-bad-line" />
                 <span className="h-2.5 w-2.5 rounded-full bg-warn-line" />
                 <span className="h-2.5 w-2.5 rounded-full bg-good-line" />
-                <span className="t-micro-cap ml-3 text-ink-mute">
+                <span className="t-micro-cap ml-3 text-ink-secondary">
                   venora — compliance dashboard
                 </span>
               </div>
@@ -69,7 +69,7 @@ export default function LandingPage() {
               <div className="border-t border-hairline px-6 pb-6">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="t-micro-cap uppercase text-ink-mute">
+                    <tr className="t-micro-cap uppercase text-ink-secondary">
                       <th className="py-2 font-normal">Vendor</th>
                       <th className="py-2 font-normal">Status</th>
                       <th className="py-2 text-right font-normal">Confirmed invoiced</th>
@@ -87,7 +87,7 @@ export default function LandingPage() {
             <div className="card-lift absolute -bottom-8 -right-4 hidden w-72 rounded-lg p-4 text-left sm:block lg:-right-16">
               <div className="flex items-center gap-2">
                 <span className="pill-warn">In review</span>
-                <span className="t-caption text-ink-mute">COI · Meridian</span>
+                <span className="t-caption text-ink-secondary">COI · Meridian</span>
               </div>
               <p className="t-body-md mt-2 text-ink">Renewed COI (2026–27)</p>
               <div className="mt-2 space-y-1">
@@ -107,7 +107,7 @@ export default function LandingPage() {
       {/* ── How it works: canvas-soft feature band ───────────────────── */}
       <section id="how-it-works" className="border-y border-hairline bg-canvas-soft">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="t-micro-cap uppercase text-ink-mute">How it works</p>
+          <p className="t-micro-cap uppercase text-ink-secondary">How it works</p>
           <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
             Four steps. No spreadsheet archaeology.
           </h2>
@@ -139,7 +139,10 @@ export default function LandingPage() {
       {/* ── The four states: cream interlude ─────────────────────────── */}
       <section className="bg-canvas-cream">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="t-micro-cap uppercase text-sherbet">The status model</p>
+          <div aria-hidden className="mb-4 h-1 w-10 rounded-pill bg-sherbet" />
+          <p className="t-micro-cap uppercase text-ink-secondary">
+            The status model
+          </p>
           <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
             One status per vendor. Four, total.
           </h2>
@@ -183,7 +186,7 @@ export default function LandingPage() {
             <h2 className="t-display-lg mt-3 text-on-primary">
               Extraction proposes. You dispose.
             </h2>
-            <p className="t-body-lg mt-6 text-on-primary/75">
+            <p className="t-body-lg mt-6 text-on-primary">
               Most tools guess and hope. Venora treats every parsed field as a
               proposal with a confidence score and review notes — and only a
               human apply changes a compliance record. Money is integer cents,
@@ -202,17 +205,19 @@ export default function LandingPage() {
                     aria-hidden
                     className="mt-1.5 inline-block h-2 w-2 shrink-0 rotate-45 rounded-[2px] bg-primary-soft"
                   />
-                  <span className="t-body-md text-on-primary/85">{line}</span>
+                  <span className="t-body-md text-on-primary">{line}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="card-lift rounded-xl bg-navy p-6 ring-1 ring-on-primary/10">
             <div className="flex items-center justify-between">
-              <span className="t-micro-cap uppercase text-on-primary/60">
+              <span className="t-micro-cap uppercase text-on-primary/75">
                 Review queue · proposal
               </span>
-              <span className="pill-indigo">Rules</span>
+              <span className="t-micro-cap inline-flex items-center rounded-pill bg-on-primary/15 px-2.5 py-1 uppercase text-on-primary">
+              Rules
+            </span>
             </div>
             <div className="mt-4 space-y-3">
               <MockDarkField label="Invoice number" value="MF-2026-1180" />
@@ -224,7 +229,7 @@ export default function LandingPage() {
               <span className="btn-primary t-button-sm px-3 py-1.5">
                 Apply changes
               </span>
-              <span className="t-caption text-on-primary/50">
+              <span className="t-caption text-on-primary/75">
                 confidence 100%
               </span>
             </div>
@@ -270,7 +275,7 @@ function MockStat({
     <div className="card-soft flex flex-col gap-2 p-4 text-left">
       <span className={`pill ${pillClass} w-fit`}>{label}</span>
       <span className="t-display-md tnum text-ink">{value}</span>
-      {sub && <span className="t-caption text-ink-mute">{sub}</span>}
+      {sub && <span className="t-caption text-ink-secondary">{sub}</span>}
     </div>
   );
 }
@@ -302,7 +307,7 @@ function MockRow({
 function MockField({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="t-caption text-ink-mute">{label}</span>
+      <span className="t-caption text-ink-secondary">{label}</span>
       <span className="t-body-tabular text-ink">{value}</span>
     </div>
   );
@@ -319,7 +324,7 @@ function MockDarkField({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md bg-on-primary/5 px-3 py-2">
-      <span className="t-caption text-on-primary/60">{label}</span>
+      <span className="t-caption text-on-primary/75">{label}</span>
       <span className={`${tnum ? 't-body-tabular' : 't-body-md'} text-on-primary`}>
         {value}
       </span>
@@ -330,7 +335,7 @@ function MockDarkField({
 function StepCard({ n, title, body }: { n: string; title: string; body: string }) {
   return (
     <div className="card p-6">
-      <span className="t-display-md tnum text-primary-subdued">{n}</span>
+      <span className="t-display-md tnum text-primary-deep">{n}</span>
       <h3 className="t-heading-md mt-3 text-ink">{title}</h3>
       <p className="t-body-md mt-2 text-ink-secondary">{body}</p>
     </div>
