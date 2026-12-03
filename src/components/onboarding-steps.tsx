@@ -1,28 +1,31 @@
-import type { Vendor } from '@/core/types';
-import { VENDOR_CATEGORIES } from '@/core/types';
+import Link from 'next/link';
 import {
-  addVendorAction,
-  attachOnboardingDocumentAction,
+  createFirstEventAction,
   finishOnboardingAction,
   saveProfileAction,
   skipStepAction,
 } from '@/server/onboarding-actions';
-import { StatusPill } from './status-pill';
 import { SubmitButton } from './submit-button';
 
 /**
  * Onboarding wizard steps — all server components rendering plain forms
  * with server actions (progressive enhancement: no JS required). The only
- * client surface is SubmitButton's pending state. Airbnb's smoothness
- * (generous inputs, pill progress, quiet skip links) inside Stripe's
- * restraint (one filled pill, hairline cards, thin headings).
+ * client surface is SubmitButton's pending state.
+ *
+ * Steps: 0 profile → 1 first event brief (optional) → 2 done.
  */
 
-const STEP_LABELS = ['Profile', 'Vendor', 'Document', 'Done'] as const;
+const STEP_LABELS = ['Profile', 'Event', 'Done'] as const;
 
 export function ProgressRail({ step }: { step: number }) {
   return (
-    <div aria-label={`Step ${step + 1} of 4`} role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={4}>
+    <div
+      aria-label={`Step ${step + 1} of 3`}
+      role="progressbar"
+      aria-valuenow={step + 1}
+      aria-valuemin={1}
+      aria-valuemax={3}
+    >
       <div className="flex gap-2">
         {STEP_LABELS.map((label, i) => (
           <span
@@ -74,12 +77,12 @@ export function ProfileStep({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="label">Workspace / company name</span>
+          <span className="label">Company</span>
           <input
             className="input"
             name="company"
             defaultValue={company ?? ''}
-            placeholder="Acme Industrial"
+            placeholder="Acme Robotics"
             required
             maxLength={120}
           />
@@ -92,46 +95,66 @@ export function ProfileStep({
   );
 }
 
-export function VendorStep() {
+export function EventStep() {
   return (
     <div className="flex flex-col gap-6">
-      <form action={addVendorAction} className="flex flex-col gap-4">
+      <form action={createFirstEventAction} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="label">Event name</span>
+          <input
+            className="input"
+            name="name"
+            placeholder="Q1 leadership offsite"
+            required
+            minLength={2}
+            maxLength={120}
+            autoFocus
+          />
+        </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className="label">Vendor name</span>
+          <label className="flex flex-col gap-1">
+            <span className="label">First date</span>
+            <input className="input" name="dateFrom" type="date" required />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="label">Last date (optional)</span>
+            <input className="input" name="dateTo" type="date" />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="label">Headcount</span>
             <input
-              className="input"
-              name="name"
-              placeholder="Acme Industrial LLC"
+              className="input tnum"
+              name="headcount"
+              type="number"
+              min={1}
+              max={5000}
               required
-              minLength={2}
-              maxLength={120}
-              autoFocus
+              placeholder="45"
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="label">Category</span>
-            <select className="input" name="category" defaultValue="general">
-              {VENDOR_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="label">Contact email (optional)</span>
+            <span className="label">Budget (optional, £)</span>
             <input
-              className="input"
-              name="contactEmail"
-              type="email"
-              placeholder="ap@acme.example"
-              maxLength={160}
+              className="input tnum"
+              name="budget"
+              placeholder="6,000"
+              maxLength={20}
             />
           </label>
         </div>
+        <label className="flex flex-col gap-1">
+          <span className="label">Requirements (comma-separated, optional)</span>
+          <input
+            className="input"
+            name="requirements"
+            placeholder="hybrid AV, dinner option, accessible venue"
+            maxLength={240}
+          />
+        </label>
         <div>
-          <SubmitButton pendingLabel="Adding…">Add vendor &amp; continue</SubmitButton>
+          <SubmitButton pendingLabel="Creating…">
+            Create brief &amp; continue
+          </SubmitButton>
         </div>
       </form>
       <form action={skipStepAction} className="flex items-center gap-3">
@@ -143,72 +166,7 @@ export function VendorStep() {
           Skip for now
         </button>
         <span className="t-caption text-ink-mute">
-          — you can add vendors anytime from the dashboard.
-        </span>
-      </form>
-    </div>
-  );
-}
-
-export function DocumentStep({ vendors }: { vendors: Vendor[] }) {
-  if (vendors.length === 0) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="t-body-md text-ink-mute">
-          No vendors yet — nothing to attach a document to. Skip ahead and add
-          a vendor first; the upload flow lives on every vendor page.
-        </p>
-        <form action={skipStepAction}>
-          <input type="hidden" name="to" value="3" />
-          <SubmitButton pendingLabel="Skipping…">Skip to summary</SubmitButton>
-        </form>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-6">
-      <form action={attachOnboardingDocumentAction} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1">
-          <span className="label">Vendor</span>
-          <select className="input" name="vendorId" required defaultValue="">
-            <option value="" disabled>
-              Choose a vendor…
-            </option>
-            {vendors.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="label">File</span>
-          <input
-            className="input pt-1.5"
-            name="file"
-            type="file"
-            required
-            accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.eml,.md,application/pdf,image/*,text/*"
-          />
-          <span className="t-caption text-ink-mute">
-            PDFs and text are read automatically; image scans queue for manual
-            entry. Type is auto-detected.
-          </span>
-        </label>
-        <div>
-          <SubmitButton pendingLabel="Extracting…">Attach &amp; continue</SubmitButton>
-        </div>
-      </form>
-      <form action={skipStepAction} className="flex items-center gap-3">
-        <input type="hidden" name="to" value="3" />
-        <button
-          type="submit"
-          className="t-caption text-ink-mute underline-offset-2 hover:text-ink hover:underline"
-        >
-          Skip for now
-        </button>
-        <span className="t-caption text-ink-mute">
-          — uploads also live on each vendor page.
+          — browse venues first; you can brief later.
         </span>
       </form>
     </div>
@@ -216,86 +174,75 @@ export function DocumentStep({ vendors }: { vendors: Vendor[] }) {
 }
 
 export function CompleteStep({
-  vendors,
-  documents,
-  reviewCount,
+  events,
+  venues,
   name,
 }: {
-  vendors: number;
-  documents: number;
-  reviewCount: number;
+  events: number;
+  venues: number;
   name: string | null;
 }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="t-body-md text-ink-secondary">
         {name ? `${name.split(' ')[0]}, here` : 'Here'}&rsquo;s where your
-        workspace stands:
+        sourcing stands:
       </p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <SummaryTile label="Vendors" value={String(vendors)} />
-        <SummaryTile label="Documents" value={String(documents)} />
-        <SummaryTile
-          label="Awaiting review"
-          value={String(reviewCount)}
-          pill={reviewCount > 0 ? 'warn' : undefined}
-        />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SummaryTile label="Event briefs" value={String(events)} />
+        <SummaryTile label="Live venues in Manchester" value={String(venues)} />
       </div>
 
       <div className="card-soft flex flex-col gap-3 p-5">
-        <p className="t-micro-cap uppercase text-ink-mute">
-          How statuses work from here
+        <p className="t-micro-cap uppercase text-ink-secondary">
+          How the ladder works from here
         </p>
         <ul className="flex flex-col gap-2">
           {(
             [
-              ['incomplete', 'No confirmed W-9 yet.'],
-              ['action_needed', 'COI missing, unreadable, or expired.'],
-              ['expiring', 'COI expires within 30 days.'],
-              ['good', 'W-9 confirmed, COI valid beyond 30 days.'],
+              ['Sent', 'Your brief is with a venue. Our concierge team chases slow responders.'],
+              ['Quoted', 'A real price with inclusions and a validity window.'],
+              ['Booked', 'You accepted one quote — the booking is confirmed, the rest politely declined.'],
             ] as const
-          ).map(([status, text]) => (
-            <li key={status} className="flex items-center gap-3">
-              <StatusPill status={status} />
+          ).map(([stage, text]) => (
+            <li key={stage} className="flex items-center gap-3">
+              <span className="pill-indigo w-20 justify-center">{stage}</span>
               <span className="t-caption text-ink-secondary">{text}</span>
             </li>
           ))}
         </ul>
-        <p className="t-caption text-ink-mute">
-          Statuses are computed from confirmed records — and only a human apply
-          in the review queue ever changes them.
+        <p className="t-caption text-ink-secondary">
+          Expired quotations can never be accepted — validity is computed the
+          moment you look, not when the date passes.
         </p>
       </div>
 
-      <form action={finishOnboardingAction}>
-        <SubmitButton className="btn-primary w-full sm:w-auto" pendingLabel="Finishing…">
-          {reviewCount > 0
-            ? `Finish & open dashboard (${reviewCount} to review)`
-            : 'Finish & open dashboard'}
-        </SubmitButton>
-      </form>
+      <div className="flex flex-wrap gap-3">
+        <form action={finishOnboardingAction}>
+          <SubmitButton
+            className="btn-primary"
+            pendingLabel="Finishing…"
+          >
+            {events > 0
+              ? 'Finish & open dashboard'
+              : 'Finish & browse venues'}
+          </SubmitButton>
+        </form>
+        {events === 0 && (
+          <Link href="/venues" className="btn-secondary">
+            Browse venues first
+          </Link>
+        )}
+      </div>
     </div>
   );
 }
 
-function SummaryTile({
-  label,
-  value,
-  pill,
-}: {
-  label: string;
-  value: string;
-  pill?: 'warn';
-}) {
+function SummaryTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="card flex flex-col gap-1 p-4">
       <span className="t-display-md tnum text-ink">{value}</span>
-      <span className="t-caption text-ink-mute">
-        {label}
-        {pill === 'warn' && Number(value) > 0 && (
-          <span className="pill-warn ml-2">action</span>
-        )}
-      </span>
+      <span className="t-caption text-ink-secondary">{label}</span>
     </div>
   );
 }

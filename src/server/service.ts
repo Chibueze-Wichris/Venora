@@ -1,49 +1,45 @@
 /**
- * DEEP MODULE #2 — the document service.
+ * VenueService — the deep module. Owns the transaction ladder:
  *
- * Interface: seven methods covering the whole product loop —
- * intake → attach (store + extract + propose) → manual entry → review
- * (apply/reject) → dashboard → vendor detail → queue.
- * Implementation: file storage, text extraction, extractor composition,
- * field→record mapping, compliance computation, aggregation. Callers (RSC
- * pages, server actions, tests) cross one seam and learn nothing else.
+ *   brief → enquiry → quotation → (one) accepted quote → booking
  *
- * Everything is injected: store, files, extractor, clock, id generator.
- * That is what makes the loop testable end-to-end with stubs (SKILL.md:
- * accept dependencies, don't create them).
+ * Every status change flows through here and through the pure guards in
+ * `core/booking.ts`; stores and adapters know nothing about the ladder.
+ * Read-time derivations (quote expiry, dashboard aggregates) follow the
+ * same discipline as the pre-pivot compliance engine: derived, never
+ * stored, so state can't go stale between writes.
+ *
+ * Accepting a quote is the pivotal transaction and happens atomically in
+ * `acceptQuote`: booking created (terms snapshotted), enquiry → booked,
+ * sibling enquiries → declined, event → awarded.
  */
 
-import { randomUUID } from 'node:crypto';
+import {
+  daysBetween,
+  todayISO,
+} from '@/core/dates';
+import {
+  canAcceptQuote,
+  canSubmitEnquiry,
+  canTransitionEnquiry,
+  effectiveQuoteStatus,
+  quoteIsExpired,
+} from '@/core/booking';
+import { filterVenues, sortVenues, type VenueFilter, type VenueSort } from '@/core/venues';
 import type {
-  ComplianceRecord,
-  ComplianceReport,
-  ComplianceStatus,
-  DocumentType,
-  ExtractedFields,
-  ExtractionProposal,
-  NewVendor,
-  RecordKind,
-  Vendor,
-  VendorDocument,
+  Booking,
+  Enquiry,
+  EventBrief,
+  NewEvent,
+  NewVenue,
+  Quote,
+  Venue,
 } from '@/core/types';
-import { DOCUMENT_TYPE_LABELS } from '@/core/types';
-import { computeCompliance } from '@/core/compliance';
-import { todayISO } from '@/core/dates';
-import { detectDocType } from '@/core/extract/rules';
-import { normalizeExtraction } from '@/core/extract/normalize';
-import type { FileStore, VenoraStore } from './ports';
-import type { ExtractorPort } from './ports';
-import { extractTextFromUpload } from './text';
+import type { MarketplaceStore } from './ports';
 
 export class ServiceError extends Error {
   constructor(
-    public readonly code:
-      | 'name_required'
-      | 'vendor_not_found'
-      | 'document_not_found'
-      | 'proposal_not_found'
-      | 'proposal_already_applied'
-      | 'no_fields',
+    public readonly code: string,
     message?: string,
   ) {
     super(message ?? code);
@@ -51,440 +47,360 @@ export class ServiceError extends Error {
   }
 }
 
-export interface ServiceDeps {
-  store: VenoraStore;
-  files: FileStore;
-  extractor: ExtractorPort;
-  now?: () => Date;
-  id?: () => string;
+export interface VenueServiceDeps {
+  store: MarketplaceStore;
+  /** Injectable clock for tests; defaults to the real UTC day. */
+  today?: () => string;
 }
 
-// ── helpers (private to the implementation, per SKILL.md) ──────────────
-
-function pickDefined<T extends Record<string, unknown>>(obj: T): T {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value === undefined || value === null) continue;
-    if (typeof value === 'string' && !value.trim()) continue;
-    out[key] = value;
-  }
-  return out as T;
+export interface EnquiryWithVenue {
+  enquiry: Enquiry;
+  venue: Venue | null;
+  quotes: Quote[];
 }
 
-function extensionFromFilename(filename: string): string {
-  const m = filename.match(/\.[A-Za-z0-9]{1,8}$/);
-  return m ? m[0].toLowerCase() : '';
+export interface EventWithEnquiries {
+  event: EventBrief;
+  enquiries: EnquiryWithVenue[];
 }
 
-function extensionFromContentType(contentType: string): string {
-  if (/pdf/i.test(contentType)) return '.pdf';
-  if (/^image\/png/i.test(contentType)) return '.png';
-  if (/^image\/jpe?g/i.test(contentType)) return '.jpg';
-  if (/^image\//i.test(contentType)) return '.img';
-  if (/text\/plain/i.test(contentType)) return '.txt';
-  return '';
+export interface OrganiserDashboard {
+  events: EventBrief[];
+  enquiries: Enquiry[];
+  /** Fresh sent quotes across the organiser's events — decisions pending. */
+  openQuotes: Quote[];
+  bookings: Booking[];
 }
 
-function titleFromFilename(filename: string): string {
-  // Underscores humanise; dashes survive (invoice numbers like MF-2026-1180).
-  const base = filename.replace(/\.[A-Za-z0-9]{1,8}$/, '').replace(/_+/g, ' ');
-  return base.trim().replace(/\s{2,}/g, ' ').slice(0, 120);
-}
+export class VenueService {
+  private store: MarketplaceStore;
+  private today: () => string;
 
-/**
- * Confirmed-fields → compliance record mapping. Returns null when the
- * confirmed fields cannot evidence a record of any kind (e.g. an "other"
- * document, or a COI without an expiry).
- */
-export function recordsForProposal(
-  docType: DocumentType,
-  fields: ExtractedFields,
-): { kind: RecordKind; value: Record<string, unknown> } | null {
-  switch (docType) {
-    case 'w9': {
-      const value = pickDefined({
-        ein: fields.ein,
-        businessName: fields.businessName,
-        federalTaxType: fields.federalTaxType,
-      });
-      if (Object.keys(value).length === 0) return null;
-      return { kind: 'w9', value };
-    }
-    case 'coi': {
-      if (typeof fields.expirationDate !== 'string') return null;
-      const value = pickDefined({
-        expirationDate: fields.expirationDate,
-        insurer: fields.insurer,
-        policyNumber: fields.policyNumber,
-        effectiveDate: fields.effectiveDate,
-        eachOccurrenceLimitCents: fields.eachOccurrenceLimitCents,
-      });
-      return { kind: 'coi', value };
-    }
-    case 'invoice': {
-      if (
-        typeof fields.totalCents !== 'number' &&
-        typeof fields.invoiceNumber !== 'string'
-      ) {
-        return null;
-      }
-      const value = pickDefined({
-        invoiceNumber: fields.invoiceNumber,
-        invoiceDate: fields.invoiceDate,
-        dueDate: fields.dueDate,
-        totalCents: fields.totalCents,
-        currency: fields.currency,
-        vendorName: fields.vendorName,
-      });
-      return { kind: 'invoice', value };
-    }
-    case 'bank_letter': {
-      if (typeof fields.bankName !== 'string') return null;
-      const value = pickDefined({
-        bankName: fields.bankName,
-        accountLast4: fields.accountLast4,
-        routingNumber: fields.routingNumber,
-      });
-      return { kind: 'bank', value };
-    }
-    case 'other':
-      return null;
-  }
-}
-
-// ── read-model shapes returned to the UI ───────────────────────────────
-
-export interface VendorSummary {
-  vendor: Vendor;
-  report: ComplianceReport;
-  documentCount: number;
-  awaitingReview: number;
-}
-
-export interface DashboardData {
-  vendors: VendorSummary[];
-  counts: Record<ComplianceStatus, number>;
-  reviewCount: number;
-  totals: { vendors: number; documents: number; confirmedRecords: number };
-}
-
-export interface ReviewQueueItem {
-  document: VendorDocument;
-  vendor: Vendor;
-  proposal: ExtractionProposal | null;
-}
-
-export interface VendorDetail {
-  vendor: Vendor;
-  report: ComplianceReport;
-  documents: VendorDocument[];
-  /** Latest unapplied-or-applied proposal per document, keyed by document id. */
-  proposalsByDocument: Map<string, ExtractionProposal>;
-  records: ComplianceRecord[];
-}
-
-export interface AttachResult {
-  document: VendorDocument;
-  proposal: ExtractionProposal | null;
-  textExtracted: boolean;
-}
-
-// ── the service ────────────────────────────────────────────────────────
-
-export class DocumentService {
-  private store: VenoraStore;
-  private files: FileStore;
-  private extractor: ExtractorPort;
-  private now: () => Date;
-  private id: () => string;
-
-  constructor(deps: ServiceDeps) {
+  constructor(deps: VenueServiceDeps) {
     this.store = deps.store;
-    this.files = deps.files;
-    this.extractor = deps.extractor;
-    this.now = deps.now ?? (() => new Date());
-    this.id = deps.id ?? (() => randomUUID());
+    this.today = deps.today ?? todayISO;
   }
 
-  // ── writes ───────────────────────────────────────────────────────────
+  // ── marketplace reads ────────────────────────────────────────────────
 
-  async intakeVendor(input: NewVendor): Promise<Vendor> {
-    if (!input.name || !input.name.trim()) {
-      throw new ServiceError('name_required');
+  async directory(
+    filter: VenueFilter = {},
+    by: VenueSort = 'name',
+  ): Promise<Venue[]> {
+    const venues = await this.store.listVenues();
+    return sortVenues(filterVenues(venues, filter), by);
+  }
+
+  async venue(id: string): Promise<Venue | null> {
+    return this.store.getVenue(id);
+  }
+
+  // ── concierge supply writes ──────────────────────────────────────────
+
+  async addVenue(input: NewVenue): Promise<Venue> {
+    if (!input.name?.trim()) throw new ServiceError('name_required');
+    if (input.dayRateCents < 0) throw new ServiceError('bad_rate');
+    const rooms =
+      input.capacityTheatre + input.capacityClassroom + input.capacityStanding;
+    if (rooms <= 0) throw new ServiceError('capacity_required');
+    return this.store.createVenue(input);
+  }
+
+  // ── event briefs ─────────────────────────────────────────────────────
+
+  async createEvent(input: NewEvent): Promise<EventBrief> {
+    const name = input.name?.trim() ?? '';
+    if (!name) throw new ServiceError('name_required');
+    if (!input.organiserEmail?.trim()) throw new ServiceError('no_session');
+    if (!Number.isInteger(input.headcount) || input.headcount < 1) {
+      throw new ServiceError('headcount_required');
     }
-    return this.store.createVendor(input);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dateFrom)) {
+      throw new ServiceError('bad_dates');
+    }
+    if (
+      input.dateTo &&
+      daysBetween(input.dateFrom, input.dateTo) < 0
+    ) {
+      throw new ServiceError('bad_dates');
+    }
+    if (daysBetween(this.today(), input.dateFrom) < 0) {
+      throw new ServiceError('event_in_past');
+    }
+    return this.store.createEvent({ ...input, name });
   }
 
-  async attachDocument(input: {
-    vendorId: string;
-    docType: DocumentType | 'auto';
-    title?: string;
-    filename: string;
-    contentType: string;
-    bytes: Uint8Array;
-  }): Promise<AttachResult> {
-    const vendor = await this.store.getVendor(input.vendorId);
-    if (!vendor) throw new ServiceError('vendor_not_found');
+  async organiserEvents(organiserEmail: string): Promise<EventBrief[]> {
+    return this.store.listEvents(organiserEmail.toLowerCase());
+  }
 
-    const text = await extractTextFromUpload(input.contentType, input.bytes);
-    const docType: DocumentType =
-      input.docType === 'auto' ? detectDocType(text) ?? 'other' : input.docType;
+  // ── the ladder ───────────────────────────────────────────────────────
 
-    const documentId = this.id();
-    const ext =
-      extensionFromFilename(input.filename) ||
-      extensionFromContentType(input.contentType);
-    const storagePath = `${input.vendorId}/${documentId}${ext}`;
-    await this.files.put(storagePath, input.bytes, input.contentType);
+  async submitEnquiry(input: {
+    eventId: string;
+    venueId: string;
+    message?: string | null;
+    actorEmail?: string;
+  }): Promise<Enquiry> {
+    const event = await this.store.getEvent(input.eventId);
+    if (!event) throw new ServiceError('event_not_found');
+    this.assertOrganiser(event, input.actorEmail);
+    const venue = await this.store.getVenue(input.venueId);
+    if (!venue) throw new ServiceError('venue_not_found');
 
-    let document = await this.store.createDocument({
-      vendorId: input.vendorId,
-      docType,
-      title:
-        input.title?.trim() ||
-        titleFromFilename(input.filename) ||
-        DOCUMENT_TYPE_LABELS[docType],
-      storagePath,
-      contentType: input.contentType,
-      sizeBytes: input.bytes.byteLength,
-      status: 'pending',
+    const existing = await this.store.listEnquiries({ eventId: event.id });
+    const guard = canSubmitEnquiry({
+      event,
+      venue,
+      existing,
+      today: this.today(),
     });
+    if (!guard.ok) throw new ServiceError(guard.code);
 
-    const result = await this.extractor.extract(
-      {
-        docType,
-        filename: input.filename,
-        contentType: input.contentType,
-        bytes: input.bytes,
-        text,
-      },
-      { vendorName: vendor.name, today: todayISO(this.now()) },
-    );
-
-    let proposal: ExtractionProposal | null = null;
-    if (result) {
-      proposal = await this.store.createProposal({
-        documentId: document.id,
-        source: result.source,
-        fields: result.fields,
-        confidence: result.confidence,
-        notes: result.notes,
-      });
-      document =
-        (await this.store.updateDocument(document.id, { status: 'review' })) ??
-        document;
-    }
-
-    return { document, proposal, textExtracted: text !== null };
-  }
-
-  /** Human-typed fields for a document the machines could not read. */
-  async createManualProposal(
-    documentId: string,
-    fields: ExtractedFields,
-  ): Promise<ExtractionProposal> {
-    const document = await this.store.getDocument(documentId);
-    if (!document) throw new ServiceError('document_not_found');
-    const clean = pickDefined({ ...fields });
-    if (Object.keys(clean).length === 0) {
-      throw new ServiceError('no_fields');
-    }
-    const normalized = normalizeExtraction(
-      document.docType,
-      { fields: clean, evidence: [] },
-      { today: todayISO(this.now()) },
-    );
-    const proposal = await this.store.createProposal({
-      documentId,
-      source: 'manual',
-      fields: normalized.fields,
-      confidence: Math.max(normalized.confidence, 0.9),
-      notes: [...normalized.notes, 'manually_entered'],
+    return this.store.createEnquiry({
+      eventId: event.id,
+      venueId: venue.id,
+      message: input.message ?? null,
     });
-    if (document.status === 'pending') {
-      await this.store.updateDocument(documentId, { status: 'review' });
-    }
-    return proposal;
   }
 
-  async applyReview(input: {
-    proposalId: string;
-    /** Human edits win over the proposal's fields. */
-    fields?: ExtractedFields;
-    accept?: boolean;
+  async sendQuote(input: {
+    enquiryId: string;
+    priceCents: number;
+    validUntil: string;
+    inclusions?: string | null;
+    notes?: string | null;
+  }): Promise<{ quote: Quote; enquiry: Enquiry }> {
+    const enquiry = await this.store.getEnquiry(input.enquiryId);
+    if (!enquiry) throw new ServiceError('enquiry_not_found');
+    if (enquiry.status !== 'sent') {
+      throw new ServiceError('enquiry_not_quoteable');
+    }
+    if (!Number.isInteger(input.priceCents) || input.priceCents <= 0) {
+      throw new ServiceError('bad_amount');
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.validUntil)) {
+      throw new ServiceError('bad_dates');
+    }
+    if (daysBetween(this.today(), input.validUntil) < 0) {
+      throw new ServiceError('bad_dates');
+    }
+
+    const quote = await this.store.createQuote({
+      enquiryId: enquiry.id,
+      venueId: enquiry.venueId,
+      priceCents: input.priceCents,
+      inclusions: input.inclusions ?? null,
+      validUntil: input.validUntil,
+      notes: input.notes ?? null,
+      status: 'sent',
+    });
+    const updated = await this.store.updateEnquiry(enquiry.id, {
+      status: 'quoted',
+    });
+    return { quote, enquiry: updated ?? enquiry };
+  }
+
+  /**
+   * The pivotal transaction: accept one quote → booking confirmed with
+   * terms snapshotted, enquiry booked, siblings declined, event awarded.
+   * `actorEmail` (when given) must own the event — ownership is a data
+   * invariant, so it lives here rather than in the UI layer.
+   */
+  async acceptQuote(input: {
+    quoteId: string;
+    actorEmail?: string;
   }): Promise<{
-    proposal: ExtractionProposal;
-    document: VendorDocument;
-    records: ComplianceRecord[];
+    booking: Booking;
+    enquiry: Enquiry;
+    event: EventBrief;
+    declinedSiblings: number;
   }> {
-    const accept = input.accept !== false;
-    const proposal = await this.store.getProposal(input.proposalId);
-    if (!proposal) throw new ServiceError('proposal_not_found');
-    if (proposal.appliedAt) throw new ServiceError('proposal_already_applied');
-    const document = await this.store.getDocument(proposal.documentId);
-    if (!document) throw new ServiceError('document_not_found');
+    const quote = await this.store.getQuote(input.quoteId);
+    if (!quote) throw new ServiceError('quote_not_found');
+    const enquiry = await this.store.getEnquiry(quote.enquiryId);
+    if (!enquiry) throw new ServiceError('enquiry_not_found');
+    const event = await this.store.getEvent(enquiry.eventId);
+    if (!event) throw new ServiceError('event_not_found');
+    this.assertOrganiser(event, input.actorEmail);
 
-    if (!accept) {
-      const failed = await this.store.updateDocument(document.id, {
-        status: 'failed',
-      });
-      return { proposal, document: failed ?? document, records: [] };
+    if (quoteIsExpired(quote, this.today())) {
+      throw new ServiceError('quote_expired');
+    }
+    if (!canAcceptQuote(quote, enquiry, this.today())) {
+      throw new ServiceError('quote_not_acceptable');
     }
 
-    const merged = pickDefined({
-      ...proposal.fields,
-      ...(input.fields ?? {}),
-    });
-    const spec = recordsForProposal(document.docType, merged);
-
-    const records: ComplianceRecord[] = [];
-    if (spec) {
-      records.push(
-        await this.store.createRecord({
-          vendorId: document.vendorId,
-          kind: spec.kind,
-          value: spec.value,
-          documentId: document.id,
-        }),
-      );
-    }
-
-    const applied = await this.store.markProposalApplied(proposal.id);
-    const accepted = await this.store.updateDocument(document.id, {
-      status: 'accepted',
-    });
-    return {
-      proposal: applied ?? proposal,
-      document: accepted ?? document,
-      records,
-    };
-  }
-
-  async removeVendor(id: string): Promise<boolean> {
-    const documents = await this.store.listDocuments(id);
-    const removed = await this.store.deleteVendor(id);
-    if (removed) {
-      for (const doc of documents) {
-        await this.files.remove(doc.storagePath).catch(() => undefined);
-      }
-    }
-    return removed;
-  }
-
-  // ── reads ────────────────────────────────────────────────────────────
-
-  async dashboard(): Promise<DashboardData> {
-    const [vendors, documents, records] = await Promise.all([
-      this.store.listVendors(),
-      this.store.listDocuments(),
-      this.store.listRecords(),
-    ]);
-
-    const docsByVendor = new Map<string, VendorDocument[]>();
-    for (const doc of documents) {
-      const list = docsByVendor.get(doc.vendorId) ?? [];
-      list.push(doc);
-      docsByVendor.set(doc.vendorId, list);
-    }
-    const recordsByVendor = new Map<string, ComplianceRecord[]>();
-    for (const record of records) {
-      const list = recordsByVendor.get(record.vendorId) ?? [];
-      list.push(record);
-      recordsByVendor.set(record.vendorId, list);
-    }
-
-    const now = this.now();
-    const vendorSummaries: VendorSummary[] = vendors.map((vendor) => {
-      const vendorDocs = docsByVendor.get(vendor.id) ?? [];
-      const vendorRecords = recordsByVendor.get(vendor.id) ?? [];
-      const report = computeCompliance({
-        documents: vendorDocs,
-        records: vendorRecords,
-        now,
-      });
-      return {
-        vendor,
-        report,
-        documentCount: vendorDocs.length,
-        awaitingReview: vendorDocs.filter(
-          (d) => d.status === 'pending' || d.status === 'review',
-        ).length,
-      };
+    const booking = await this.store.createBooking({
+      eventId: event.id,
+      venueId: quote.venueId,
+      enquiryId: enquiry.id,
+      quoteId: quote.id,
+      dateFrom: event.dateFrom,
+      dateTo: event.dateTo,
+      headcount: event.headcount,
+      priceCents: quote.priceCents,
+      status: 'confirmed',
     });
 
-    const counts: Record<ComplianceStatus, number> = {
-      good: 0,
-      expiring: 0,
-      action_needed: 0,
-      incomplete: 0,
-    };
-    for (const summary of vendorSummaries) counts[summary.report.status] += 1;
+    await this.store.updateEnquiry(enquiry.id, { status: 'booked' });
+    await this.store.updateQuote(quote.id, { status: 'accepted' });
 
-    const reviewCount = documents.filter(
-      (d) => d.status === 'pending' || d.status === 'review',
-    ).length;
+    // Siblings: everything else live on this event is politely declined.
+    const siblings = (await this.store.listEnquiries({ eventId: event.id })).filter(
+      (e) => e.id !== enquiry.id && canTransitionEnquiry(e.status, 'declined'),
+    );
+    for (const sibling of siblings) {
+      await this.store.updateEnquiry(sibling.id, { status: 'declined' });
+    }
+
+    await this.store.updateEvent(event.id, { status: 'awarded' });
 
     return {
-      vendors: vendorSummaries,
-      counts,
-      reviewCount,
-      totals: {
-        vendors: vendors.length,
-        documents: documents.length,
-        confirmedRecords: records.length,
-      },
+      booking,
+      enquiry: (await this.store.getEnquiry(enquiry.id))!,
+      event: (await this.store.getEvent(event.id))!,
+      declinedSiblings: siblings.length,
     };
   }
 
-  async reviewQueue(): Promise<ReviewQueueItem[]> {
-    const [documents, vendors, proposals] = await Promise.all([
-      this.store.listDocuments(),
-      this.store.listVendors(),
-      this.store.listProposals({ applied: false }),
-    ]);
-    const vendorById = new Map(vendors.map((v) => [v.id, v]));
-    const proposalByDocument = new Map<string, ExtractionProposal>();
-    for (const proposal of proposals) {
-      // listProposals is newest-first: keep the latest unapplied proposal.
-      if (!proposalByDocument.has(proposal.documentId)) {
-        proposalByDocument.set(proposal.documentId, proposal);
-      }
+  async declineQuote(input: {
+    quoteId: string;
+    actorEmail?: string;
+  }): Promise<Quote> {
+    const quote = await this.store.getQuote(input.quoteId);
+    if (!quote) throw new ServiceError('quote_not_found');
+    const ownerEvent = await this.store.getEvent(
+      (await this.store.getEnquiry(quote.enquiryId))?.eventId ?? '',
+    );
+    if (ownerEvent) this.assertOrganiser(ownerEvent, input.actorEmail);
+    const effective = effectiveQuoteStatus(quote, this.today());
+    if (effective !== 'sent') throw new ServiceError('quote_not_declinable');
+
+    const updated = await this.store.updateQuote(quote.id, {
+      status: 'declined',
+    });
+    const enquiry = await this.store.getEnquiry(quote.enquiryId);
+    if (enquiry && canTransitionEnquiry(enquiry.status, 'declined')) {
+      await this.store.updateEnquiry(enquiry.id, { status: 'declined' });
     }
-    const items: ReviewQueueItem[] = [];
-    for (const document of documents) {
-      if (document.status !== 'pending' && document.status !== 'review') {
-        continue;
-      }
-      const vendor = vendorById.get(document.vendorId);
-      if (!vendor) continue;
-      items.push({
-        document,
-        vendor,
-        proposal: proposalByDocument.get(document.id) ?? null,
-      });
-    }
-    return items;
+    return updated ?? quote;
   }
 
-  async vendorDetail(id: string): Promise<VendorDetail | null> {
-    const vendor = await this.store.getVendor(id);
-    if (!vendor) return null;
-    const [documents, records, proposals] = await Promise.all([
-      this.store.listDocuments(id),
-      this.store.listRecords(id),
-      this.store.listProposals(),
-    ]);
-    const report = computeCompliance({
-      documents,
-      records,
-      now: this.now(),
-    });
-    const proposalsByDocument = new Map<string, ExtractionProposal>();
-    for (const proposal of proposals) {
-      if (!proposalsByDocument.has(proposal.documentId)) {
-        proposalsByDocument.set(proposal.documentId, proposal);
-      }
+  async withdrawEnquiry(input: {
+    enquiryId: string;
+    actorEmail?: string;
+  }): Promise<Enquiry> {
+    const enquiry = await this.store.getEnquiry(input.enquiryId);
+    if (!enquiry) throw new ServiceError('enquiry_not_found');
+    const event = await this.store.getEvent(enquiry.eventId);
+    if (event) this.assertOrganiser(event, input.actorEmail);
+    if (!canTransitionEnquiry(enquiry.status, 'withdrawn')) {
+      throw new ServiceError('not_withdrawable');
     }
-    return { vendor, report, documents, proposalsByDocument, records };
+    const updated = await this.store.updateEnquiry(enquiry.id, {
+      status: 'withdrawn',
+    });
+    return updated ?? enquiry;
+  }
+
+  async cancelBooking(input: { bookingId: string }): Promise<Booking> {
+    const booking = await this.store.getBooking(input.bookingId);
+    if (!booking) throw new ServiceError('booking_not_found');
+    if (booking.status !== 'confirmed') {
+      throw new ServiceError('booking_not_cancellable');
+    }
+    const updated = await this.store.updateBooking(booking.id, {
+      status: 'cancelled',
+    });
+    // The deal is off: the enquiry returns to the declined end of the ladder.
+    const enquiry = await this.store.getEnquiry(booking.enquiryId);
+    if (enquiry && canTransitionEnquiry(enquiry.status, 'declined')) {
+      await this.store.updateEnquiry(enquiry.id, { status: 'declined' });
+    }
+    return updated ?? booking;
+  }
+
+  private assertOrganiser(
+    event: EventBrief,
+    actorEmail: string | undefined,
+  ): void {
+    if (!actorEmail) return;
+    if (event.organiserEmail.toLowerCase() !== actorEmail.toLowerCase()) {
+      throw new ServiceError('forbidden');
+    }
+  }
+
+  // ── read-optimised views (the reason the service exists) ────────────
+
+  async enquiriesForEvent(eventId: string): Promise<EnquiryWithVenue[]> {
+    const enquiries = await this.store.listEnquiries({ eventId });
+    const quotes = await this.store.listQuotes();
+    const out: EnquiryWithVenue[] = [];
+    for (const enquiry of enquiries) {
+      out.push({
+        enquiry,
+        venue: await this.store.getVenue(enquiry.venueId),
+        quotes: quotes.filter((q) => q.enquiryId === enquiry.id),
+      });
+    }
+    return out;
+  }
+
+  async organiserDashboard(organiserEmail: string): Promise<OrganiserDashboard> {
+    const events = await this.store.listEvents(organiserEmail.toLowerCase());
+    const eventIds = new Set(events.map((e) => e.id));
+    const allEnquiries = await this.store.listEnquiries();
+    const enquiries = allEnquiries.filter((n) => eventIds.has(n.eventId));
+    const allQuotes = await this.store.listQuotes();
+    const enquiryIds = new Set(enquiries.map((n) => n.id));
+    const today = this.today();
+    const openQuotes = allQuotes.filter(
+      (q) =>
+        enquiryIds.has(q.enquiryId) && effectiveQuoteStatus(q, today) === 'sent',
+    );
+    const allBookings = await this.store.listBookings();
+    const bookings = allBookings.filter(
+      (b) => eventIds.has(b.eventId) && b.status === 'confirmed',
+    );
+    return { events, enquiries, openQuotes, bookings };
+  }
+
+  async consoleForVenue(venueId: string): Promise<{
+    venue: Venue | null;
+    enquiries: (EnquiryWithVenue & { event: EventBrief | null })[];
+    bookings: Booking[];
+  }> {
+    const venue = await this.store.getVenue(venueId);
+    const enquiries = await this.store.listEnquiries({ venueId });
+    const quotes = await this.store.listQuotes({ venueId });
+    const enriched: (EnquiryWithVenue & { event: EventBrief | null })[] = [];
+    for (const enquiry of enquiries) {
+      enriched.push({
+        enquiry,
+        venue,
+        event: await this.store.getEvent(enquiry.eventId),
+        quotes: quotes.filter((q) => q.enquiryId === enquiry.id),
+      });
+    }
+    const bookings = await this.store.listBookings({ venueId });
+    return { venue, enquiries: enriched, bookings };
+  }
+
+  async conciergeQueue(): Promise<{
+    venues: Venue[];
+    events: EventBrief[];
+    enquiries: Enquiry[];
+    quotes: Quote[];
+    bookings: Booking[];
+  }> {
+    const [venues, events, enquiries, quotes, bookings] = await Promise.all([
+      this.store.listVenues(),
+      this.store.listEvents(),
+      this.store.listEnquiries(),
+      this.store.listQuotes(),
+      this.store.listBookings(),
+    ]);
+    return { venues, events, enquiries, quotes, bookings };
   }
 }

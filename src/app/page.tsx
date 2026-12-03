@@ -1,22 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MeshBackdrop } from '@/components/mesh-backdrop';
-import { StatusPill } from '@/components/status-pill';
-import { EXPIRY_WARN_DAYS } from '@/core/compliance';
 import { formatCents } from '@/core/money';
+import { VENUE_KIND_LABELS, type VenueKind } from '@/core/types';
 
 export const metadata: Metadata = {
-  title: 'Venora — Know your vendors before you pay them',
+  title: 'Venora — Find the right room in Manchester',
   description:
-    'Venora tracks W-9s, certificates of insurance, and invoices, extracts the fields that matter, and keeps every vendor in one of four compliance states. Nothing changes without a human apply.',
+    'Venora connects corporate event organisers with hotels, conference centres, restaurants, and creative spaces. Brief your event, receive quotations, book with confidence — a human closes every transaction.',
 };
 
 /**
- * Marketing landing page — Stripe's marketing system applied to Venora:
- * gradient-mesh hero (the signature depth medium), thin 300-weight display
- * type with negative tracking, ONE filled indigo pill per band, cream
- * interlude, deep-navy feature band, tnum for every numeral, and a
- * composited product-UI mockup instead of stock photography.
+ * Marketing landing page — the Stripe marketing system (contrast-hardened:
+ * see PR #5) re-pointed at venue procurement. Mesh hero, 300-weight display
+ * type, one filled pill per band, cream interlude, deep-navy thesis band,
+ * tnum on every figure, and a composited product mockup instead of stock
+ * photography: the product IS the argument.
  */
 export default function LandingPage() {
   return (
@@ -26,31 +25,30 @@ export default function LandingPage() {
         <MeshBackdrop className="pointer-events-none absolute inset-x-0 top-0 h-[420px] w-full" />
         <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pb-20 pt-24 text-center sm:pt-32">
           <p className="t-micro-cap uppercase text-ink-secondary">
-            Vendor compliance hub
+            Venue sourcing, intelligent
           </p>
           <h1 className="t-display-xxl mt-4 max-w-3xl text-ink">
-            Know your vendors before you pay them.
+            Find the right room in Manchester.
           </h1>
           <p className="t-body-lg mt-6 max-w-2xl text-ink-secondary">
-            Venora collects the paperwork that decides whether a vendor is
-            payable — W-9s, certificates of insurance, invoices — extracts the
-            fields that matter, and holds every vendor in one of four plain
-            states. Extraction proposes; humans dispose.
+            Venora connects corporate event organisers with hotels, conference
+            centres, restaurants, and creative spaces. Brief your event once —
+            venues and our concierge team respond with real quotations, and
+            you book the one that fits. A human closes every transaction.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/login" className="btn-primary">
-              Get started
+            <Link href="/venues" className="btn-primary">
+              Browse venues
             </Link>
-            <Link href="#how-it-works" className="btn-secondary">
-              See how it works
+            <Link href="/login" className="btn-secondary">
+              Post an event
             </Link>
           </div>
           <p className="t-caption mt-4 text-ink-secondary">
             Demo workspace — any email signs you in. No card, no setup.
           </p>
 
-          {/* Composited product mockup — the brand's argument is "look at
-              the actual product". Static composite, real tokens. */}
+          {/* Composited product mockup: brief → quotes → one accept. */}
           <div className="relative mt-16 w-full max-w-4xl">
             <div className="card-lift overflow-hidden rounded-xl">
               <div className="flex items-center gap-1.5 border-b border-hairline bg-canvas-soft px-4 py-2.5">
@@ -58,46 +56,50 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-warn-line" />
                 <span className="h-2.5 w-2.5 rounded-full bg-good-line" />
                 <span className="t-micro-cap ml-3 text-ink-secondary">
-                  venora — compliance dashboard
+                  venora — Q1 leadership offsite · 45 delegates
                 </span>
               </div>
-              <div className="grid gap-4 p-6 sm:grid-cols-3">
-                <MockStat label="Good standing" value="3" pill="good" />
-                <MockStat label="COI expiring" value="1" pill="warn" sub={`≤ ${EXPIRY_WARN_DAYS} days`} />
-                <MockStat label="Action needed" value="1" pill="bad" />
-              </div>
-              <div className="border-t border-hairline px-6 pb-6">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="t-micro-cap uppercase text-ink-secondary">
-                      <th className="py-2 font-normal">Vendor</th>
-                      <th className="py-2 font-normal">Status</th>
-                      <th className="py-2 text-right font-normal">Confirmed invoiced</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <MockRow name="Bluewater Logistics LLC" pill="good" money={formatCents(1380250)} />
-                    <MockRow name="Meridian Freight Co." pill="warn" money={formatCents(421500)} />
-                    <MockRow name="Northline Electrical LLC" pill="bad" money="—" />
-                  </tbody>
-                </table>
+              <div className="space-y-3 p-6 text-left">
+                <MockQuote
+                  venue="Kingsloft @ Ancoats"
+                  meta="Coworking · Ancoats · 200 cap"
+                  price={formatCents(410000)}
+                  state="Accepted"
+                  tone="good"
+                />
+                <MockQuote
+                  venue="Northgate Conference Centre"
+                  meta="Conference centre · Castlefield · 400 cap"
+                  price={formatCents(520000)}
+                  state="Declined"
+                  tone="bad"
+                />
+                <MockQuote
+                  venue="The Ashenrow Hotel"
+                  meta="Hotel · Deansgate · 350 cap"
+                  price={formatCents(380000)}
+                  state="Quoted"
+                  tone="warn"
+                />
               </div>
             </div>
-            {/* Floating review card — the human-in-the-loop moment */}
+            {/* Floating quotation card — the decision moment */}
             <div className="card-lift absolute -bottom-8 -right-4 hidden w-72 rounded-lg p-4 text-left sm:block lg:-right-16">
               <div className="flex items-center gap-2">
-                <span className="pill-warn">In review</span>
-                <span className="t-caption text-ink-secondary">COI · Meridian</span>
+                <span className="pill-warn">Quotation</span>
+                <span className="t-caption text-ink-secondary">Kingsloft</span>
               </div>
-              <p className="t-body-md mt-2 text-ink">Renewed COI (2026–27)</p>
+              <p className="t-display-md tnum mt-2 text-ink">
+                {formatCents(410000)}
+              </p>
               <div className="mt-2 space-y-1">
-                <MockField label="Expiration" value="2027-11-21" />
-                <MockField label="Insurer" value="Great Lakes Mutual" />
-                <MockField label="Confidence" value="100%" />
+                <MockField label="Window" value="Feb 10–11, 2027" />
+                <MockField label="Inclusions" value="Rooms, AV, dinner hire" />
+                <MockField label="Valid until" value="Jan 31, 2027" />
               </div>
               <div className="mt-3 flex gap-2">
-                <span className="btn-primary t-button-sm px-3 py-1.5">Apply</span>
-                <span className="btn-secondary t-button-sm px-3 py-1.5">Reject</span>
+                <span className="btn-primary t-button-sm px-3 py-1.5">Accept</span>
+                <span className="btn-secondary t-button-sm px-3 py-1.5">Decline</span>
               </div>
             </div>
           </div>
@@ -109,96 +111,85 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-6 py-24">
           <p className="t-micro-cap uppercase text-ink-secondary">How it works</p>
           <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            Four steps. No spreadsheet archaeology.
+            Four steps. No inbox archaeology.
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-4">
             <StepCard
               n="01"
-              title="Attach paperwork"
-              body="W-9s, COIs, invoices, bank letters. PDFs and text are read automatically; image scans queue for manual entry."
+              title="Brief your event"
+              body="Dates, headcount, budget, requirements — hybrid AV, catering, accessibility. One brief, posted once."
             />
             <StepCard
               n="02"
-              title="Fields get extracted"
-              body="Deterministic rules parse EINs, policy numbers, expiry dates, and totals. An optional AI layer adds vision for scans — rules remain the floor."
+              title="Venues respond"
+              body="Hotels, conference centres, restaurants, and creative spaces quote real prices. Our concierge team chases the gaps while you wait."
             />
             <StepCard
               n="03"
-              title="You review, you apply"
-              body="Every extraction lands as a proposal with confidence and notes. Nothing touches a vendor record until a human edits and applies it."
+              title="Compare side by side"
+              body="Every quotation lands in one place: price, inclusions, validity. Expired offers read as expired — nothing goes stale silently."
             />
             <StepCard
               n="04"
-              title="Status stays true"
-              body="Compliance is computed at read time from confirmed records — it can never go stale between writes, and it never lies about what you confirmed."
+              title="Accept one — booked"
+              body="Accepting confirms the booking, closes the event, and politely declines the rest. The venue takes care of you from there."
             />
           </div>
         </div>
       </section>
 
-      {/* ── The four states: cream interlude ─────────────────────────── */}
+      {/* ── Curated supply: cream interlude ──────────────────────────── */}
       <section className="bg-canvas-cream">
         <div className="mx-auto max-w-6xl px-6 py-24">
           <div aria-hidden className="mb-4 h-1 w-10 rounded-pill bg-sherbet" />
           <p className="t-micro-cap uppercase text-ink-secondary">
-            The status model
+            The supply
           </p>
           <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            One status per vendor. Four, total.
+            Six kinds of room. One standard.
           </h2>
           <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
-            A strict priority ladder — no ambiguous dashboards, no 17-state
-            workflows. Every vendor is exactly one of these, and the reasons
-            are always written out in plain language.
+            Venora is not an open directory. Every venue is curated by our
+            team — capacities verified, rates honest, facilities described in
+            plain language. If it&rsquo;s listed, it&rsquo;s bookable.
           </p>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StateCard
-              status="incomplete"
-              title="Incomplete"
-              body="No confirmed W-9 yet. Onboarding isn't finished — Venora says so until it is."
-            />
-            <StateCard
-              status="action_needed"
-              title="Action needed"
-              body="W-9 confirmed, but the COI is missing, unreadable, or expired. Do not pay this vendor."
-            />
-            <StateCard
-              status="expiring"
-              title="COI expiring"
-              body={`Insurance runs out within ${EXPIRY_WARN_DAYS} days. Time to request the renewal.`}
-            />
-            <StateCard
-              status="good"
-              title="Good standing"
-              body="W-9 confirmed and COI valid beyond the warn window. Pay with confidence."
-            />
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(Object.keys(VENUE_KIND_LABELS) as VenueKind[]).map((kind) => (
+              <div key={kind} className="card flex flex-col gap-2 p-6">
+                <span className="pill-indigo w-fit">
+                  {VENUE_KIND_LABELS[kind]}
+                </span>
+                <p className="t-caption text-ink-secondary">
+                  {KIND_BLURBS[kind]}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── Dark band: the differentiator ────────────────────────────── */}
+      {/* ── Dark band: the thesis ────────────────────────────────────── */}
       <section className="bg-navy">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">
           <div>
             <p className="t-micro-cap uppercase text-primary-subdued">
-              Human-in-the-loop by design
+              Not a directory
             </p>
             <h2 className="t-display-lg mt-3 text-on-primary">
-              Extraction proposes. You dispose.
+              Marketplace, operating software, and intelligence — one platform.
             </h2>
             <p className="t-body-lg mt-6 text-on-primary">
-              Most tools guess and hope. Venora treats every parsed field as a
-              proposal with a confidence score and review notes — and only a
-              human apply changes a compliance record. Money is integer cents,
-              dates are UTC day counts, and every number on screen uses
-              tabular figures.
+              Organisers get sourcing without the spreadsheet archaeology.
+              Venues get enquiries, quotations, and bookings in one console.
+              And every transaction sharpens the platform&rsquo;s understanding
+              of Manchester&rsquo;s supply and corporate demand.
             </p>
             <ul className="mt-8 space-y-3">
               {[
-                'Proposals carry confidence + anomaly notes (name mismatches, unreadable dates)',
-                'Edit any field before applying — your edit is what gets stored',
-                'Reject a proposal and the document is marked, nothing else changes',
-                'Manual entry for scans machines cannot read',
+                'Concierge-first: a human closes every booking until the software has earned the automation',
+                'Quotation validity is computed at read time — expired offers can never be accepted',
+                'Money is integer pence, dates are UTC day counts, every figure uses tabular numerals',
+                'Accepting one quote closes the whole ladder — no orphaned enquiries, no double-bookings',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3">
                   <span
@@ -213,24 +204,24 @@ export default function LandingPage() {
           <div className="card-lift rounded-xl bg-navy p-6 ring-1 ring-on-primary/10">
             <div className="flex items-center justify-between">
               <span className="t-micro-cap uppercase text-on-primary/75">
-                Review queue · proposal
+                Transaction ladder
               </span>
               <span className="t-micro-cap inline-flex items-center rounded-pill bg-on-primary/15 px-2.5 py-1 uppercase text-on-primary">
-              Rules
-            </span>
+                Live
+              </span>
             </div>
             <div className="mt-4 space-y-3">
-              <MockDarkField label="Invoice number" value="MF-2026-1180" />
-              <MockDarkField label="Invoice date" value="2026-11-24" />
-              <MockDarkField label="Total" value={formatCents(421500)} tnum />
-              <MockDarkField label="Issuer match" value="Meridian Freight Co. ✓" />
+              <MockDarkRow step="Brief" detail="Q1 offsite · 45 delegates · Feb 10–11" />
+              <MockDarkRow step="Enquiries" detail="3 venues · 2 responded" />
+              <MockDarkRow step="Quotations" detail={`${formatCents(380000)} – ${formatCents(520000)}`} />
+              <MockDarkRow step="Booked" detail={`Kingsloft · ${formatCents(410000)}`} money />
             </div>
             <div className="mt-5 flex items-center gap-2">
               <span className="btn-primary t-button-sm px-3 py-1.5">
-                Apply changes
+                Accept quotation
               </span>
               <span className="t-caption text-on-primary/75">
-                confidence 100%
+                closes the ladder
               </span>
             </div>
           </div>
@@ -241,14 +232,14 @@ export default function LandingPage() {
       <section className="border-t border-hairline bg-canvas">
         <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-24 text-center">
           <h2 className="t-display-lg max-w-2xl text-ink">
-            Start with one vendor tonight.
+            Start with one event.
           </h2>
           <p className="t-body-lg mt-4 max-w-xl text-ink-secondary">
-            Sign in, walk the four-step setup, and watch a real compliance
-            status emerge from real paperwork.
+            Sign in, brief your event, and watch real quotations arrive from
+            real Manchester spaces.
           </p>
           <Link href="/login" className="btn-primary mt-8">
-            Get started
+            Post an event
           </Link>
         </div>
       </section>
@@ -256,51 +247,43 @@ export default function LandingPage() {
   );
 }
 
+const KIND_BLURBS: Record<VenueKind, string> = {
+  hotel: 'Ballrooms and breakout suites for conferences that need bedrooms too.',
+  conference_centre: 'Purpose-built halls, full AV crews, and honest day rates.',
+  restaurant: 'Private dining for board dinners, launches, and working lunches.',
+  coworking: 'Flat-floor studios and hybrid-ready rooms in the city’s best buildings.',
+  gallery: 'White cubes and licensed squares for evenings that need to impress.',
+  warehouse: 'Rawbrick halls with rigging points for launches and showcases.',
+};
+
 /* ── Static mockup primitives (product-UI composite, not interactivity) ── */
 
-function MockStat({
-  label,
-  value,
-  pill,
-  sub,
+function MockQuote({
+  venue,
+  meta,
+  price,
+  state,
+  tone,
 }: {
-  label: string;
-  value: string;
-  pill: 'good' | 'warn' | 'bad';
-  sub?: string;
+  venue: string;
+  meta: string;
+  price: string;
+  state: string;
+  tone: 'good' | 'warn' | 'bad';
 }) {
   const pillClass =
-    pill === 'good' ? 'pill-good' : pill === 'warn' ? 'pill-warn' : 'pill-bad';
+    tone === 'good' ? 'pill-good' : tone === 'warn' ? 'pill-warn' : 'pill-bad';
   return (
-    <div className="card-soft flex flex-col gap-2 p-4 text-left">
-      <span className={`pill ${pillClass} w-fit`}>{label}</span>
-      <span className="t-display-md tnum text-ink">{value}</span>
-      {sub && <span className="t-caption text-ink-secondary">{sub}</span>}
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-hairline px-4 py-3">
+      <div className="min-w-0">
+        <p className="t-body-md truncate text-ink">{venue}</p>
+        <p className="t-micro-cap truncate text-ink-secondary">{meta}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="t-body-tabular text-ink">{price}</span>
+        <span className={`pill ${pillClass}`}>{state}</span>
+      </div>
     </div>
-  );
-}
-
-function MockRow({
-  name,
-  pill,
-  money,
-}: {
-  name: string;
-  pill: 'good' | 'warn' | 'bad';
-  money: string;
-}) {
-  const pillClass =
-    pill === 'good' ? 'pill-good' : pill === 'warn' ? 'pill-warn' : 'pill-bad';
-  const label =
-    pill === 'good' ? 'Good standing' : pill === 'warn' ? 'COI expiring' : 'Action needed';
-  return (
-    <tr className="border-t border-hairline">
-      <td className="py-2.5 t-body-md text-ink">{name}</td>
-      <td className="py-2.5">
-        <span className={`pill ${pillClass}`}>{label}</span>
-      </td>
-      <td className="py-2.5 text-right t-body-tabular text-ink">{money}</td>
-    </tr>
   );
 }
 
@@ -313,20 +296,20 @@ function MockField({ label, value }: { label: string; value: string }) {
   );
 }
 
-function MockDarkField({
-  label,
-  value,
-  tnum = false,
+function MockDarkRow({
+  step,
+  detail,
+  money = false,
 }: {
-  label: string;
-  value: string;
-  tnum?: boolean;
+  step: string;
+  detail: string;
+  money?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md bg-on-primary/5 px-3 py-2">
-      <span className="t-caption text-on-primary/75">{label}</span>
-      <span className={`${tnum ? 't-body-tabular' : 't-body-md'} text-on-primary`}>
-        {value}
+      <span className="t-caption text-on-primary/75">{step}</span>
+      <span className={`${money ? 't-body-tabular' : 't-body-md'} text-on-primary`}>
+        {detail}
       </span>
     </div>
   );
@@ -338,24 +321,6 @@ function StepCard({ n, title, body }: { n: string; title: string; body: string }
       <span className="t-display-md tnum text-primary-deep">{n}</span>
       <h3 className="t-heading-md mt-3 text-ink">{title}</h3>
       <p className="t-body-md mt-2 text-ink-secondary">{body}</p>
-    </div>
-  );
-}
-
-function StateCard({
-  status,
-  title,
-  body,
-}: {
-  status: 'good' | 'expiring' | 'action_needed' | 'incomplete';
-  title: string;
-  body: string;
-}) {
-  return (
-    <div className="card flex flex-col gap-3 p-6">
-      <StatusPill status={status} />
-      <h3 className="t-heading-sm text-ink">{title}</h3>
-      <p className="t-caption text-ink-secondary">{body}</p>
     </div>
   );
 }

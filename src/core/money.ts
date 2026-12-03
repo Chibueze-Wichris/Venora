@@ -1,10 +1,11 @@
 /**
- * Pure money utilities. Cents are integers everywhere in Venora (AGENTS.md
- * §7): parsing turns `"$1,234.56"` into `123456`, formatting turns it back.
- * Floats never enter the domain.
+ * Pure money utilities. Integer pence everywhere in Venora (AGENTS.md §7):
+ * parsing turns `"£1,234.56"` into `123456`, formatting turns it back.
+ * Floats never enter the domain. The launch market is Manchester, so the
+ * display currency is GBP; the parser also accepts `$` for pasted input.
  */
 
-const MONEY_RE = /^\$?\s?(-?\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?$/;
+const MONEY_RE = /^[$£]?\s?(-?\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?$/;
 
 /**
  * Parse a money string into integer cents. Accepts `$1,234.56`, `1234.56`,
@@ -40,7 +41,7 @@ export function parseFirstMoney(
 ): number | null {
   if (!input) return null;
   const matches = String(input).match(
-    /\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?\b|\$\s?\d+(?:\.\d{1,2})?\b|\b\d{1,3}(?:,\d{3})*(?:\.\d{2})\b/g,
+    /[$£]\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?\b|[$£]\s?\d+(?:\.\d{1,2})?\b|\b\d{1,3}(?:,\d{3})*(?:\.\d{2})\b/g,
   );
   for (const candidate of matches ?? []) {
     const cents = parseMoneyToCents(candidate);
@@ -49,16 +50,16 @@ export function parseFirstMoney(
   return null;
 }
 
-/** Format cents as `$1,234.56` (negative: `-$1,234.56`). */
+/** Format pence as `£1,234.56` (negative: `-£1,234.56`). */
 export function formatCents(cents: number | null | undefined): string {
   if (cents === null || cents === undefined || !Number.isFinite(cents)) {
     return '—';
   }
   const sign = cents < 0 ? '-' : '';
   const abs = Math.abs(Math.round(cents));
-  const dollars = Math.floor(abs / 100)
+  const pounds = Math.floor(abs / 100)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const frac = String(abs % 100).padStart(2, '0');
-  return `${sign}$${dollars}.${frac}`;
+  return `${sign}£${pounds}.${frac}`;
 }

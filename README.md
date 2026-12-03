@@ -1,27 +1,41 @@
 # Venora
 
-Vendor-compliance tracking for the paperwork that decides whether you can pay
-a vendor: W-9s, certificates of insurance, invoices, and bank verification
-letters. Upload a document, Venora extracts the fields that matter, and a
-human confirms them in a review queue — nothing changes a vendor's status
-without an explicit apply.
+The intelligent venue procurement and management platform. Corporate event
+organisers brief an event once and collect real quotations from curated
+Manchester venues; venue operators run their enquiries, quotes, customers and
+bookings in the same product. Every enquiry, quotation and booking is captured
+as a transaction record — the intelligence layer that improves supply and
+demand understanding with each deal, concierge-first: manual facilitation now,
+automation once the patterns are understood.
 
-Every vendor sits in exactly one of four states, computed at read time and
-never stored:
+One connected platform, two sides:
 
-| State | Meaning |
+| Side | What it does |
 |---|---|
-| **Good standing** | W-9 confirmed, COI valid beyond the 30-day warn window |
-| **COI expiring** | COI valid but expires within 30 days |
-| **Action needed** | W-9 confirmed, but COI missing, unreadable, or expired |
-| **Incomplete** | No confirmed W-9 yet — onboarding isn't finished |
+| **Marketplace** | Discover and compare curated venues by area, kind, headcount and budget; send your brief; collect quotes; accept and book |
+| **Venue console** | Operators see their enquiry inbox, quote with price + inclusions + validity, and manage confirmed bookings |
+| **Concierge queue** | The Venora team's view of the whole pipeline — supply, demand, open enquiries, confirmed GMV — plus curated supply onboarding |
+
+The transaction ladder is explicit and enforced at the domain level:
+
+```
+Event brief ──▶ Enquiry ──▶ Quote ──▶ Booking
+   sourcing      sent       quoted     confirmed
+```
+
+Accepting one quote books the event and politely declines the organiser's
+other open quotes in the same transaction. Quote validity is computed at read
+time — an expired quotation can never be accepted, with no cron and no stored
+state to go stale.
 
 ## Stack
 
 Next.js 15 (App Router, server actions) · TypeScript · Tailwind (Stripe-
-inspired design tokens) · Supabase (Postgres + Storage) · Vercel · Vitest.
-Optional Gemini extraction behind a port, with a deterministic rules
-extractor as the floor.
+inspired design tokens) · Supabase (Postgres) · Vercel · Vitest.
+
+No paid dependencies. Demo-mode auth is an HMAC-signed session cookie (any
+valid-shaped credential signs in); swapping in Supabase Auth later means
+replacing two server actions and the middleware's verify call.
 
 ## Run it
 
@@ -30,87 +44,70 @@ npm install
 npm run dev        # http://localhost:3000 — memory store + demo seed, no env needed
 ```
 
-`npm run dev` boots against an in-memory store seeded with five vendors that
-cover all four compliance states, so the whole loop is explorable with zero
-configuration. Data persists to `.venora-data/` (gitignored).
+`npm run dev` boots against an in-memory store seeded with nine curated
+Manchester venues spanning all six kinds (hotel, conference centre,
+restaurant, coworking, gallery, warehouse) plus one worked transaction
+story, so the whole loop is explorable with zero configuration. Data
+persists to `.venora-data/marketplace.json` (gitignored).
 
-The entry point is a marketing landing page (`/`). Sign-in is demo-mode: any
-valid email plus a 6+ character password signs you in (HMAC-signed session
-cookie, no provider). New accounts walk a four-step onboarding wizard
-(`/onboarding`) that creates a real vendor and can attach a real document;
-its progress is resumable because the step cursor lives in the signed
-session.
+Set `VENORA_STORE=supabase` to run against Postgres instead (migration
+`0002_marketplace.sql`); `VENORA_SEED=off` disables seeding.
 
-| Route | What it is |
-|---|---|
-| `/` | Public landing page |
-| `/login` | Sign-in / sign-out |
-| `/onboarding` | Resumable four-step setup wizard |
-| `/dashboard` | Vendor registry + status counts |
-| `/vendors/new` · `/vendors/[id]` | Intake + detail (documents, compliance) |
-| `/review` | Human review queue (apply / reject proposals) |
+## The loop
+
+1. **Sign in** (`/login`) — demo mode: any valid email + 6-char password.
+2. **Onboard** (`/onboarding`) — resumable three-step wizard: profile →
+   first event brief → done. The step cursor lives in the signed session
+   token, so a refresh never loses place.
+3. **Browse** (`/venues`) — filter by area, kind, headcount, budget; sort by
+   name, day rate or capacity. Curated supply: no photography, typographic
+   cards, the day rate as the loudest figure.
+4. **Brief venues** — pick a venue, attach an event brief, send the enquiry.
+   Duplicates are rejected; past events and oversubscribed venues too.
+5. **Quote** (`/console`) — the venue replies with price, inclusions and a
+   validity window.
+6. **Accept & book** (`/events/[id]`) — accepting books the event, confirms
+   the booking, and declines the sibling quotes. Cancelling is an
+   operator-side operation.
+7. **Watch the pipeline** (`/dashboard`, `/admin`) — the organiser sees open
+   quotes and confirmed bookings; the concierge sees GMV and the full queue.
+
+## Money & dates
+
+All money is integer pence, displayed as GBP (`£1,234.56`). All date
+comparisons take `today` as an explicit parameter — nothing reads the clock
+inside domain logic, so the test suite is deterministic.
+
+## Routes
+
+| Route | Access | Purpose |
+|---|---|---|
+| `/` | public | Marketing landing |
+| `/venues`, `/venues/[id]` | public | Marketplace directory + venue detail |
+| `/login` | public | Demo sign-in |
+| `/onboarding` | session | Resumable setup wizard |
+| `/dashboard` | organiser | Events, open quotes, bookings |
+| `/events`, `/events/new`, `/events/[id]` | organiser | Brief creation + quote decisions |
+| `/console` | venue operator | Enquiry inbox, quoting, bookings |
+| `/admin` | concierge | Pipeline queue + curated supply form |
+
+One edge middleware guards every session route; the marketplace and landing
+stay public. In demo (memory) mode any signed-in user acts as concierge; in
+production `VENORA_CONCIERGE_EMAILS` and each venue's `operatorEmail` gate
+the console and queue.
+
+## Commands
 
 ```bash
-npm run check      # typecheck + full test suite (80 tests)
+npm run check      # tsc --noEmit && vitest run
 npm run build      # production build
-npm run start      # serve the production build
+npm run start      # next start -H 0.0.0.0 -p 3000
 ```
-
-## Production
-
-Set these env vars (see `.env.example`):
-
-| Var | Purpose |
-|---|---|
-| `VENORA_STORE` | `supabase` for production (default `memory`) |
-| `SUPABASE_URL` | Project URL |
-| `SUPABASE_SECRET_KEY` | Server-side secret key — never shipped to a browser |
-| `VENORA_SEED` | `off` in production (schema is seeded via SQL migration) |
-| `VENORA_SESSION_SECRET` | HMAC key for session cookies — set a fresh random value; the dev fallback must not ship |
-| `VENORA_AI_API_KEY` | Optional — enables Gemini extraction; rules remain the floor |
-| `VENORA_AI_MODEL` | Optional — defaults to `gemini-2.5-flash` |
-
-Schema lives in `supabase/migrations/`; apply with `supabase db push` or the
-Supabase CLI/dashboard. RLS is enabled with zero policies: the anon role is
-denied, and the secret key (the only credential the server holds) bypasses
-RLS. Document bytes live in a private `vendor-documents` bucket, reachable
-only through `GET /api/documents/[id]/file`.
-
-## How it fits together
-
-```
-src/
-  core/        pure domain — types, dates, money, compliance engine,
-               extraction rules & normalizer, field specs. No I/O.
-  server/      ports (VenoraStore, FileStore, ExtractorPort) + paired
-               adapters (memory/local-disk ↔ Supabase), extractors
-               (rules ↔ Gemini ↔ composite), DocumentService (the deep
-               module: attach → propose → review → apply), seed, wiring.
-  app/         App Router pages + thin server actions + file-stream route.
-  components/  dashboard table, review cards, upload/intake forms, pills.
-```
-
-Imports flow `app → server → core`, never backwards. Money is integer cents
-everywhere; dates are ISO strings compared as UTC day counts.
 
 ## Docs
 
-- [`AGENTS.md`](AGENTS.md) — operating protocol (commands, architecture rules,
-  design language, migration discipline, definition of done).
-- [`docs/PLAN.md`](docs/PLAN.md) — the phased build plan, design-it-twice
-  decisions, data model, and known gaps.
-- [`docs/FINAL-REPORT.md`](docs/FINAL-REPORT.md) — what shipped, verification,
-  decisions, and next steps.
-- `docs/protocol/`, `docs/design/` — vendored methodology and design refs.
-
-## Tests
-
-80 Vitest tests across 11 suites cover the pure core (dates, money,
-compliance matrix, extraction rules, similarity, normalizer), the session
-token core (round-trip, tamper, expiry, redirect guards), the memory
-store, the full `DocumentService` loop through stubbed ports, the AI
-adapter against a mocked fetch, and the demo seed's dashboard invariants.
-
-```bash
-npm run check
-```
+- `docs/PLAN.md` — the build plan; **§11 documents the venue-platform pivot**
+  (what was retired, what replaced it, and why).
+- `docs/FINAL-REPORT.md` — shipped-state report.
+- `docs/design/` — Stripe / Linear / Airbnb style guides the UI follows;
+  `AGENTS.md` §6 binds the design language.

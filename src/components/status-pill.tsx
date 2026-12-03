@@ -1,64 +1,80 @@
 import type {
-  ComplianceStatus,
-  DocumentStatus,
-  DocumentType,
+  BookingStatus,
+  EnquiryStatus,
+  EventStatus,
+  QuoteStatus,
+  VenueKind,
+  VenueStatus,
 } from '@/core/types';
 import {
-  COMPLIANCE_STATUS_LABELS,
-  DOCUMENT_TYPE_LABELS,
+  BOOKING_STATUS_LABELS,
+  ENQUIRY_STATUS_LABELS,
+  EVENT_STATUS_LABELS,
+  QUOTE_STATUS_LABELS,
+  VENUE_KIND_LABELS,
 } from '@/core/types';
 
-const STATUS_CLASS: Record<ComplianceStatus, string> = {
-  good: 'pill-good',
-  expiring: 'pill-warn',
-  action_needed: 'pill-bad',
-  incomplete: 'pill-mute',
+/**
+ * Status pills for the marketplace ladders. Pill classes are the
+ * authoritative token vocabulary (AGENTS.md §6); expiry-aware rendering
+ * of quotes happens at the call site via `effectiveQuoteStatus`.
+ */
+
+const ENQUIRY_PILL: Record<EnquiryStatus, string> = {
+  sent: 'pill-indigo',
+  quoted: 'pill-warn',
+  booked: 'pill-good',
+  declined: 'pill-bad',
+  withdrawn: 'pill-mute',
 };
 
-export function StatusPill({ status }: { status: ComplianceStatus }) {
-  return (
-    <span className={STATUS_CLASS[status]}>
-      {COMPLIANCE_STATUS_LABELS[status]}
-    </span>
-  );
-}
-
-const DOC_STATUS_CLASS: Record<DocumentStatus, string> = {
-  pending: 'pill-mute',
-  review: 'pill-warn',
+const QUOTE_PILL: Record<QuoteStatus, string> = {
+  draft: 'pill-mute',
+  sent: 'pill-indigo',
   accepted: 'pill-good',
-  failed: 'pill-bad',
+  declined: 'pill-bad',
+  expired: 'pill-mute',
 };
 
-const DOC_STATUS_LABEL: Record<DocumentStatus, string> = {
-  pending: 'Pending',
-  review: 'In review',
-  accepted: 'Accepted',
-  failed: 'Rejected',
+const BOOKING_PILL: Record<BookingStatus, string> = {
+  confirmed: 'pill-good',
+  cancelled: 'pill-bad',
+  completed: 'pill-mute',
 };
 
-export function DocStatusPill({ status }: { status: DocumentStatus }) {
-  return <span className={DOC_STATUS_CLASS[status]}>{DOC_STATUS_LABEL[status]}</span>;
+const EVENT_PILL: Record<EventStatus, string> = {
+  draft: 'pill-mute',
+  sourcing: 'pill-indigo',
+  awarded: 'pill-good',
+  closed: 'pill-mute',
+};
+
+const VENUE_STATUS_PILL: Record<VenueStatus, string> = {
+  live: 'pill-good',
+  pending: 'pill-warn',
+  archived: 'pill-mute',
+};
+
+export function EnquiryPill({ status }: { status: EnquiryStatus }) {
+  return <span className={ENQUIRY_PILL[status]}>{ENQUIRY_STATUS_LABELS[status]}</span>;
 }
 
-const DOC_TYPE_SHORT: Record<DocumentType, string> = {
-  w9: 'W-9',
-  coi: 'COI',
-  invoice: 'Invoice',
-  bank_letter: 'Bank letter',
-  other: 'Other',
-};
-
-export function DocTypeBadge({ docType }: { docType: DocumentType }) {
-  return (
-    <span className="pill-indigo" title={DOCUMENT_TYPE_LABELS[docType]}>
-      {DOC_TYPE_SHORT[docType]}
-    </span>
-  );
+export function QuotePill({ status }: { status: QuoteStatus }) {
+  return <span className={QUOTE_PILL[status]}>{QUOTE_STATUS_LABELS[status]}</span>;
 }
 
-export function SourceBadge({ source }: { source: 'rules' | 'ai' | 'manual' }) {
-  const label =
-    source === 'rules' ? 'Rules' : source === 'ai' ? 'AI' : 'Manual';
-  return <span className="pill-mute">{label}</span>;
+export function BookingPill({ status }: { status: BookingStatus }) {
+  return <span className={BOOKING_PILL[status]}>{BOOKING_STATUS_LABELS[status]}</span>;
+}
+
+export function EventPill({ status }: { status: EventStatus }) {
+  return <span className={EVENT_PILL[status]}>{EVENT_STATUS_LABELS[status]}</span>;
+}
+
+export function VenueStatusPill({ status }: { status: VenueStatus }) {
+  return <span className={VENUE_STATUS_PILL[status]}>{status}</span>;
+}
+
+export function KindBadge({ kind }: { kind: VenueKind }) {
+  return <span className="pill-mute">{VENUE_KIND_LABELS[kind]}</span>;
 }

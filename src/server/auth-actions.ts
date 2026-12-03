@@ -38,6 +38,8 @@ function nameFromEmail(email: string): string {
 export async function signInAction(formData: FormData): Promise<void> {
   const email = str(formData, 'email').toLowerCase();
   const password = str(formData, 'password');
+  const name = str(formData, 'name');
+  const company = str(formData, 'company');
   const next = safeRedirectPath(str(formData, 'next') || null);
 
   if (!credentialsLookValid(email, password)) {
@@ -50,14 +52,15 @@ export async function signInAction(formData: FormData): Promise<void> {
 
   const session: NewSessionData = {
     email,
-    name: nameFromEmail(email),
-    company: null,
+    name: name || nameFromEmail(email),
+    company: company || null,
     // Returning users (browser-flagged) skip the wizard on re-login.
     onboarded: await browserFlaggedOnboarded(),
-    step: 0,
+    step: name && company ? 1 : 0,
   };
   await writeSession(session);
-  // Middleware routes to /onboarding when !session.onboarded.
+  // First-time sign-ins carry name+company from the sign-up form, so the
+  // wizard starts at the event step; middleware routes !onboarded there.
   redirect(next);
 }
 

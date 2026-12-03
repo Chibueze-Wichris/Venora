@@ -1,12 +1,17 @@
-# VENORA MVP — Final Report
+# VENORA — Final Report
 
-**Date:** 2026-12-03 · **Branch:** `arena/fe2c08a6-venora` → PR #1 → `main` · **Status:** shipped
+**Date:** 2026-12-03 · **Branch:** `arena/fe2c08a6-venora` · **Status:** shipped
 
-Venora is a vendor-compliance tracker: it holds vendor paperwork (W-9s,
-certificates of insurance, invoices, bank verification letters), extracts the
-fields that matter, and keeps every vendor in exactly one of four compliance
-states. Nothing changes a vendor's status without a human applying it in the
-review queue.
+Venora is the intelligent venue procurement and management platform. Corporate
+event organisers brief an event once and collect real quotations from curated
+Manchester venues; venue operators run enquiries, quotations, customers and
+bookings in the same product. Every transaction is captured as a record —
+the intelligence layer that improves understanding of supply and demand with
+each deal. Concierge-first: the first bookings are facilitated manually, and
+recurring processes are automated only once they're understood.
+
+The platform replaces the earlier vendor-compliance MVP. That domain is fully
+retired (§7); migration `0001_init.sql` is untouched and its tables unused.
 
 ---
 
@@ -14,168 +19,180 @@ review queue.
 
 ### Product surface
 
-| Route | What it does |
-|---|---|
-| `/` | Public landing page (Stripe marketing spec: mesh hero, four-state cream band, dark human-in-the-loop band) |
-| `/login` | Demo-mode sign-in / sign-out (HMAC-signed session cookie, no provider) |
-| `/onboarding` | Resumable four-step wizard — profile → first vendor → first document → done; step cursor lives in the signed session; steps call the real `DocumentService` |
-| `/dashboard` | Four status tiles (counts per compliance state), vendor registry table (status, COI expiry, confirmed invoiced spend, open documents), confirmed-spend total |
-| `/vendors/new` | Vendor intake (name, category, contact, notes) |
-| `/vendors/[id]` | Compliance panel (status + human-readable reasons, COI expiry, invoice totals), document list with streaming downloads, upload form, confirmed-records ledger |
-| `/review` | Review queue: every pending/review document with its latest proposal — editable fields, **Apply changes** / **Reject**, and a manual-entry escape hatch for scans machines cannot read |
-| `/api/documents/[id]/file` | The only path to stored bytes: server-side lookup → streaming response. Storage is never public |
+| Route | Access | What it does |
+|---|---|---|
+| `/` | public | Marketing landing — mesh hero, how-it-works, six-kinds supply grid, navy thesis band |
+| `/venues` | public | Marketplace directory: filter by area, kind, headcount, budget; sort by name, day rate, capacity |
+| `/venues/[id]` | public | Venue detail + sticky enquiry rail (Airbnb reservation-card pattern) |
+| `/login` | public | Demo sign-in: any valid email + 6-char password; name/company optional |
+| `/onboarding` | session | Resumable three-step wizard — profile → first event brief → done |
+| `/dashboard` | organiser | Stat tiles, quotes awaiting decision, confirmed bookings |
+| `/events`, `/events/new` | organiser | Event briefs list + brief creation |
+| `/events/[id]` | organiser | Enquiry pipeline, quote review, **Accept & book** / decline / withdraw |
+| `/console` | venue operator | Enquiry inbox, quote form (price + inclusions + validity), bookings, cancel |
+| `/admin` | concierge | Pipeline queue — supply, demand, open enquiries, confirmed GMV — plus add-venue form |
 
-App routes are guarded by edge middleware (`src/middleware.ts`): no session →
-`/login?next=…`; session without onboarding → `/onboarding`. Sessions are
+One edge middleware (`src/middleware.ts`) guards every session route; the
+landing and marketplace stay public. Sessions are
 `base64url(payload).base64url(HMAC-SHA256)` cookies signed with
-`VENORA_SESSION_SECRET` (never-throws verification; open-redirect-safe
-`next` handling).
+`VENORA_SESSION_SECRET`, verified with a never-throws function, with
+open-redirect-safe `next` handling.
 
-### Compliance model (the product's brain)
+### The transaction ladder (the product's brain)
 
-A strict priority ladder, evaluated at read time by the pure
-`computeCompliance` (never stored, so it can never go stale):
+```
+Event brief ──▶ Enquiry ──▶ Quote ──▶ Booking
+   sourcing      sent       quoted     confirmed
+```
 
-1. **Incomplete** — no confirmed W-9 record. Onboarding isn't finished.
-2. **Action needed** — W-9 confirmed, but COI missing, unreadable, or expired.
-3. **COI expiring** — COI valid but expires within `EXPIRY_WARN_DAYS = 30` (inclusive).
-4. **Good standing** — W-9 confirmed and COI valid beyond the warn window.
+`src/core/booking.ts` owns the state machine as pure functions:
 
-Documents and extraction proposals never flip status on their own. The only
-write that changes compliance is a human applying a review (PLAN §5.2 —
-Candidate C, chosen over inline writes and a job queue).
+- `ENQUIRY_TRANSITIONS` — `sent → [quoted, declined, withdrawn]`,
+  `quoted → [booked, declined, withdrawn]`, `booked → [declined]`;
+  `declined`/`withdrawn` are terminal.
+- `effectiveQuoteStatus(quote, today)` — expiry computed **at read time**,
+  never stored. An expired quotation can never be accepted, with no cron job
+  and no stale state.
+- `canSubmitEnquiry({event, venue, existing, today})` — rejects duplicates
+  (an existing `sent`/`quoted`/`booked` enquiry for the same venue), past
+  events, ended events, and venues that can't hold the headcount.
+- `canAcceptQuote` — the only path to a booking.
 
-### Extraction
+`VenueService.acceptQuote` is one transaction: the quote is accepted, the
+booking confirmed, the event awarded, and the organiser's sibling quotes
+politically declined — so a winner is never left competing with itself.
 
-Upload → text extraction (PDF via `unpdf`, plain text decoded) → extractor →
-**proposal** (typed fields + confidence + review notes) → human confirms.
+### Domain and money
 
-- **Rules extractor** (deterministic floor): per-docType parsers for W-9
-  (business name, EIN, tax type), COI (insurer, policy, effective/expiration,
-  limits), invoice (number, dates, totals incl. thousands-grouped money),
-  bank letter (bank, last-4, routing). Emits notes like `name_mismatch:*`
-  when the parsed issuer doesn't resemble the vendor.
-- **AI extractor** (opt-in via `VENORA_AI_API_KEY`): Gemini
-  `:generateContent` with `responseMimeType: application/json`, temperature
-  0, 20s abort, code-fence-tolerant parsing; sends the text, or inline image
-  data for scans. Every failure path returns null.
-- **Composite**: AI first when configured, rules as the floor — the app never
-  loses extraction because a model call failed.
+Five entities (`src/core/types.ts`): `Venue`, `EventBrief`, `Enquiry`, `Quote`,
+`Booking`. All money is integer **pence** displayed as GBP; every date
+comparison takes `today` as an explicit parameter, so no domain logic reads
+the clock and tests are deterministic.
 
 ### Infrastructure
 
-- **Supabase** project `venora` (ref `rerfoapvypmwnhbqenqz`, eu-west-2, free
-  tier): migration `0001_init` — 4 tables (`vendors`, `vendor_documents`,
-  `extraction_proposals`, `compliance_records`), check constraints instead of
-  enum types, FK cascades, 3 indexes, **RLS enabled with zero policies** (anon
-  denied; the server-side secret key is the only credential and bypasses RLS).
-  Private bucket `vendor-documents`. Demo seed: 5 vendors spanning all four
-  statuses + 10 confirmed records, expiry dates relative to "now" so the
-  dashboard never rots.
-- **Vercel** project `venora` (`prj_h3fPQnhyAqoP2S8ggbc2OhYT3nzl`), deploying
-  `main`, framework `nextjs`. Production deployment
-  `dpl_5wZkS7kcyQ1ggF1G6JhkxG2QT5xv` — **READY** (built from merge commit
-  `83c9c3a`, 46s build, only the known benign `unpdf` `import.meta` webpack
-  warning). Live at
-  **https://venora-wichriswealth-1859.vercel.app**. Env: `VENORA_STORE=supabase`,
-  `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (sensitive, server-only),
-  `VENORA_SEED=off`. Note: Hobby-plan deployments expire after 30 days of
-  inactivity — redeploy from `main` if the URL goes dark.
+`MarketplaceStore` port with two adapters: `MemoryMarketplaceStore` (five maps,
+JSON snapshot at `.venora-data/marketplace.json`, corrupt-file → clean,
+`reset()`) and `SupabaseMarketplaceStore` (snake_case row ⇄ domain mappers).
+`getApp()` memoises the wiring and seeds when `listVenues()` is empty
+(`VENORA_SEED=off` disables it). Migration `0002_marketplace.sql` adds the five
+tables with status check constraints, FK indexes, RLS enabled and zero
+policies — only the server-side secret key can read or write, same posture as
+`0001`.
+
+Seed data: nine curated Manchester venues spanning all six kinds (hotel,
+conference centre, restaurant, coworking, gallery, warehouse) plus one worked
+transaction story, so every screen is explorable with zero configuration.
+
+---
 
 ## 2. Architecture
 
 ```
-src/
-  core/        pure domain — types, dates, money, compliance engine,
-               extraction rules/normalizer/similarity, field specs.
-               No I/O, no framework imports. 10 test suites live here too.
-  server/      ports.ts (VenoraStore, FileStore, ExtractorPort) +
-               paired adapters: MemoryStore/LocalFiles (dev, tests) and
-               SupabaseStore/SupabaseFiles (prod); RulesExtractor,
-               AiExtractor, CompositeExtractor; DocumentService (the deep
-               module owning attach→propose→review→apply); seed; context
-               (env-driven wiring); thin server actions.
-  app/         Next.js App Router: pages, server actions wiring, one
-               streaming API route. Components render from shared specs.
-  components/  dashboard table, review cards, upload/intake forms, pills.
+core/     pure domain — entities, ladder, filters, money, dates  (no I/O)
+server/   VenueService + ServiceError(code) — the only write path
+          ports.ts → memory-store | supabase-store
+          context.ts (wiring + seed), roles.ts, session*.ts, *-actions.ts
+app/      routes; components/ — server components + plain form actions
 ```
 
-Import rule (AGENTS.md): `app → server → core`, never backwards. Every I/O
-dependency crosses a port with two real adapters (DEEPENING.md: one adapter =
-hypothetical, two = real). Money is integer cents everywhere; dates are ISO
-strings compared as UTC day counts, never local-time arithmetic.
+Three rules hold the design together:
+
+1. **Services own writes.** No route touches a store directly; every mutation
+   goes through `VenueService`, which throws `ServiceError(code)`.
+2. **Error codes are the UI contract.** `query-banner.tsx` maps each code to
+   a message and tone, so guards surface as banners rather than exceptions.
+3. **Read-time computation.** Quote expiry and every aggregate (dashboard
+   tiles, console inbox, GMV) are derived per request, never stored.
+
+Server actions are all-async modules exporting only async functions, with
+`redirect()` always outside `try/catch` (it throws the `NEXT_REDIRECT`
+control signal).
+
+---
 
 ## 3. How to run
 
 ```bash
 npm install
-npm run dev        # memory store + demo seed on :3000 (no env needed)
-npm run check      # tsc --noEmit && vitest run  (71 tests)
-npm run build      # production build
+npm run dev        # memory store + demo seed, no env needed
+npm run check      # tsc --noEmit && vitest run
+npm run build && npm run start
 ```
 
-Production env (`.env.example` documents all): `VENORA_STORE=supabase`,
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `VENORA_SEED=off`; optional
-`VENORA_AI_API_KEY` + `VENORA_AI_MODEL` (default `gemini-2.5-flash`) for AI
-extraction. Memory mode persists to `.venora-data/` (gitignored; falls back
-to the OS tmpdir on read-only filesystems).
+Production env: `VENORA_SESSION_SECRET`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+`VENORA_STORE=supabase`, optional `VENORA_SEED=off`,
+`VENORA_CONCIERGE_EMAILS`.
+
+Roles: in demo (memory) mode any signed-in user acts as concierge, so the
+console and queue are explorable without setup. In production
+`VENORA_CONCIERGE_EMAILS` gates `/admin`, and each venue's `operatorEmail`
+gates `/console`.
+
+---
 
 ## 4. Test results
 
-- **80 vitest tests / 11 suites, green** (`npm run check`), across: dates,
-  money, compliance status matrix, extraction rules per docType, malformed
-  input, name similarity, normalizer, **session token core (round-trip,
-  tamper, wrong secret, expiry, malformed, unicode, credential shape,
-  redirect guards)**, memory store CRUD, DocumentService
-  full loop (stub extractor proves the port contract), AI adapter (mocked
-  fetch: parse, code fences, network failure, bad status, junk payload,
-  inline image data), composite fallback, seed dashboard invariants.
-- **Auth/onboarding flow verified end-to-end** against a running build
-  (browser-emulated, 22/22 checks): guard redirects with `?next=` return
-  paths, bad-credentials error, sign-in → onboarding bounce → full wizard →
-  dashboard, wizard-created vendor + uploaded document reaching the review
-  queue, signed-in `/login` bounce, sign-out re-gating, flagged re-login
-  skipping the wizard.
-- **Production build green**; all product routes server-rendered dynamic.
-- **End-to-end smoke test** against a running production build: applied a COI
-  review with edits → vendor flipped *Action needed → Good standing*; queued
-  manual W-9 fields for an image-only scan → applied → *Good standing*;
-  applied an invoice with an edited total (`4215.00` stored as `421500`
-  cents); streamed a stored file back byte-identical with correct
-  content-type/disposition; queue drained to "Queue is clear".
+`npm run check` → **70 tests, 8 files, all passing**; `tsc --noEmit` clean;
+production build clean across 11 routes.
 
-## 5. Decisions worth knowing (design-it-twice outcomes)
+| Suite | Covers |
+|---|---|
+| `booking.test.ts` | every transition, terminal states, expiry-at-read-time, accept guards |
+| `venues.test.ts` | filtering (incl. non-live hiding), sorting, headcount fit, kind counts |
+| `money.test.ts` / `dates.test.ts` | pence parsing/formatting, date arithmetic |
+| `service.test.ts` | full ladder plus every guard code; the three read-optimised views |
+| `memory-store.test.ts` | five-entity round-trips, filter scoping, disk persist/reload, corrupt snapshot |
+| `seed.test.ts` | every-kind coverage, transaction story, idempotence |
+| `session.test.ts` | sign/verify, never-throws, `next` sanitising |
 
-- **§5.1 store shape** — CRUD-shaped `VenoraStore` (Candidate B, bounded),
-  not a generic repository (leaks schema) nor a query DSL (overkill).
-- **§5.2 extraction** — synchronous extract-at-upload producing a *proposal*;
-  compliance changes only via explicit human apply. Rejected inline writes
-  (silent status flips) and a job queue (unjustified second adapter).
-- **§5.3 compliance** — computed at read time by a pure function; a stored
-  status column was documented as the speed hybrid, not taken.
-- **Two real bugs found by tests, not review**: thousands-grouped money
-  (`$1,000,000` parsed as `$1`) and a first-line issuer-name fallback that
-  fabricated vendor names from arbitrary text. Both fixed with regression
-  tests; the fallback now yields `null` instead of a lie.
-- **NEXT_REDIRECT is thrown** — every success redirect sits outside
-  try/catch in the server actions, or the control signal is swallowed and
-  Next renders its error page. Documented in `actions.ts` and caught by the
-  end-to-end smoke test.
+Plus a 27-check end-to-end flow test against the running server that drives
+the **real rendered forms** — sign-in → onboarding → brief → enquiry → quote →
+accept → booking → admin queue → duplicate rejection. All pass.
 
-## 6. Known gaps (post-MVP, tracked in PLAN §9)
+---
 
-- Single-workspace: no end-user auth, no teams/roles (RLS with zero policies
-  is deliberate for the MVP; the secret key never leaves the server).
-- Image-only scans need manual entry — no OCR/vision pipeline in the loop
-  yet (the AI adapter can take inline images when a key is configured).
-- No COI expiry notifications (email/webhook); statuses are pull-only.
-- Memory-store mode is single-process; fine for dev, not for multi-instance.
-- Invoice dedupe is name+number+total similarity only; no vendor-side
-  invoice-number sequences yet.
+## 5. Decisions worth knowing
 
-## 7. Next steps
+- **Expiry computed, never stored.** A cron-driven "expire quotes" job would
+  need infrastructure and could still leave a stale row readable. Computing
+  validity at read time removes the failure mode entirely.
+- **`sent → declined` is a real transition.** Awarding an event must close
+  untouched sibling enquiries, not just quoted ones. The test caught the
+  missing edge; the transition table was fixed rather than the assertion.
+- **Curated supply, typographic cards.** No venue photography in the MVP:
+  supply is concierge-onboarded, and the day rate stays the loudest figure.
+- **Concierge before automation.** `/admin` is manual tooling over real
+  records. Automating a process nobody has run by hand yet would encode the
+  wrong pattern.
+- **Demo auth, real seam.** Signed-cookie auth keeps the budget at $0 and the
+  code honest; replacing it means two actions and one middleware call.
+- **Additive migration.** `0001` is never edited. The retired schema is simply
+  unused, so the pivot is reversible without data loss.
 
-1. Wire `VENORA_AI_API_KEY` in Vercel to light up AI extraction for scans.
-2. Add auth (Supabase Auth + RLS policies per workspace) when multi-user.
-3. Expiry reminder emails via a scheduled route (Vercel Cron).
-4. OCR pass for image scans (Gemini vision is already wired behind the port).
+---
+
+## 6. Known gaps (tracked in PLAN §9 / §11)
+
+1. **Payments** — bookings record an agreed price; no charge, invoice or
+   payout path yet.
+2. **Venue-side auth** — console access is gated by `operatorEmail`, but
+   operators have no invitation flow; the concierge links them manually.
+3. **Intelligence layer** — the transaction records exist; pattern analysis
+   is currently manual reads of `/admin`. No model work in v1, by design.
+4. **Availability** — no calendar/hold model; a venue can be quoted for a
+   date it has already given. The concierge resolves collisions today.
+5. **Supabase Auth + RLS policies** keyed to `auth.uid()`; multi-tenancy.
+6. **Notifications** — enquiry/quote emails (Resend or SMTP) via Vercel cron.
+
+---
+
+## 7. What was retired
+
+The vendor-compliance surface was removed, not deprecated: `src/core/extract/`
+(rules, similarity, normalise), `compliance.ts` and its four-state machine,
+`field-specs.ts`, the AI-extractor and file-parsing server modules, the
+`vendors`/`review`/`api/documents` routes, and the vendor/review/upload
+components. `supabase/migrations/0001_init.sql` and `seed.sql` are untouched.
+
+See `docs/PLAN.md` §11 for the full pivot rationale and scope decisions.

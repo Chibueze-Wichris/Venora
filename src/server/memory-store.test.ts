@@ -1,106 +1,136 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
 import { MemoryStore } from './memory-store';
+import type { NewVenue } from '@/core/types';
 
-const tick = () => new Promise((r) => setTimeout(r, 2));
+const VENUE: NewVenue = {
+  name: 'Kingsloft @ Ancoats',
+  kind: 'coworking',
+  area: 'Ancoats',
+  address: '14 Miller Street',
+  capacityTheatre: 120,
+  capacityClassroom: 60,
+  capacityStanding: 200,
+  dayRateCents: 145000,
+  facilities: ['AV'],
+  description: 'Mill loft.',
+  contactEmail: 'ops@kingsloft.example',
+  operatorEmail: 'ops@kingsloft.example',
+};
 
-describe('MemoryStore — vendors', () => {
-  let store: MemoryStore;
-  beforeEach(() => {
-    store = new MemoryStore();
+let dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  dirs = [];
+});
+
+function tempStore(): MemoryStore {
+  const dir = mkdtempSync(path.join(tmpdir(), 'venora-store-'));
+  dirs.push(dir);
+  return new MemoryStore({ persistPath: path.join(dir, 'marketplace.json') });
+}
+
+describe('MemoryStore', () => {
+  it('round-trips a venue through create/read/update', async () => {
+    const store = tempStore();
+    const venue = await store.createVenue(VENUE);
+    expect(venue.id).toBeTruthy();
+    expect(venue.status).toBe('live');
+
+    expect(await store.getVenue(venue.id)).toMatchObject({ name: VENUE.name });
+
+    const patched = await store.updateVenue(venue.id, { status: 'archived' });
+    expect(patched?.status).toBe('archived');
+    expect((await store.getVenue(venue.id))?.status).toBe('archived');
   });
 
-  it('creates, reads, updates, and trims vendors', async () => {
-    const v = await store.createVendor({
-      name: '  Meridian Freight Co.  ',
-      contactEmail: ' ap@x.example ',
+  it('filters enquiries and quotes by event/venue', async () => {
+    const store = tempStore();
+    const venue = await store.createVenue(VENUE);
+    const other = await store.createVenue({ ...VENUE, name: 'Northgate' });
+    const event = await store.createEvent({
+      organiserEmail: 'ada@acme.example',
+      name: 'Offsite',
+      dateFrom: '2027-02-10',
+      headcount: 45,
     });
-    expect(v.name).toBe('Meridian Freight Co.');
-    expect(v.contactEmail).toBe('ap@x.example');
-    expect(v.category).toBe('general');
+    const enquiry = await store.createEnquiry({
+      eventId: event.id,
+      venueId: venue.id,
+    });
+    await store.createEnquiry({ eventId: event.id, venueId: other.id });
+    await store.createQuote({
+      enquiryId: enquiry.id,
+      venueId: venue.id,
+      priceCents: 100000,
+      validUntil: '2027-01-01',
+    });
 
-    const updated = await store.updateVendor(v.id, { category: 'freight', notes: null });
-    expect(updated?.category).toBe('freight');
-
-    expect(await store.getVendor(v.id)).not.toBeNull();
-    expect(await store.updateVendor('missing', { name: 'x' })).toBeNull();
+    expect(await store.listEnquiries({ venueId: venue.id })).toHaveLength(1);
+    expect(await store.listEnquiries({ eventId: event.id })).toHaveLength(2);
+    expect(await store.listQuotes({ enquiryId: enquiry.id })).toHaveLength(1);
+    expect(await store.listQuotes({ venueId: other.id })).toHaveLength(0);
   });
 
-  it('lists vendors newest-first', async () => {
-    await store.createVendor({ name: 'Old Co' });
-    await tick();
-    await store.createVendor({ name: 'New Co' });
-    const list = await store.listVendors();
-    expect(list.map((v) => v.name)).toEqual(['New Co', 'Old Co']);
+  it('scopes events by organiser and lowercases the key', async () => {
+    const store = tempStore();
+    await store.createEvent({
+      organiserEmail: 'Ada@Acme.example',
+      name: 'Offsite',
+      dateFrom: '2027-02-10',
+      headcount: 45,
+    });
+    expect(await store.listEvents('ada@acme.example')).toHaveLength(1);
+    expect(await store.listEvents('other@example.com')).toHaveLength(0);
   });
 
-  it('deletes a vendor and cascades documents, proposals, records', async () => {
-    const v = await store.createVendor({ name: 'Doomed LLC' });
-    const doc = await store.createDocument({
-      vendorId: v.id, docType: 'invoice', title: 'Inv', storagePath: 'p',
-      contentType: 'text/plain', sizeBytes: 1, status: 'review',
+  it('persists to disk and reloads', async () => {
+    const store = tempStore();
+    const venue = await store.createVenue(VENUE);
+    const event = await store.createEvent({
+      organiserEmail: 'ada@acme.example',
+      name: 'Offsite',
+      dateFrom: '2027-02-10',
+      headcount: 45,
     });
-    const proposal = await store.createProposal({
-      documentId: doc.id, source: 'rules', fields: { totalCents: 100 },
-      confidence: 0.5, notes: [],
-    });
-    await store.createRecord({
-      vendorId: v.id, kind: 'w9', value: { ein: '12-3456789' }, documentId: doc.id,
+    await store.createBooking({
+      eventId: event.id,
+      venueId: venue.id,
+      enquiryId: 'e-missing-ok',
+      quoteId: 'q-missing-ok',
+      dateFrom: '2027-02-10',
+      headcount: 45,
+      priceCents: 100000,
     });
 
-    expect(await store.deleteVendor(v.id)).toBe(true);
-    expect(await store.deleteVendor(v.id)).toBe(false);
-    expect(await store.getDocument(doc.id)).toBeNull();
-    expect(await store.getProposal(proposal.id)).toBeNull();
-    expect(await store.listRecords(v.id)).toEqual([]);
+    const reloaded = tempStoreFrom(store);
+    expect(await reloaded.listVenues()).toHaveLength(1);
+    expect(await reloaded.listEvents()).toHaveLength(1);
+    expect(await reloaded.listBookings()).toHaveLength(1);
+  });
+
+  it('survives a corrupt snapshot by starting clean', async () => {
+    const store = tempStore();
+    await store.createVenue(VENUE);
+    const file = (store as unknown as { persistPath: string }).persistPath;
+    const { writeFileSync } = await import('node:fs');
+    writeFileSync(file, '{ not json');
+
+    const fresh = new MemoryStore({ persistPath: file });
+    expect(await fresh.listVenues()).toHaveLength(0);
+  });
+
+  it('reset wipes everything', async () => {
+    const store = tempStore();
+    await store.createVenue(VENUE);
+    store.reset();
+    expect(await store.listVenues()).toHaveLength(0);
   });
 });
 
-describe('MemoryStore — documents & proposals', () => {
-  let store: MemoryStore;
-  let vendorId: string;
-  beforeEach(async () => {
-    store = new MemoryStore();
-    vendorId = (await store.createVendor({ name: 'Acme' })).id;
-  });
-
-  it('filters documents by vendor and patches status', async () => {
-    const other = (await store.createVendor({ name: 'Other' })).id;
-    const doc = await store.createDocument({
-      vendorId, docType: 'coi', title: 'COI', storagePath: 'a',
-      contentType: 'text/plain', sizeBytes: 2, status: 'pending',
-    });
-    await store.createDocument({
-      vendorId: other, docType: 'coi', title: 'Other COI', storagePath: 'b',
-      contentType: 'text/plain', sizeBytes: 2, status: 'pending',
-    });
-
-    expect(await store.listDocuments(vendorId)).toHaveLength(1);
-    expect(await store.listDocuments()).toHaveLength(2);
-
-    const patched = await store.updateDocument(doc.id, { status: 'review' });
-    expect(patched?.status).toBe('review');
-    expect(await store.updateDocument('missing', { status: 'x' as never })).toBeNull();
-  });
-
-  it('filters proposals by document and applied state', async () => {
-    const doc = await store.createDocument({
-      vendorId, docType: 'w9', title: 'W9', storagePath: 'c',
-      contentType: 'text/plain', sizeBytes: 1, status: 'review',
-    });
-    const p1 = await store.createProposal({
-      documentId: doc.id, source: 'rules', fields: { ein: '12-3456789' },
-      confidence: 1, notes: [],
-    });
-    await store.createProposal({
-      documentId: doc.id, source: 'manual', fields: { ein: '12-3456789' },
-      confidence: 0.9, notes: ['manually_entered'],
-    });
-    await store.markProposalApplied(p1.id);
-
-    expect(await store.listProposals({ documentId: doc.id })).toHaveLength(2);
-    expect(await store.listProposals({ applied: false })).toHaveLength(1);
-    expect(await store.listProposals({ applied: true })).toHaveLength(1);
-    expect((await store.getProposal(p1.id))?.appliedAt).not.toBeNull();
-    expect(await store.markProposalApplied('missing')).toBeNull();
-  });
-});
+function tempStoreFrom(store: MemoryStore): MemoryStore {
+  const file = (store as unknown as { persistPath: string }).persistPath;
+  return new MemoryStore({ persistPath: file });
+}

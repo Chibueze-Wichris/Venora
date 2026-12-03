@@ -1,73 +1,66 @@
-/**
- * The demo seed is part of the product experience: it must show all four
- * compliance statuses and feed the review queue through the real pipeline.
- */
-
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DocumentService } from './service';
+import { describe, expect, it } from 'vitest';
 import { MemoryStore } from './memory-store';
-import { LocalFiles } from './local-files';
-import { RulesExtractor } from './rules-extractor';
 import { seedDemoData } from './seed';
+import { VENUE_KIND_LABELS, type VenueKind } from '@/core/types';
 
-let dataDir: string;
+async function freshSeeded() {
+  const store = new MemoryStore();
+  const result = await seedDemoData({ store });
+  return { store, result };
+}
 
-beforeAll(() => {
-  dataDir = mkdtempSync(join(tmpdir(), 'venora-seed-'));
-});
+describe('demo seed', () => {
+  it('seeds curated Manchester supply covering every kind', async () => {
+    const { store, result } = await freshSeeded();
+    expect(result.venues.length).toBeGreaterThanOrEqual(8);
 
-afterAll(() => {
-  rmSync(dataDir, { recursive: true, force: true });
-});
+    const kinds = new Set(result.venues.map((v) => v.kind));
+    for (const kind of Object.keys(VENUE_KIND_LABELS) as VenueKind[]) {
+      expect(kinds.has(kind), `missing kind ${kind}`).toBe(true);
+    }
+    for (const venue of result.venues) {
+      expect(venue.status).toBe('live');
+      expect(venue.dayRateCents).toBeGreaterThan(0);
+      expect(
+        Math.max(venue.capacityTheatre, venue.capacityClassroom, venue.capacityStanding),
+      ).toBeGreaterThan(0);
+      // Launch market discipline: every seeded venue is a Manchester address.
+      expect(venue.area.trim().length).toBeGreaterThan(0);
+      expect(venue.address).toContain('Manchester');
+    }
+    // Every seeded venue is retrievable through the store.
+    for (const venue of result.venues) {
+      expect(await store.getVenue(venue.id)).toBeTruthy();
+    }
+  });
 
-describe('seedDemoData', () => {
-  it('produces one vendor per compliance status and a live review queue', async () => {
-    const store = new MemoryStore();
-    const files = new LocalFiles(join(dataDir, 'files'));
-    const service = new DocumentService({
-      store,
-      files,
-      extractor: new RulesExtractor(),
-    });
+  it('builds one coherent transaction story', async () => {
+    const { store, result } = await freshSeeded();
+    expect(result.eventId).toBeTruthy();
+    expect(result.bookingId).toBeTruthy();
 
-    await seedDemoData({ store, files, service });
+    const bookings = await store.listBookings();
+    expect(bookings).toHaveLength(1);
+    const booking = bookings[0];
+    expect(booking.status).toBe('confirmed');
+    expect(booking.priceCents).toBeGreaterThan(0);
 
-    const dash = await service.dashboard();
-    expect(dash.counts.good).toBeGreaterThanOrEqual(1); // Bluewater
-    expect(dash.counts.expiring).toBeGreaterThanOrEqual(1); // Meridian (+21d COI)
-    expect(dash.counts.action_needed).toBeGreaterThanOrEqual(2); // Northline (expired), Solstice (missing)
-    expect(dash.counts.incomplete).toBeGreaterThanOrEqual(1); // Apex (no W-9)
-    expect(dash.totals.vendors).toBe(5);
+    const enquiries = await store.listEnquiries({ eventId: result.eventId! });
+    const booked = enquiries.filter((e) => e.status === 'booked');
+    const sent = enquiries.filter((e) => e.status === 'sent');
+    expect(booked).toHaveLength(1);
+    expect(sent).toHaveLength(1);
 
-    // Documents flowed through the real pipeline into review
-    expect(dash.reviewCount).toBeGreaterThanOrEqual(3);
+    const quotes = await store.listQuotes({ enquiryId: booked[0].id });
+    expect(quotes).toHaveLength(1);
+    expect(quotes[0].validUntil > '2026-12-03').toBe(true);
+  });
 
-    const queue = await service.reviewQueue();
-    const byTitle = new Map(queue.map((i) => [i.document.title, i]));
-    expect(byTitle.has('meridian-invoice-mf-2026-1180')).toBe(true);
-    expect(byTitle.has('Renewed COI (2026–27)')).toBe(true);
-    expect(byTitle.has('W-9 (scan, awaiting review)')).toBe(true);
-
-    // The Meridian invoice proposal parsed real fields with a matching name
-    const meridianItem = byTitle.get('meridian-invoice-mf-2026-1180')!;
-    expect(meridianItem.proposal).not.toBeNull();
-    expect(meridianItem.proposal!.fields.totalCents).toBe(421500);
-    expect(
-      meridianItem.proposal!.notes.some((n) => n.startsWith('name_mismatch')),
-    ).toBe(false);
-
-    // Northline's renewal COI, once applied, flips the vendor to good
-    const northline = dash.vendors.find(
-      (v) => v.vendor.name === 'Northline Electrical LLC',
-    )!;
-    const renewal = queue.find(
-      (i) => i.document.title === 'Renewed COI (2026–27)',
-    )!;
-    await service.applyReview({ proposalId: renewal.proposal!.id });
-    const after = await service.vendorDetail(northline.vendor.id);
-    expect(after!.report.status).toBe('good');
+  it('is idempotent — re-seeding does not duplicate supply or stories', async () => {
+    const { store } = await freshSeeded();
+    const second = await seedDemoData({ store });
+    expect(second.venues).toHaveLength((await store.listVenues()).length);
+    expect(await store.listEvents()).toHaveLength(1);
+    expect(await store.listBookings()).toHaveLength(1);
   });
 });

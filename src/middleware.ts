@@ -10,10 +10,12 @@ import {
  * same pure `verifySessionToken` the node runtime uses.
  *
  *   no session          → /login?next=<path>
- *   session, no onboarding → /onboarding (wizard is the only free route)
+ *   session, no onboarding → /onboarding (wizard is the only free gated route)
  *   session on /login    → /dashboard (or /onboarding mid-wizard)
  *
- * The public marketing surface (`/`) and static assets stay open.
+ * Public: the landing page (`/`), the venue marketplace (`/venues/**` —
+ * curated supply is browsable without an account), static assets, and
+ * `/login`.
  */
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -47,10 +49,10 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/dashboard/:path*',
-    '/vendors/:path*',
-    '/review/:path*',
+    '/events/:path*',
+    '/console/:path*',
+    '/admin/:path*',
     '/onboarding/:path*',
-    '/api/documents/:path*',
     '/login',
   ],
 };
