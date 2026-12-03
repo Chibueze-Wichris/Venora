@@ -1,0 +1,298 @@
+# VENORA MVP — Build Plan
+
+> **Provenance note.** The build prompt reached this session truncated — it
+> named an "operating protocol" whose product spec never arrived (verified:
+> empty repo, no Venora docs in Drive/GitHub/Supabase/Vercel). The operator
+> confirmed proceeding with what was pasted. Therefore the product definition
+> below is **agent-derived** from the available evidence: the operator's
+> existing portfolio (FreightAudit — AI freight-invoice auditing; Contract-Soup
+> — AI contract extraction), the attached operating-protocol skills
+> (`docs/protocol/`), and the attached design references (`docs/design/`).
+> Everything here is documented so it can be corrected in one place if the
+> original intent differed.
+
+## 1. Product definition
+
+**Venora — Vendor Compliance Hub.** *"Know your vendors before you pay them."*
+
+A single-workspace web app for operations/procurement teams. It answers one
+question at a glance: **is this vendor safe to pay right now?**
+
+Core loop:
+
+1. **Register a vendor** (name, category, contact, notes).
+2. **Attach documents** (W-9, Certificate of Insurance, invoice, bank letter)
+   — uploaded files are stored and run through an extraction pipeline.
+3. **Extraction proposes, humans dispose.** A deterministic rule extractor
+   (or an optional AI extractor) pulls fields — EIN, COI expiry, insurer,
+   invoice total — into a *proposal*. Nothing touches a vendor's compliance
+   record until a human reviews and confirms it.
+4. **Compliance is computed, never stored.** From confirmed records the engine
+   derives each vendor's status: `good` / `expiring` (COI ≤ 30 days out) /
+   `action_needed` (COI missing or expired) / `incomplete` (W-9 missing).
+
+Why this shape: it is the natural third sibling of FreightAudit and
+Contract-Soup (documents in → structured truth out → human confirms), it is
+demo-able without any paid API key (rules extractor is deterministic and
+offline), and every interesting dependency sits behind a seam that the
+attached protocol (`docs/protocol/DEEPENING.md`) says to build as
+ports-and-adapters.
+
+### MVP scope
+
+**In:** vendor registry; document vault with typed uploads (PDF/text);
+rule-based extraction (W-9, COI, invoice, bank letter); review queue with
+edit-before-confirm; computed compliance status + reasons; dashboard with
+tabular-figure vendor table; demo seed data; Supabase production backend;
+Vercel deployment; test suite at the interfaces.
+
+**Out (documented next steps, §9):** end-user auth & multi-tenancy; OCR for
+scanned images (AI adapter is the plug point); email expiry reminders;
+payment integration; audit-log UI; CSV export.
+
+### Success criteria
+
+- [ ] `npm run check` passes (typecheck + full test suite).
+- [ ] A user can register a vendor, upload a document, review extracted
+      fields, confirm them, and watch the vendor's compliance status change.
+- [ ] Dashboard shows correct statuses across all four states from seed data.
+- [ ] Production deployment runs on Vercel against Supabase (migrations +
+      storage bucket applied via connector).
+- [ ] Live preview works in the sandbox on the memory store.
+
+## 2. Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Framework | Next.js 15 (App Router, RSC-first) + React 19 + TypeScript strict | Operator's established pattern; Vercel-native |
+| Styling | Tailwind 3.4 with tokens from `docs/design/stripe.design.md` | Design protocol requires the Stripe-inspired language |
+| Fonts | `@fontsource/inter` (300/400/500/600/700) | Söhne is proprietary; Inter is the spec's named substitute; bundles offline |
+| PDF text | `unpdf` (lazy-loaded, server-side) | Serverless-friendly, no native deps |
+| Data | Supabase Postgres via `@supabase/supabase-js` (server-only, secret key) | Operator's pattern; connector-managed |
+| Files | Supabase Storage (prod) / local disk (dev) behind `FileStore` | Seam discipline |
+| Tests | Vitest, node environment | Fast, zero-config with TS |
+| AI extraction (optional) | Gemini via plain `fetch` when `VENORA_AI_API_KEY` is set | True-external dep ⇒ port + mock in tests |
+
+**Deliberate omissions:** ESLint (the gate is `tsc --noEmit` + vitest;
+revisit post-MVP), ORM/Drizzle (the store port is thin and Supabase-js is the
+operator's existing path), auth (platform deployment protection covers the
+MVP; §9 lists it first among next steps).
+
+## 3. Repository layout
+
+```
+src/
+  core/                      ← PURE. No I/O, no env, no framework imports.
+    types.ts                 ← domain contract (Vendor, VendorDocument, …)
+    compliance.ts            ← DEEP MODULE #1: computeCompliance()
+    dates.ts                 ← date parsing/formatting utilities (pure)
+    money.ts                 ← cents parsing/formatting (pure)
+    extract/
+      rules.ts               ← deterministic per-docType text parsers
+      normalize.ts           ← raw fields → ExtractionProposal fields,
+                               confidence, anomaly notes
+      similarity.ts          ← name-match scoring (vendor ⇄ document)
+  server/
+    ports.ts                 ← THE SEAMS: VenoraStore, FileStore, ExtractorPort
+    context.ts               ← env-driven adapter wiring (singleton)
+    memory-store.ts          ← adapter: in-memory + JSON persistence (dev/test)
+    supabase-store.ts        ← adapter: Supabase (production)
+    local-files.ts           ← adapter: disk under .venora-data/ (dev/test)
+    supabase-files.ts        ← adapter: Supabase Storage (production)
+    ai-extractor.ts          ← adapter: Gemini (opt-in true-external)
+    service.ts               ← DEEP MODULE #2: DocumentService
+                               (attach → extract → propose → review → apply)
+    seed.ts                  ← demo data through the ports
+    actions.ts               ← 'use server' mutations (thin wrappers over service)
+  app/                       ← UI (RSC reads; server actions write)
+    layout.tsx page.tsx
+    vendors/new/ vendors/[id]/
+    review/
+    api/documents/[id]/file/ ← private file streaming route
+  components/                ← presentational (no data access)
+supabase/migrations/         ← append-only SQL
+docs/                        ← this plan, protocol, design refs, final report
+```
+
+Import direction is enforced by review: `app → server → core`, never upward.
+
+## 4. Dependency categories (DEEPENING.md)
+
+| Dependency | Category | Strategy |
+|---|---|---|
+| Compliance engine, rules extractors, date/money utils | **1. In-process** | Pure; tested directly through the interface. No adapter, no port. |
+| Memory store, local file adapter | **2. Local-substitutable** | The dev/test substitutes *are* adapters behind the ports; used by the live sandbox preview and by tests. |
+| Supabase Postgres + Storage | **3/4. Remote (owned account)** | Port at `VenoraStore`/`FileStore`; production adapter thin (row ⇄ domain mapping only); logic stays in core/service. Not directly reachable from the sandbox (network allowlist) — schema applied via connector; adapter exercised in production. |
+| Gemini AI extraction | **4. True external** | `ExtractorPort`; AI adapter opt-in via env; tests inject a stub extractor and mock `fetch` for the AI adapter's parsing path. Rules adapter is the always-available fallback. |
+
+## 5. Design It Twice (condensed)
+
+Per `docs/protocol/DESIGN-IT-TWICE.md`, each load-bearing seam got radically
+different candidate interfaces. Sub-agent spawning is unavailable in this
+session, so the parallel exploration was done inline; conclusions below.
+
+### 5.1 The data seam: what shape is `VenoraStore`?
+
+**Problem space.** Callers: `DocumentService`, RSC pages, server actions.
+Constraints: must serve two adapters (Supabase prod, memory dev/test) without
+leaking SQL/REST into pages; must let the dashboard answer "vendors + status"
+in one round trip per vendor at worst; MVP-scale (hundreds of vendors).
+Dependency category 3/4 ⇒ port + two adapters is justified.
+
+- **Candidate A — generic repository** (`get(table, filter)`, `insert`,
+  `update`, `delete`). Minimal surface, but every caller re-assembles
+  joins; the dashboard becomes N queries + client-side joins; the "interface"
+  leaks the table schema. *Shallow: large caller burden, thin implementation.*
+- **Candidate B — rich query methods** (`listVendorsWithCompliance()`,
+  `listReviewQueue()`, …). One method per caller need; joins and filters
+  live inside adapters; pages stay dumb. Risk: method count grows with UI
+  features; Supabase and memory adapters can drift in semantics.
+- **Candidate C — unit-of-work / query-object DSL.** Most flexible, least
+  predictable; a third concept to learn; overkill at MVP scale.
+
+**Recommendation: B, bounded.** CRUD-shaped methods for the four aggregates
+(`Vendor`, `VendorDocument`, `ExtractionProposal`, `ComplianceRecord`) plus
+exactly two read-optimised methods the UI cannot cheaply compose itself
+(`reviewQueue`, `vendorOverview`). Deletion test passes: without the port,
+row mapping and join logic reappear in every page.
+
+### 5.2 The extraction seam: when does extraction happen, and who owns review?
+
+- **Candidate A — inline at upload.** `attachDocument` extracts and writes
+  records immediately. Simplest code path; but AI/rules output is
+  *suggestion-grade* — writing it straight to compliance records means a
+  misparsed expiry silently changes a vendor's status. Unacceptable for a
+  trust product.
+- **Candidate B — job queue.** Extraction as async jobs with retries,
+  status polling, worker pool. Right for scale; a queue is a third
+  infrastructure dependency and two adapters never justified it yet
+  (seam discipline).
+- **Candidate C — synchronous proposal + human review queue.** `attachDocument`
+  runs the extractor inline (it is fast and deterministic), stores the result
+  as a *proposal* with `confidence` and anomaly `notes`, and the document sits
+  in `review` until confirmed or rejected. Compliance changes only via
+  `applyReview`.
+
+**Recommendation: C.** It keeps the human in the loop where trust is the
+product, avoids infrastructure that has one justified adapter, and the
+`ExtractorPort` seam is exactly where a job queue or AI provider would later
+plug in without touching callers.
+
+### 5.3 Compliance: stored column vs computed report?
+
+- **Candidate A — store `status` on the vendor row**, updated on every write.
+  Fast reads; two sources of truth; every mutation path must remember to
+  recompute; "expiring" goes stale as time passes without writes.
+- **Candidate B — compute from records at read time** (pure function of
+  documents + confirmed records + `now`). No staleness, trivially testable,
+  one source of truth. Cost: recompute per read — irrelevant at MVP scale.
+
+**Recommendation: B.** `computeCompliance` is the repo's deepest module:
+small interface (one function, one input, one report), all the status logic
+behind it, tested as a matrix. This is also where "the interface is the test
+surface" pays off hardest.
+
+**Hybrid note.** If read volume ever matters, memoise `vendorOverview`
+inside the Supabase adapter (Candidate A's speed, Candidate B's truth) —
+the port's signature doesn't change, so the hybrid is a pure implementation
+swap. That is the leverage this seam placement buys.
+
+## 6. Data model (Supabase)
+
+Four tables, no enum types (check constraints instead), money as integer
+cents, timestamps timestamptz. RLS **enabled with zero policies** on all
+tables: anon/authenticated are denied by default; the server-side secret key
+bypasses RLS. Full SQL: `supabase/migrations/`.
+
+- `vendors` — id, name, category, contact_email, notes, timestamps
+- `vendor_documents` — id, vendor_id FK, doc_type (w9|coi|invoice|bank_letter|other),
+  title, storage_path, content_type, size_bytes, status (pending|review|accepted|failed), timestamps
+- `extraction_proposals` — id, document_id FK, source (rules|ai|manual),
+  fields jsonb, confidence numeric, notes jsonb, applied_at
+- `compliance_records` — id, vendor_id FK, kind (w9|coi|invoice|bank),
+  value jsonb, document_id FK nullable, confirmed_at
+
+Storage: private bucket `vendor-documents`; files streamed to the browser
+only through `GET /api/documents/[id]/file` (server reads via FileStore).
+
+## 7. Deployment & environment
+
+| Where | What |
+|---|---|
+| Supabase (connector) | Project `venora` (eu-west-2, free plan); migrations via `create_migration`; bucket via SQL; secret API key created via connector |
+| Vercel (connector) | Project `venora` linked to `Chibueze-Wichris/Venora`, framework nextjs, deploys from `main`; env: `VENORA_STORE=supabase`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (sensitive), optional `VENORA_AI_*` |
+| Sandbox preview | `npm run dev` with `VENORA_STORE=memory` + demo seed on 0.0.0.0:3000 |
+
+Auth posture for MVP: **none at the app layer.** The Supabase secret key
+never leaves the server; Vercel deployment protection guards preview/production
+URLs. Multi-tenancy + auth are the first post-MVP items (§9).
+
+Branching: build lands on `main` via PR from the session branch
+(`arena/fe2c08a6-venora`), per AGENTS.md §8.
+
+## 8. Phases
+
+Each phase lists exit criteria; checkboxes are updated **in this file** as
+work completes (AGENTS.md §8). `npm run check` gates every phase.
+
+- [x] **Phase 0 — Protocol & plan.** Vendor protocol/design docs; write
+      `AGENTS.md` and this plan; scaffold repo config (package.json, tsconfig,
+      tailwind tokens, vitest, gitignore, env example); kick off install.
+      *Exit:* docs committed; `npm install` succeeds.
+- [ ] **Phase 1 — Foundation.** Next.js app boots: layout with Inter + global
+      type tokens (ss01/tnum), mesh-SVG component, nav shell, placeholder
+      dashboard route; `npm run build` passes.
+      *Exit:* dev server serves the shell; build green.
+- [ ] **Phase 2 — Core (pure).** `types.ts`, `dates.ts`, `money.ts`,
+      `compliance.ts`, `extract/{rules,normalize,similarity}.ts` + vitest
+      suites (status matrix; per-docType fixtures; malformed input).
+      *Exit:* `npm run check` green with ≥ 30 meaningful assertions.
+- [ ] **Phase 3 — Seams & services.** `ports.ts`; memory store + local files +
+      Supabase store/files adapters; rules/AI/stub extractors; `DocumentService`
+      (attach→propose→review→apply); `seed.ts`; interface-level tests
+      (replace-don't-layer).
+      *Exit:* service tests prove the full loop through the ports with stubs;
+      AI adapter parse path tested against mocked fetch.
+- [ ] **Phase 4 — Supabase production.** Create project via connector; apply
+      migration; create bucket; seed vendors/records via SQL; create secret key.
+      *Exit:* migrations listed; health check green; keys recorded in Vercel env
+      (never in repo).
+- [ ] **Phase 5 — UI.** Dashboard (summary cards + vendor table), vendor
+      detail (compliance panel, documents, upload form), review queue
+      (edit-and-confirm), new-vendor form, file streaming route; Stripe
+      language throughout (single indigo voltage, thin display, tnum money).
+      *Exit:* live sandbox preview demonstrates the full core loop on demo data;
+      screenshots/notes in phase log.
+- [ ] **Phase 6 — Land & deploy.** Push branch; PR → merge to `main`; create
+      Vercel project + env vars; production deploy; verify via deployment state
+      + build logs; smoke-test production URLs.
+      *Exit:* production deployment READY; app serves against Supabase.
+- [ ] **Phase 7 — Final report.** `docs/FINAL-REPORT.md` (what shipped, how to
+      run/deploy, test results, decisions incl. design-it-twice outcomes,
+      known gaps, next steps); README rewrite; last commit + push.
+      *Exit:* report committed; deliverables presented to the operator.
+
+## 9. Known gaps & next steps (post-MVP)
+
+1. **Auth & multi-tenancy** — Supabase Auth (email magic link), org membership,
+   RLS policies keyed to `auth.uid()`; remove the single-workspace assumption.
+2. **OCR / AI extraction on** — set `VENORA_AI_API_KEY`; the AI adapter
+   (Gemini vision) is already wired behind `ExtractorPort`; needs a live-key
+   smoke test (sandbox has no outbound route to the provider).
+3. **Reminders** — scheduled expiry emails (Vercel cron → Resend/SMTP).
+4. **Audit trail UI** — who confirmed what, when (data already recorded in
+   `compliance_records.confirmed_at` + proposals).
+5. **CSV export** of vendor status; **payments** hook (vendor payout blocking
+   on `action_needed`).
+6. **ESLint + CI hardening**, rate limiting on upload routes, file-type
+   allowlist enforcement beyond content-type sniffing.
+
+## 10. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Original build prompt differed from agent-derived definition | This plan documents every definition decision in one place (§1, §5); correcting course is a plan edit + targeted rework, not a rewrite |
+| Sandbox cannot reach Supabase/Vercel networks | All prod interactions go through connectors; sandbox preview runs on the memory store by design |
+| AI extraction unverifiable here | AI is opt-in behind a port; rules extractor is the tested default; mock-fetch test covers the AI parse path |
+| Regex extraction misses real-world formats | Proposals carry `confidence` + anomaly `notes`; review queue is the safety net; add docType-specific rules incrementally |
+| Free-tier Supabase pause (inactivity) | Project health checked at deploy time; pause/restore is one connector call |
