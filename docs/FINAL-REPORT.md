@@ -16,11 +16,20 @@ review queue.
 
 | Route | What it does |
 |---|---|
-| `/` | Dashboard: four status tiles (counts per compliance state), vendor registry table (status, COI expiry, confirmed invoiced spend, open documents), confirmed-spend total |
+| `/` | Public landing page (Stripe marketing spec: mesh hero, four-state cream band, dark human-in-the-loop band) |
+| `/login` | Demo-mode sign-in / sign-out (HMAC-signed session cookie, no provider) |
+| `/onboarding` | Resumable four-step wizard — profile → first vendor → first document → done; step cursor lives in the signed session; steps call the real `DocumentService` |
+| `/dashboard` | Four status tiles (counts per compliance state), vendor registry table (status, COI expiry, confirmed invoiced spend, open documents), confirmed-spend total |
 | `/vendors/new` | Vendor intake (name, category, contact, notes) |
 | `/vendors/[id]` | Compliance panel (status + human-readable reasons, COI expiry, invoice totals), document list with streaming downloads, upload form, confirmed-records ledger |
 | `/review` | Review queue: every pending/review document with its latest proposal — editable fields, **Apply changes** / **Reject**, and a manual-entry escape hatch for scans machines cannot read |
 | `/api/documents/[id]/file` | The only path to stored bytes: server-side lookup → streaming response. Storage is never public |
+
+App routes are guarded by edge middleware (`src/middleware.ts`): no session →
+`/login?next=…`; session without onboarding → `/onboarding`. Sessions are
+`base64url(payload).base64url(HMAC-SHA256)` cookies signed with
+`VENORA_SESSION_SECRET` (never-throws verification; open-redirect-safe
+`next` handling).
 
 ### Compliance model (the product's brain)
 
@@ -113,12 +122,20 @@ to the OS tmpdir on read-only filesystems).
 
 ## 4. Test results
 
-- **71 vitest tests / 10 suites, green** (`npm run check`), across: dates,
+- **80 vitest tests / 11 suites, green** (`npm run check`), across: dates,
   money, compliance status matrix, extraction rules per docType, malformed
-  input, name similarity, normalizer, memory store CRUD, DocumentService
+  input, name similarity, normalizer, **session token core (round-trip,
+  tamper, wrong secret, expiry, malformed, unicode, credential shape,
+  redirect guards)**, memory store CRUD, DocumentService
   full loop (stub extractor proves the port contract), AI adapter (mocked
   fetch: parse, code fences, network failure, bad status, junk payload,
   inline image data), composite fallback, seed dashboard invariants.
+- **Auth/onboarding flow verified end-to-end** against a running build
+  (browser-emulated, 22/22 checks): guard redirects with `?next=` return
+  paths, bad-credentials error, sign-in → onboarding bounce → full wizard →
+  dashboard, wizard-created vendor + uploaded document reaching the review
+  queue, signed-in `/login` bounce, sign-out re-gating, flagged re-login
+  skipping the wizard.
 - **Production build green**; all product routes server-rendered dynamic.
 - **End-to-end smoke test** against a running production build: applied a COI
   review with edits → vendor flipped *Action needed → Good standing*; queued
