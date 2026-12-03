@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OnboardingChecklist } from '@/components/onboarding-checklist';
 import { BookingPill, EventPill } from '@/components/status-pill';
 import { formatDateLong, formatDateShort } from '@/core/dates';
+import {
+  checklistComplete,
+  firstBookingChecklist,
+} from '@/core/onboarding';
 import { formatCents } from '@/core/money';
 import { getApp } from '@/server/context';
 import { readSession } from '@/server/session-cookie';
@@ -69,6 +74,18 @@ export default async function DashboardPage() {
         </h1>
       </header>
 
+      {/* ── First-booking checklist (self-retiring onboarding) ───── */}
+      {(() => {
+        const steps = firstBookingChecklist({
+          events: dash.events.length,
+          enquiries: dash.enquiries.length,
+          bookings: dash.bookings.length,
+        });
+        return checklistComplete(steps) ? null : (
+          <OnboardingChecklist steps={steps} />
+        );
+      })()}
+
       {/* ── Stat tiles ───────────────────────────────────────────── */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Events" value={dash.events.length} href="/events" />
@@ -94,9 +111,17 @@ export default async function DashboardPage() {
       <section className="mt-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="t-heading-sm text-ink">Sourcing pipeline</h2>
-          <Link href="/events/new" className="btn-secondary t-button-sm">
-            New brief
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/events"
+              className="t-caption text-ink-secondary hover:text-ink"
+            >
+              All briefs →
+            </Link>
+            <Link href="/events/new" className="btn-secondary t-button-sm">
+              New brief
+            </Link>
+          </div>
         </div>
         {dash.events.length === 0 ? (
           <div className="card-soft mt-4 flex flex-wrap items-center justify-between gap-4 p-6">

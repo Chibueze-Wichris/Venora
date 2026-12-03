@@ -379,3 +379,28 @@ displayed as GBP; concierge-first operations (the queue is manual tooling —
 no automation until the transaction patterns are understood); budget under
 US$1,000 (no paid dependencies); premium, sophisticated brand positioning
 within the existing token vocabulary and contrast floor.
+
+---
+
+## 12. Navigation, dual-side landing & onboarding polish (2026-12-03)
+
+Web-research pass on two-sided-marketplace messaging and SaaS wayfinding,
+applied to the existing surface — **no pages were removed**.
+
+### What the research said, and what changed
+
+| Pattern found | Applied |
+|---|---|
+| One shared claim, then a section per side; persona labels must name a real role with a one-line value cue | Landing gains "Two sides, one platform": shared-mechanism intro + `#organisers` / `#venues` persona cards, each with a value line, three promises and one primary path |
+| Group nav by job-to-be-done, 5–7 items, daily at top / admin last | Nav rebuilt around jobs: **Marketplace · My events · Venue console · Concierge queue** (route names gone) |
+| Role-aware nav: hide what a role never uses; shared orientation otherwise | Console/queue items render per role (`operatesVenue` / `isConcierge`); demo mode shows all, production gates |
+| Current location must always be visible | `NavLink` client component with `aria-current` + filled-pill active state on every item |
+| Utilities separated from primary nav | Identity + sign out pinned right, primary CTA ("New event") beside them |
+| Role-preview banner with one-click exit | Demo sessions (peek accounts in `demo-accounts.ts`) get a cream banner: "Demo workspace · Organiser — shared sample data" + sign-out-and-use-your-own-email |
+| Logged-out persona routing | Nav gains "For organisers" / "For venues" → landing anchors |
+| Self-retiring checklist beats a tour | Dashboard gains a first-booking checklist (brief → enquiry → accept), pure `firstBookingChecklist()` in `core/onboarding.ts` with tests; the card disappears when the booking exists |
+
+### Verification
+
+`npm run check` green (76 tests), flow + peek probes extended with nav
+assertions (role-aware items, active state, preview banner).

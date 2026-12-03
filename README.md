@@ -98,6 +98,15 @@ stay public. In demo (memory) mode any signed-in user acts as concierge; in
 production `VENORA_CONCIERGE_EMAILS` and each venue's `operatorEmail` gate
 the console and queue.
 
+### Navigation & onboarding (PLAN §12)
+
+The signed-in nav groups by job — **Marketplace · My events · Venue console ·
+Concierge queue** — with role-aware items, a visible current-location state,
+and utilities pinned right. Logged-out visitors get persona routing
+("For organisers" / "For venues") into the landing's dual-side section.
+Demo (peek) sessions carry a labelled banner with a one-click exit, and the
+dashboard opens with a self-retiring first-booking checklist.
+
 ## Commands
 
 ```bash
