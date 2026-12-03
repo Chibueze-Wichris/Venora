@@ -63,7 +63,15 @@ Upload → text extraction (PDF via `unpdf`, plain text decoded) → extractor �
   Private bucket `vendor-documents`. Demo seed: 5 vendors spanning all four
   statuses + 10 confirmed records, expiry dates relative to "now" so the
   dashboard never rots.
-- **Vercel** project `venora`, deploying `main`, framework `nextjs`.
+- **Vercel** project `venora` (`prj_h3fPQnhyAqoP2S8ggbc2OhYT3nzl`), deploying
+  `main`, framework `nextjs`. Production deployment
+  `dpl_5wZkS7kcyQ1ggF1G6JhkxG2QT5xv` — **READY** (built from merge commit
+  `83c9c3a`, 46s build, only the known benign `unpdf` `import.meta` webpack
+  warning). Live at
+  **https://venora-wichriswealth-1859.vercel.app**. Env: `VENORA_STORE=supabase`,
+  `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (sensitive, server-only),
+  `VENORA_SEED=off`. Note: Hobby-plan deployments expire after 30 days of
+  inactivity — redeploy from `main` if the URL goes dark.
 
 ## 2. Architecture
 

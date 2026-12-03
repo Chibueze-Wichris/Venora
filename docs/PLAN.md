@@ -273,9 +273,9 @@ work completes (AGENTS.md §8). `npm run check` gates every phase.
       Vercel project + env vars; production deploy; verify via deployment state
       + build logs; smoke-test production URLs.
       *Exit:* production deployment READY; app serves against Supabase.
-      *(PR #1 merged; Vercel project `venora` + Supabase env vars; production
-      deploy from `main` completing via connector this session — deployment ID
-      and smoke-test results recorded in the session log and FINAL-REPORT.)*
+      *(PR #1 merged as `83c9c3a`; Vercel project `venora` + Supabase env vars;
+      production deployment `dpl_5wZkS7kcyQ1ggF1G6JhkxG2QT5xv` READY from
+      `main` — https://venora-wichriswealth-1859.vercel.app; build logs clean.)*
 - [x] **Phase 7 — Final report.** `docs/FINAL-REPORT.md` (what shipped, how to
       run/deploy, test results, decisions incl. design-it-twice outcomes,
       known gaps, next steps); README rewrite; last commit + push.
