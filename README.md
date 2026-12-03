@@ -55,13 +55,15 @@ Set `VENORA_STORE=supabase` to run against Postgres instead (migration
 
 ## The loop
 
-1. **Sign in** (`/login`) — demo mode: any valid email + 6-char password.
+1. **Sign in** (`/login`) — demo mode: any valid email + 6-char password, or
+   peek a seeded demo workspace in one click (organiser / venue / concierge).
 2. **Onboard** (`/onboarding`) — resumable three-step wizard: profile →
    first event brief → done. The step cursor lives in the signed session
    token, so a refresh never loses place.
 3. **Browse** (`/venues`) — filter by area, kind, headcount, budget; sort by
-   name, day rate or capacity. Curated supply: no photography, typographic
-   cards, the day rate as the loudest figure.
+   name, day rate or capacity. Curated supply: placeholder editorial
+   photography per venue kind until real supply photos land; typographic
+   body, the day rate as the loudest figure.
 4. **Brief venues** — pick a venue, attach an event brief, send the enquiry.
    Duplicates are rejected; past events and oversubscribed venues too.
 5. **Quote** (`/console`) — the venue replies with price, inclusions and a

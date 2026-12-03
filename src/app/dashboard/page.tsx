@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookingPill } from '@/components/status-pill';
-import { formatDateLong } from '@/core/dates';
+import { BookingPill, EventPill } from '@/components/status-pill';
+import { formatDateLong, formatDateShort } from '@/core/dates';
 import { formatCents } from '@/core/money';
 import { getApp } from '@/server/context';
 import { readSession } from '@/server/session-cookie';
@@ -34,6 +34,30 @@ export default async function DashboardPage() {
   );
   const firstName = (session.name ?? session.email).split(' ')[0];
 
+  // Per-event rollups for the pipeline table — the CRM read of the ladder:
+  // open enquiries, live quotes and confirmed spend, grouped by brief.
+  const enquiryEventById = new Map(dash.enquiries.map((n) => [n.id, n.eventId]));
+  const openEnquiriesByEvent = new Map<string, number>();
+  const openQuotesByEvent = new Map<string, number>();
+  const spendByEvent = new Map<string, number>();
+  for (const n of dash.enquiries) {
+    if (n.status === 'sent' || n.status === 'quoted') {
+      openEnquiriesByEvent.set(
+        n.eventId,
+        (openEnquiriesByEvent.get(n.eventId) ?? 0) + 1,
+      );
+    }
+  }
+  for (const q of dash.openQuotes) {
+    const eventId = enquiryEventById.get(q.enquiryId);
+    if (eventId) {
+      openQuotesByEvent.set(eventId, (openQuotesByEvent.get(eventId) ?? 0) + 1);
+    }
+  }
+  for (const b of dash.bookings) {
+    spendByEvent.set(b.eventId, (spendByEvent.get(b.eventId) ?? 0) + b.priceCents);
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-12">
       <header>
@@ -65,6 +89,77 @@ export default async function DashboardPage() {
           href="/events"
         />
       </div>
+
+      {/* ── Sourcing pipeline (CRM read of the ladder) ───────────── */}
+      <section className="mt-12">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="t-heading-sm text-ink">Sourcing pipeline</h2>
+          <Link href="/events/new" className="btn-secondary t-button-sm">
+            New brief
+          </Link>
+        </div>
+        {dash.events.length === 0 ? (
+          <div className="card-soft mt-4 flex flex-wrap items-center justify-between gap-4 p-6">
+            <p className="t-caption text-ink-secondary">
+              No briefs yet. The pipeline fills as you brief events — each one
+              tracks enquiries, quotes and spend in a single row.
+            </p>
+            <Link href="/events/new" className="btn-primary t-button-sm">
+              Brief your first event
+            </Link>
+          </div>
+        ) : (
+          <div className="card mt-4 divide-hairline overflow-hidden">
+            {dash.events.map((event) => {
+              const openN = openEnquiriesByEvent.get(event.id) ?? 0;
+              const openQ = openQuotesByEvent.get(event.id) ?? 0;
+              const spend = spendByEvent.get(event.id) ?? 0;
+              return (
+                <Link
+                  key={event.id}
+                  href={`/events/${event.id}`}
+                  className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-6 py-4 first:border-t-0 hover:bg-canvas-soft"
+                >
+                  <div className="min-w-0">
+                    <p className="t-body-md text-ink">{event.name}</p>
+                    <p className="t-caption tnum text-ink-secondary">
+                      {formatDateShort(event.dateFrom)}
+                      {event.dateTo && event.dateTo !== event.dateFrom
+                        ? ` – ${formatDateShort(event.dateTo)}`
+                        : ''}{' '}
+                      · {event.headcount} delegates
+                      {event.budgetCents != null && (
+                        <>
+                          {' '}
+                          · budget {formatCents(event.budgetCents)}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {openN > 0 && (
+                      <span className="t-caption tnum text-ink-secondary">
+                        {openN} open
+                      </span>
+                    )}
+                    {openQ > 0 && (
+                      <span className="pill-warn tnum">
+                        {openQ} quote{openQ === 1 ? '' : 's'} in
+                      </span>
+                    )}
+                    {spend > 0 && (
+                      <span className="t-body-tabular tnum text-ink">
+                        {formatCents(spend)} committed
+                      </span>
+                    )}
+                    <EventPill status={event.status} />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* ── Quotes awaiting decision ─────────────────────────────── */}
       <section className="mt-12">

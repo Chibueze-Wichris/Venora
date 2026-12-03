@@ -160,8 +160,10 @@ accept → booking → admin queue → duplicate rejection. All pass.
 - **`sent → declined` is a real transition.** Awarding an event must close
   untouched sibling enquiries, not just quoted ones. The test caught the
   missing edge; the transition table was fixed rather than the assertion.
-- **Curated supply, typographic cards.** No venue photography in the MVP:
-  supply is concierge-onboarded, and the day rate stays the loudest figure.
+- **Curated supply, placeholder photography.** Supply is concierge-onboarded;
+  each venue kind carries one editorial placeholder image until real supply
+  photos land, and the typographic card body keeps the day rate the loudest
+  figure.
 - **Concierge before automation.** `/admin` is manual tooling over real
   records. Automating a process nobody has run by hand yet would encode the
   wrong pattern.
