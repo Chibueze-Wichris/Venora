@@ -239,30 +239,36 @@ work completes (AGENTS.md §8). `npm run check` gates every phase.
       `AGENTS.md` and this plan; scaffold repo config (package.json, tsconfig,
       tailwind tokens, vitest, gitignore, env example); kick off install.
       *Exit:* docs committed; `npm install` succeeds.
-- [ ] **Phase 1 — Foundation.** Next.js app boots: layout with Inter + global
+- [x] **Phase 1 — Foundation.** Next.js app boots: layout with Inter + global
       type tokens (ss01/tnum), mesh-SVG component, nav shell, placeholder
       dashboard route; `npm run build` passes.
-      *Exit:* dev server serves the shell; build green.
-- [ ] **Phase 2 — Core (pure).** `types.ts`, `dates.ts`, `money.ts`,
+      *Exit:* dev server serves the shell; build green. *(18aecdb)*
+- [x] **Phase 2 — Core (pure).** `types.ts`, `dates.ts`, `money.ts`,
       `compliance.ts`, `extract/{rules,normalize,similarity}.ts` + vitest
       suites (status matrix; per-docType fixtures; malformed input).
-      *Exit:* `npm run check` green with ≥ 30 meaningful assertions.
-- [ ] **Phase 3 — Seams & services.** `ports.ts`; memory store + local files +
+      *Exit:* `npm run check` green with ≥ 30 meaningful assertions. *(8e9b36d —
+      43 tests)*
+- [x] **Phase 3 — Seams & services.** `ports.ts`; memory store + local files +
       Supabase store/files adapters; rules/AI/stub extractors; `DocumentService`
       (attach→propose→review→apply); `seed.ts`; interface-level tests
       (replace-don't-layer).
       *Exit:* service tests prove the full loop through the ports with stubs;
-      AI adapter parse path tested against mocked fetch.
-- [ ] **Phase 4 — Supabase production.** Create project via connector; apply
+      AI adapter parse path tested against mocked fetch. *(fedc2e8 — 71 tests)*
+- [x] **Phase 4 — Supabase production.** Create project via connector; apply
       migration; create bucket; seed vendors/records via SQL; create secret key.
       *Exit:* migrations listed; health check green; keys recorded in Vercel env
-      (never in repo).
-- [ ] **Phase 5 — UI.** Dashboard (summary cards + vendor table), vendor
+      (never in repo). *(project `venora`, ref `rerfoapvypmwnhbqenqz`; 0001_init
+      applied; 5 vendors + 10 records seeded; private `vendor-documents` bucket;
+      verified 0 RLS policies. Vercel env pending Phase 6.)*
+- [x] **Phase 5 — UI.** Dashboard (summary cards + vendor table), vendor
       detail (compliance panel, documents, upload form), review queue
       (edit-and-confirm), new-vendor form, file streaming route; Stripe
       language throughout (single indigo voltage, thin display, tnum money).
       *Exit:* live sandbox preview demonstrates the full core loop on demo data;
-      screenshots/notes in phase log.
+      screenshots/notes in phase log. *(c434c6c — full loop smoke-tested against
+      a production build: apply COI → vendor flips to Good standing; manual
+      W-9 entry for image scan → Good standing; edited invoice total stored as
+      cents; file streaming serves bytes; queue drains to "Queue is clear".)*
 - [ ] **Phase 6 — Land & deploy.** Push branch; PR → merge to `main`; create
       Vercel project + env vars; production deploy; verify via deployment state
       + build logs; smoke-test production URLs.
