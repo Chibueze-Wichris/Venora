@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MeshBackdrop } from '@/components/mesh-backdrop';
 import { formatCents } from '@/core/money';
+import { venueImageFor } from '@/core/venue-images';
 import { VENUE_KIND_LABELS, type VenueKind } from '@/core/types';
 
 export const metadata: Metadata = {
@@ -12,18 +13,20 @@ export const metadata: Metadata = {
 
 /**
  * Marketing landing page — the Stripe marketing system (contrast-hardened:
- * see PR #5) re-pointed at venue procurement. Mesh hero, 300-weight display
- * type, one filled pill per band, cream interlude, deep-navy thesis band,
- * tnum on every figure, and a composited product mockup instead of stock
- * photography: the product IS the argument.
+ * see PR #5) re-pointed at venue procurement, with editorial photography
+ * (PLAN §13). The two sides — people hosting events vs people renting out
+ * spaces — are the first thing a visitor meets after the hero: image-topped
+ * persona cards with anchors #organisers / #venues that the top nav routes
+ * to. Everything downstream (two-track how-it-works, photographed supply,
+ * FAQ) keeps one primary path per audience.
  */
 export default function LandingPage() {
   return (
     <>
-      {/* ── Hero: mesh band + one filled CTA ─────────────────────────── */}
+      {/* ── Hero: mesh band, one filled CTA, editorial photo ─────────── */}
       <section className="relative overflow-hidden">
         <MeshBackdrop className="pointer-events-none absolute inset-x-0 top-0 h-[420px] w-full" />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pb-20 pt-24 text-center sm:pt-32">
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-24 text-center sm:pt-32">
           <p className="t-micro-cap uppercase text-ink-secondary">
             Venue sourcing, intelligent
           </p>
@@ -48,42 +51,15 @@ export default function LandingPage() {
             Demo workspace — any email signs you in. No card, no setup.
           </p>
 
-          {/* Composited product mockup: brief → quotes → one accept. */}
-          <div className="relative mt-16 w-full max-w-4xl">
+          {/* Hero photograph with the decision moment floating over it. */}
+          <div className="relative mt-16 w-full max-w-5xl">
             <div className="card-lift overflow-hidden rounded-xl">
-              <div className="flex items-center gap-1.5 border-b border-hairline bg-canvas-soft px-4 py-2.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-bad-line" />
-                <span className="h-2.5 w-2.5 rounded-full bg-warn-line" />
-                <span className="h-2.5 w-2.5 rounded-full bg-good-line" />
-                <span className="t-micro-cap ml-3 text-ink-secondary">
-                  venora — Q1 leadership offsite · 45 delegates
-                </span>
-              </div>
-              <div className="space-y-3 p-6 text-left">
-                <MockQuote
-                  venue="Kingsloft @ Ancoats"
-                  meta="Coworking · Ancoats · 200 cap"
-                  price={formatCents(410000)}
-                  state="Accepted"
-                  tone="good"
-                />
-                <MockQuote
-                  venue="Northgate Conference Centre"
-                  meta="Conference centre · Castlefield · 400 cap"
-                  price={formatCents(520000)}
-                  state="Declined"
-                  tone="bad"
-                />
-                <MockQuote
-                  venue="The Ashenrow Hotel"
-                  meta="Hotel · Deansgate · 350 cap"
-                  price={formatCents(380000)}
-                  state="Quoted"
-                  tone="warn"
-                />
-              </div>
+              <img
+                src="/landing/hero.jpg"
+                alt="A corporate reception in a restored Manchester warehouse event space at dusk"
+                className="aspect-[16/9] w-full object-cover"
+              />
             </div>
-            {/* Floating quotation card — the decision moment */}
             <div className="card-lift absolute -bottom-8 -right-4 hidden w-72 rounded-lg p-4 text-left sm:block lg:-right-16">
               <div className="flex items-center gap-2">
                 <span className="pill-warn">Quotation</span>
@@ -106,46 +82,14 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── How it works: canvas-soft feature band ───────────────────── */}
-      <section id="how-it-works" className="border-y border-hairline bg-canvas-soft">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="t-micro-cap uppercase text-ink-secondary">How it works</p>
-          <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            Four steps. No inbox archaeology.
-          </h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-4">
-            <StepCard
-              n="01"
-              title="Brief your event"
-              body="Dates, headcount, budget, requirements — hybrid AV, catering, accessibility. One brief, posted once."
-            />
-            <StepCard
-              n="02"
-              title="Venues respond"
-              body="Hotels, conference centres, restaurants, and creative spaces quote real prices. Our concierge team chases the gaps while you wait."
-            />
-            <StepCard
-              n="03"
-              title="Compare side by side"
-              body="Every quotation lands in one place: price, inclusions, validity. Expired offers read as expired — nothing goes stale silently."
-            />
-            <StepCard
-              n="04"
-              title="Accept one — booked"
-              body="Accepting confirms the booking, closes the event, and politely declines the rest. The venue takes care of you from there."
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Two sides, one platform (persona routing) ────────────────── */}
-      <section className="bg-canvas">
+      {/* ── Two sides, one platform — persona routing, photographed ──── */}
+      <section className="border-t border-hairline bg-canvas">
         <div className="mx-auto max-w-6xl px-6 py-24">
           <p className="t-micro-cap uppercase text-ink-secondary">
             Two sides, one platform
           </p>
           <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            The brief is the product. Both sides work from it.
+            Hosting an event? Or renting out your space? Start on your side.
           </h2>
           <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
             One transaction record — brief, enquiry, quote, booking — that both
@@ -154,27 +98,39 @@ export default function LandingPage() {
           </p>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <AudienceCard
+            <SideCard
               id="organisers"
-              eyebrow="For event organisers"
-              headline="Brief once. Compare real quotes. Book in a day."
+              image="/landing/organiser.jpg"
+              imageAlt="Three colleagues planning a company event around a table with a printed floor plan"
+              badge="For event organisers"
+              headline="You’re hosting. Brief once — the rooms come to you."
               points={[
                 'Curated Manchester spaces, filtered by headcount, budget and requirements — no cold emails, no inbox archaeology.',
                 'Every quotation carries price, inclusions and a validity window. Expired reads expired.',
                 'Accept one quote and the booking confirms while the rest close politely. One decision, one record.',
               ]}
+              example={{
+                label: 'In practice',
+                body: `A Q1 leadership offsite — 45 delegates — drew three quotations and booked at ${formatCents(410000)}.`,
+              }}
               primary={{ label: 'Open the organiser side', href: '/login' }}
               secondary={{ label: 'Browse the marketplace', href: '/venues' }}
             />
-            <AudienceCard
+            <SideCard
               id="venues"
-              eyebrow="For venue operators"
-              headline="Your enquiry inbox is the console."
+              image="/landing/venue.jpg"
+              imageAlt="A hospitality professional setting a ballroom table before a conference"
+              badge="For venue operators"
+              headline="You rent out the space. Every brief arrives ready to quote."
               points={[
                 'Every brief arrives with headcount, dates and budget attached — quote against real requirements, not guesses.',
                 'Price, inclusions and a validity window in one form. Validity is computed for you; stale quotes can never be accepted.',
                 'Confirmed bookings and GMV in a single view. The concierge team chases slow movers while you quote.',
               ]}
+              example={{
+                label: 'In practice',
+                body: 'One February brief → a quote that afternoon → rooms, AV and dinner hire confirmed from one console.',
+              }}
               primary={{ label: 'Open the venue side', href: '/login' }}
               secondary={{ label: 'See how quoting works', href: '/#how-it-works' }}
             />
@@ -182,30 +138,142 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Curated supply: cream interlude ──────────────────────────── */}
-      <section className="bg-canvas-cream">
+      {/* ── How it works: one brief, two journeys, one concierge ─────── */}
+      <section
+        id="how-it-works"
+        className="scroll-mt-24 border-y border-hairline bg-canvas-soft"
+      >
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <div aria-hidden className="mb-4 h-1 w-10 rounded-pill bg-sherbet" />
-          <p className="t-micro-cap uppercase text-ink-secondary">
-            The supply
-          </p>
+          <p className="t-micro-cap uppercase text-ink-secondary">How it works</p>
           <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            Six kinds of room. One standard.
+            One brief. Two journeys. A human closes every deal.
           </h2>
           <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
-            Venora is not an open directory. Every venue is curated by our
-            team — capacities verified, rates honest, facilities described in
-            plain language. If it&rsquo;s listed, it&rsquo;s bookable.
+            The same transaction seen from each side — so you always know who
+            is doing what, and where you are in it.
           </p>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <TrackCard
+              badge="For organisers"
+              steps={[
+                {
+                  n: '01',
+                  title: 'Brief your event',
+                  body: 'Dates, headcount, budget, requirements — hybrid AV, catering, accessibility. One form, posted once.',
+                },
+                {
+                  n: '02',
+                  title: 'Compare real quotes',
+                  body: 'Every quotation lands in one ladder: price, inclusions, validity. Expired offers read as expired.',
+                },
+                {
+                  n: '03',
+                  title: 'Accept one — booked',
+                  body: 'Accepting confirms the booking, closes the event, and politely declines the rest.',
+                },
+              ]}
+            />
+            <TrackCard
+              badge="For venue operators"
+              steps={[
+                {
+                  n: '01',
+                  title: 'Briefs land in your console',
+                  body: 'Headcount, dates and budget attached — no discovery calls to reconstruct the ask.',
+                },
+                {
+                  n: '02',
+                  title: 'Quote with confidence',
+                  body: 'Price, inclusions and a computed validity window in one form. Stale quotes can never be accepted.',
+                },
+                {
+                  n: '03',
+                  title: 'Confirm and host',
+                  body: 'Bookings and GMV in one view. The concierge chases slow movers while you keep quoting.',
+                },
+              ]}
+            />
+          </div>
+
+          {/* The concierge — the shared mechanism, photographed. */}
+          <div className="card mt-6 flex flex-col gap-8 overflow-hidden p-8 sm:flex-row sm:items-center sm:p-10">
+            <div className="w-full shrink-0 overflow-hidden rounded-lg sm:w-56">
+              <img
+                src="/landing/concierge.jpg"
+                alt="A Venora concierge reviewing event quotations at a desk"
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div>
+              <p className="t-micro-cap uppercase text-ink-secondary">
+                The concierge
+              </p>
+              <h3 className="t-display-md mt-2 text-ink">
+                Behind every brief, a person.
+              </h3>
+              <p className="t-body-md mt-3 max-w-xl text-ink-secondary">
+                Our team verifies every venue, chases slow quotes, and closes
+                every transaction by hand — until the software has earned the
+                automation. That&rsquo;s why a quotation on Venora is a promise,
+                not a placeholder.
+              </p>
+              <Link
+                href="#supply"
+                className="t-body-md mt-4 inline-flex items-center gap-1.5 text-primary transition-colors hover:text-primary-deep"
+              >
+                See how venues are chosen <span aria-hidden>→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Curated supply: cream interlude, photographed kinds ──────── */}
+      <section id="supply" className="scroll-mt-24 bg-canvas-cream">
+        <div className="mx-auto max-w-6xl px-6 py-24">
+          <div aria-hidden className="mb-4 h-1 w-10 rounded-pill bg-sherbet" />
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="t-micro-cap uppercase text-ink-secondary">
+                The supply
+              </p>
+              <h2 className="t-display-lg mt-3 text-ink">
+                Six kinds of room. One standard.
+              </h2>
+              <p className="t-body-lg mt-4 text-ink-secondary">
+                Venora is not an open directory. Every venue is curated by our
+                team — capacities verified, rates honest, facilities described
+                in plain language. If it&rsquo;s listed, it&rsquo;s bookable.
+              </p>
+            </div>
+            <Link href="/venues" className="btn-secondary shrink-0">
+              Browse the marketplace
+            </Link>
+          </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(Object.keys(VENUE_KIND_LABELS) as VenueKind[]).map((kind) => (
-              <div key={kind} className="card flex flex-col gap-2 p-6">
-                <span className="pill-indigo w-fit">
-                  {VENUE_KIND_LABELS[kind]}
-                </span>
-                <p className="t-caption text-ink-secondary">
-                  {KIND_BLURBS[kind]}
-                </p>
+              <div
+                key={kind}
+                className="card card-lift group flex flex-col overflow-hidden"
+              >
+                <div className="aspect-[3/2] w-full overflow-hidden bg-canvas-soft">
+                  <img
+                    src={venueImageFor(kind)}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-2 p-6">
+                  <span className="pill-indigo w-fit">
+                    {VENUE_KIND_LABELS[kind]}
+                  </span>
+                  <p className="t-caption text-ink-secondary">
+                    {KIND_BLURBS[kind]}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -272,19 +340,53 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Closing CTA ──────────────────────────────────────────────── */}
+      {/* ── FAQ: answers before commitment ───────────────────────────── */}
       <section className="border-t border-hairline bg-canvas">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[1fr_1.5fr]">
+          <div>
+            <p className="t-micro-cap uppercase text-ink-secondary">
+              Questions
+            </p>
+            <h2 className="t-display-lg mt-3 text-ink">
+              Clear before you commit.
+            </h2>
+            <p className="t-body-md mt-4 text-ink-secondary">
+              The five things people ask before their first brief or first
+              quote. Anything else, the concierge answers within a day.
+            </p>
+          </div>
+          <dl className="divide-y divide-hairline">
+            {FAQS.map((faq) => (
+              <div key={faq.q} className="py-5 first:pt-0 last:pb-0">
+                <dt className="t-heading-sm text-ink">{faq.q}</dt>
+                <dd className="t-body-md mt-2 text-ink-secondary">{faq.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* ── Closing CTA: one path per side ───────────────────────────── */}
+      <section className="border-t border-hairline bg-canvas-soft">
         <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-24 text-center">
           <h2 className="t-display-lg max-w-2xl text-ink">
             Start with one event.
           </h2>
           <p className="t-body-lg mt-4 max-w-xl text-ink-secondary">
-            Sign in, brief your event, and watch real quotations arrive from
-            real Manchester spaces.
+            Brief your event and watch real quotations arrive — or list your
+            space and let the briefs come to you.
           </p>
-          <Link href="/login" className="btn-primary mt-8">
-            Post an event
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/login" className="btn-primary">
+              Post an event
+            </Link>
+            <Link href="/login" className="btn-secondary">
+              I rent out a space
+            </Link>
+          </div>
+          <p className="t-caption mt-4 text-ink-secondary">
+            Demo workspace — any email signs you in. No card, no setup.
+          </p>
         </div>
       </section>
     </>
@@ -300,36 +402,30 @@ const KIND_BLURBS: Record<VenueKind, string> = {
   warehouse: 'Rawbrick halls with rigging points for launches and showcases.',
 };
 
-/* ── Static mockup primitives (product-UI composite, not interactivity) ── */
+const FAQS: { q: string; a: string }[] = [
+  {
+    q: 'Do I need an account to browse?',
+    a: 'No — the marketplace is open to everyone. You only sign in when you’re ready to post a brief or quote against one.',
+  },
+  {
+    q: 'Are the quotations real?',
+    a: 'Every quotation carries a venue’s real price, inclusions, and a validity window. The demo workspace runs on sample data so you can explore the whole flow end to end.',
+  },
+  {
+    q: 'How does a booking close?',
+    a: 'Accept one quotation and the booking confirms, the event closes, and the remaining offers decline themselves. No ghosting, no double-bookings.',
+  },
+  {
+    q: 'What happens to stale quotes?',
+    a: 'Validity is computed at read time. An expired offer can never be accepted — it reads as expired everywhere, on both sides.',
+  },
+  {
+    q: 'How are venues chosen?',
+    a: 'Nothing is auto-listed. Our team verifies capacity, rates, and facilities in plain language before a venue goes live on the marketplace.',
+  },
+];
 
-function MockQuote({
-  venue,
-  meta,
-  price,
-  state,
-  tone,
-}: {
-  venue: string;
-  meta: string;
-  price: string;
-  state: string;
-  tone: 'good' | 'warn' | 'bad';
-}) {
-  const pillClass =
-    tone === 'good' ? 'pill-good' : tone === 'warn' ? 'pill-warn' : 'pill-bad';
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-hairline px-4 py-3">
-      <div className="min-w-0">
-        <p className="t-body-md truncate text-ink">{venue}</p>
-        <p className="t-micro-cap truncate text-ink-secondary">{meta}</p>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <span className="t-body-tabular text-ink">{price}</span>
-        <span className={`pill ${pillClass}`}>{state}</span>
-      </div>
-    </div>
-  );
-}
+/* ── Static mockup primitives (product-UI composite, not interactivity) ── */
 
 function MockField({ label, value }: { label: string; value: string }) {
   return (
@@ -359,65 +455,101 @@ function MockDarkRow({
   );
 }
 
-function StepCard({ n, title, body }: { n: string; title: string; body: string }) {
-  return (
-    <div className="card p-6">
-      <span className="t-display-md tnum text-primary-deep">{n}</span>
-      <h3 className="t-heading-md mt-3 text-ink">{title}</h3>
-      <p className="t-body-md mt-2 text-ink-secondary">{body}</p>
-    </div>
-  );
-}
-
 /**
- * Persona card for the dual-side landing section: one named role, one value
- * line, three concrete promises, one primary path. The `id` is the nav
- * anchor (/​#organisers, /​#venues) so logged-out visitors can route
- * themselves to the side that is theirs.
+ * Persona card for the dual-side section: photograph on top, one named role,
+ * a headline written in that audience's own voice, three concrete promises,
+ * one worked example, and one primary path. The `id` is the nav anchor
+ * (/​#organisers, /​#venues) so logged-out visitors can route themselves to
+ * the side that is theirs.
  */
-function AudienceCard({
+function SideCard({
   id,
-  eyebrow,
+  image,
+  imageAlt,
+  badge,
   headline,
   points,
+  example,
   primary,
   secondary,
 }: {
   id: string;
-  eyebrow: string;
+  image: string;
+  imageAlt: string;
+  badge: string;
   headline: string;
   points: string[];
+  example: { label: string; body: string };
   primary: { label: string; href: string };
   secondary: { label: string; href: string };
 }) {
   return (
     <article
       id={id}
-      className="card flex scroll-mt-24 flex-col gap-5 p-8 sm:p-10"
+      className="card card-lift flex scroll-mt-24 flex-col overflow-hidden"
     >
-      <div>
-        <p className="t-micro-cap uppercase text-ink-secondary">{eyebrow}</p>
-        <h3 className="t-display-md mt-2 text-ink">{headline}</h3>
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-canvas-soft">
+        <img src={image} alt={imageAlt} className="h-full w-full object-cover" />
+        <span className="t-micro-cap absolute left-4 top-4 rounded-pill bg-canvas/95 px-3 py-1.5 uppercase text-ink backdrop-blur-sm">
+          {badge}
+        </span>
       </div>
-      <ul className="flex flex-col gap-3">
-        {points.map((point) => (
-          <li key={point} className="flex gap-3">
-            <span
-              aria-hidden
-              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-primary"
-            />
-            <span className="t-body-md text-ink-secondary">{point}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-auto flex flex-wrap gap-3 pt-2">
-        <Link href={primary.href} className="btn-primary">
-          {primary.label}
-        </Link>
-        <Link href={secondary.href} className="btn-secondary">
-          {secondary.label}
-        </Link>
+      <div className="flex flex-1 flex-col gap-5 p-8">
+        <h3 className="t-display-md text-ink">{headline}</h3>
+        <ul className="flex flex-col gap-3">
+          {points.map((point) => (
+            <li key={point} className="flex gap-3">
+              <span
+                aria-hidden
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-primary"
+              />
+              <span className="t-body-md text-ink-secondary">{point}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="rounded-lg bg-canvas-soft p-4">
+          <p className="t-micro-cap uppercase text-ink-secondary">
+            {example.label}
+          </p>
+          <p className="t-body-md tnum mt-1 text-ink">{example.body}</p>
+        </div>
+        <div className="mt-auto flex flex-wrap gap-3 pt-2">
+          <Link href={primary.href} className="btn-primary">
+            {primary.label}
+          </Link>
+          <Link href={secondary.href} className="btn-secondary">
+            {secondary.label}
+          </Link>
+        </div>
       </div>
     </article>
+  );
+}
+
+/** One audience's three-step journey through the same transaction. */
+function TrackCard({
+  badge,
+  steps,
+}: {
+  badge: string;
+  steps: { n: string; title: string; body: string }[];
+}) {
+  return (
+    <div className="card p-8">
+      <span className="pill-indigo">{badge}</span>
+      <ol className="mt-6 space-y-6">
+        {steps.map((step) => (
+          <li key={step.n} className="flex gap-5">
+            <span className="t-display-md tnum shrink-0 text-primary-deep">
+              {step.n}
+            </span>
+            <div>
+              <h3 className="t-heading-md text-ink">{step.title}</h3>
+              <p className="t-body-md mt-1.5 text-ink-secondary">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

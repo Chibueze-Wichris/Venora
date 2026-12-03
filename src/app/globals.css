@@ -12,6 +12,13 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* In-page anchors (nav persona links, FAQ cross-links) glide, not jump —
+     unless the visitor prefers reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     @apply bg-canvas-soft font-sans text-ink;
     font-feature-settings: 'ss01' 1;
