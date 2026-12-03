@@ -138,6 +138,50 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Two sides, one platform (persona routing) ────────────────── */}
+      <section className="bg-canvas">
+        <div className="mx-auto max-w-6xl px-6 py-24">
+          <p className="t-micro-cap uppercase text-ink-secondary">
+            Two sides, one platform
+          </p>
+          <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
+            The brief is the product. Both sides work from it.
+          </h2>
+          <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
+            One transaction record — brief, enquiry, quote, booking — that both
+            sides trust. Organisers get selection and real prices; venues get
+            demand without the hunt. Same mechanism, both promises true.
+          </p>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            <AudienceCard
+              id="organisers"
+              eyebrow="For event organisers"
+              headline="Brief once. Compare real quotes. Book in a day."
+              points={[
+                'Curated Manchester spaces, filtered by headcount, budget and requirements — no cold emails, no inbox archaeology.',
+                'Every quotation carries price, inclusions and a validity window. Expired reads expired.',
+                'Accept one quote and the booking confirms while the rest close politely. One decision, one record.',
+              ]}
+              primary={{ label: 'Open the organiser side', href: '/login' }}
+              secondary={{ label: 'Browse the marketplace', href: '/venues' }}
+            />
+            <AudienceCard
+              id="venues"
+              eyebrow="For venue operators"
+              headline="Your enquiry inbox is the console."
+              points={[
+                'Every brief arrives with headcount, dates and budget attached — quote against real requirements, not guesses.',
+                'Price, inclusions and a validity window in one form. Validity is computed for you; stale quotes can never be accepted.',
+                'Confirmed bookings and GMV in a single view. The concierge team chases slow movers while you quote.',
+              ]}
+              primary={{ label: 'Open the venue side', href: '/login' }}
+              secondary={{ label: 'See how quoting works', href: '/#how-it-works' }}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* ── Curated supply: cream interlude ──────────────────────────── */}
       <section className="bg-canvas-cream">
         <div className="mx-auto max-w-6xl px-6 py-24">
@@ -322,5 +366,58 @@ function StepCard({ n, title, body }: { n: string; title: string; body: string }
       <h3 className="t-heading-md mt-3 text-ink">{title}</h3>
       <p className="t-body-md mt-2 text-ink-secondary">{body}</p>
     </div>
+  );
+}
+
+/**
+ * Persona card for the dual-side landing section: one named role, one value
+ * line, three concrete promises, one primary path. The `id` is the nav
+ * anchor (/​#organisers, /​#venues) so logged-out visitors can route
+ * themselves to the side that is theirs.
+ */
+function AudienceCard({
+  id,
+  eyebrow,
+  headline,
+  points,
+  primary,
+  secondary,
+}: {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  points: string[];
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+}) {
+  return (
+    <article
+      id={id}
+      className="card flex scroll-mt-24 flex-col gap-5 p-8 sm:p-10"
+    >
+      <div>
+        <p className="t-micro-cap uppercase text-ink-secondary">{eyebrow}</p>
+        <h3 className="t-display-md mt-2 text-ink">{headline}</h3>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {points.map((point) => (
+          <li key={point} className="flex gap-3">
+            <span
+              aria-hidden
+              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-primary"
+            />
+            <span className="t-body-md text-ink-secondary">{point}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto flex flex-wrap gap-3 pt-2">
+        <Link href={primary.href} className="btn-primary">
+          {primary.label}
+        </Link>
+        <Link href={secondary.href} className="btn-secondary">
+          {secondary.label}
+        </Link>
+      </div>
+    </article>
   );
 }

@@ -8,6 +8,7 @@
  */
 
 import { redirect } from 'next/navigation';
+import { PEEK_ACCOUNTS } from './demo-accounts';
 import {
   credentialsLookValid,
   safeRedirectPath,
@@ -75,29 +76,9 @@ export async function signOutAction(): Promise<void> {
  * venue, so peeking lands on a *populated* dashboard instead of an empty
  * shell. Sessions skip the wizard on purpose — peeking is not onboarding —
  * and the browser onboarding flag is deliberately untouched, so signing in
- * with your own email still walks the wizard.
+ * with your own email still walks the wizard. The account map itself lives
+ * in `demo-accounts.ts` so the nav can recognise preview sessions too.
  */
-const PEEK_ACCOUNTS = {
-  organiser: {
-    email: 'ada@acme.example',
-    name: 'Ada Lovelace',
-    company: 'Acme Robotics',
-    home: '/dashboard',
-  },
-  venue: {
-    email: 'ops@kingsloft.example',
-    name: 'Kingsloft Operations',
-    company: 'Kingsloft @ Ancoats',
-    home: '/console',
-  },
-  concierge: {
-    email: 'concierge@venora.example',
-    name: 'Venora Concierge',
-    company: 'Venora',
-    home: '/admin',
-  },
-} as const;
-
 export async function peekAction(formData: FormData): Promise<void> {
   const role = str(formData, 'role');
   const account = PEEK_ACCOUNTS[role as keyof typeof PEEK_ACCOUNTS];
