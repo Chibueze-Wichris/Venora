@@ -9,11 +9,11 @@ import { TopNav } from '@/components/top-nav';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Venora — Vendor Compliance Hub',
+    default: 'Venora — Venue sourcing for corporate events',
     template: '%s · Venora',
   },
   description:
-    'Know your vendors before you pay them. Vendor registry, document vault, extraction review, and computed compliance status.',
+    'Venora connects corporate event organisers with Manchester\u2019s best event spaces. Brief your event, receive quotations, book with confidence — a human closes every transaction.',
 };
 
 export default function RootLayout({
@@ -29,10 +29,10 @@ export default function RootLayout({
         <footer className="border-t border-hairline bg-canvas">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-6 py-8 sm:flex-row sm:items-center">
             <p className="t-caption text-ink-secondary">
-              Venora MVP — vendor compliance hub
+              Venora — intelligent venue procurement · Manchester
             </p>
             <p className="t-micro text-ink-secondary">
-              Extraction proposes · humans dispose · compliance is computed
+              Brief → enquiry → quote → booked · every transaction human-closed
             </p>
           </div>
         </footer>

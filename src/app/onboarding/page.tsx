@@ -3,10 +3,9 @@ import { redirect } from 'next/navigation';
 import { QueryBanner } from '@/components/query-banner';
 import {
   CompleteStep,
-  DocumentStep,
+  EventStep,
   ProfileStep,
   ProgressRail,
-  VendorStep,
 } from '@/components/onboarding-steps';
 import { getApp } from '@/server/context';
 import { readSession } from '@/server/session-cookie';
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
 
 type Search = { [key: string]: string | string[] | undefined };
 
-const STEP_COUNT = 4;
+const STEP_COUNT = 3;
 
 export default async function OnboardingPage({
   searchParams,
@@ -37,22 +36,19 @@ export default async function OnboardingPage({
     ? param
     : Math.min(session.step, STEP_COUNT - 1);
 
-  const { store, service } = await getApp();
-  const vendors =
-    step === 2 ? await store.listVendors() : [];
-  const summary = step === 3 ? await service.dashboard() : null;
+  const { service } = await getApp();
+  const events = step === 2 ? await service.organiserEvents(session.email) : [];
+  const venueCount = step === 2 ? (await service.directory()).length : 0;
 
   const titles = [
     'Tell us about you',
-    'Add your first vendor',
-    'Attach a document',
+    'Brief your first event',
     "You're set up",
   ] as const;
   const subtitles = [
-    'This is how you’ll appear across the workspace. You can change it later.',
-    'Compliance tracks from the name. Paperwork follows.',
-    'Upload one real document and watch the review queue come alive — or skip and do it later.',
-    'Here’s what your workspace looks like. Venora keeps statuses honest from here.',
+    'This is how you’ll appear across the marketplace. You can change it later.',
+    'One brief is all it takes to start collecting quotations — skip it and browse first if you prefer.',
+    'Here’s where your sourcing stands. Venora keeps every quotation honest from here.',
   ] as const;
 
   return (
@@ -68,17 +64,15 @@ export default async function OnboardingPage({
 
       <section className="card p-8">
         <h1 className="t-display-md text-ink">{titles[step]}</h1>
-        <p className="t-body-md mt-2 text-ink-mute">{subtitles[step]}</p>
+        <p className="t-body-md mt-2 text-ink-secondary">{subtitles[step]}</p>
 
         <div className="mt-8">
           {step === 0 && <ProfileStep name={session.name} company={session.company} />}
-          {step === 1 && <VendorStep />}
-          {step === 2 && <DocumentStep vendors={vendors} />}
-          {step === 3 && summary && (
+          {step === 1 && <EventStep />}
+          {step === 2 && (
             <CompleteStep
-              vendors={summary.totals.vendors}
-              documents={summary.totals.documents}
-              reviewCount={summary.reviewCount}
+              events={events.length}
+              venues={venueCount}
               name={session.name}
             />
           )}

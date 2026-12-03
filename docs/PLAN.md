@@ -305,3 +305,77 @@ work completes (AGENTS.md §8). `npm run check` gates every phase.
 | AI extraction unverifiable here | AI is opt-in behind a port; rules extractor is the tested default; mock-fetch test covers the AI parse path |
 | Regex extraction misses real-world formats | Proposals carry `confidence` + anomaly `notes`; review queue is the safety net; add docType-specific rules incrementally |
 | Free-tier Supabase pause (inactivity) | Project health checked at deploy time; pause/restore is one connector call |
+---
+
+## 11. The venue-platform pivot (2026-12-03)
+
+The product was rebuilt from a vendor-compliance tracker into the **intelligent
+venue procurement and management platform**: a marketplace where corporate
+event organisers brief events and collect quotations, plus the SaaS console
+venue operators use to run their enquiry inbox, quotes and bookings — one
+connected platform, concierge-first, launching in Manchester.
+
+### What was retired
+
+The entire compliance surface was removed, not deprecated: `src/core/extract/`
+(rules/similarity/normalize extractors), `compliance.ts` (the four-state
+machine), `field-specs.ts`, the AI-extractor and file-parsing server modules,
+the `vendors`/`review`/`api/documents` routes, and the vendor/review/upload
+components. Migration `0001_init.sql` is untouched — applied migrations are
+never edited — and its tables are simply unused.
+
+### What replaced it
+
+**Domain (`src/core/`)** — five entities and the ladder between them:
+`Venue` (curated supply, six kinds, three capacities, integer-pence day rate) →
+`EventBrief` (the organiser's ask: dates, headcount, budget, requirements) →
+`Enquiry` → `Quote` (price, inclusions, validity window) → `Booking` (the
+transaction snapshot: dates, headcount, agreed price). `booking.ts` owns the
+state machine: `ENQUIRY_TRANSITIONS`, `effectiveQuoteStatus` (expiry computed
+at read time — never stored, no cron), `canSubmitEnquiry` (duplicate guard),
+`canAcceptQuote`. `venues.ts` owns filtering/sorting; `money.ts` is GBP pence.
+
+**Server (`src/server/`)** — `VenueService` is the only write path, with a
+`ServiceError(code)` vocabulary the UI maps to banners. Accepting a quote is
+one transaction: booking confirmed, event awarded, sibling quotes declined.
+`MemoryMarketplaceStore` (JSON snapshot at `.venora-data/marketplace.json`) and
+`SupabaseMarketplaceStore` (snake_case row mappers) sit behind one `MarketplaceStore`
+port. Seed data: nine Manchester venues across all six kinds plus a worked
+transaction story.
+
+**App (`src/app/`)** — public marketplace (`/venues`, `/venues/[id]` with a
+sticky enquiry rail), organiser surface (`/dashboard`, `/events`,
+`/events/new`, `/events/[id]` where quote decisions happen), venue console
+(`/console` — enquiry inbox, quote form, bookings), concierge queue (`/admin`
+— pipeline stats incl. confirmed GMV, supply/demand tables, add-venue form).
+The onboarding wizard was re-pointed: profile → first event brief → done,
+with the step cursor in the signed session token.
+
+**Auth** — unchanged seam: HMAC-signed cookie, demo gate (any valid-shaped
+credential), one edge middleware. New in production: `VENORA_CONCIERGE_EMAILS`
+gates the queue; `venue.operatorEmail` gates the console.
+
+### Migration `0002_marketplace.sql`
+
+Additive: `venues`, `events`, `enquiries`, `quotes`, `bookings` — snake_case,
+integer pence (`bigint`), ISO date columns, status check constraints, indexes
+on every FK the read paths filter, RLS enabled with zero policies (same
+posture as `0001`: only the server-side secret key can read or write).
+
+### Verification
+
+- 70 unit tests green (`npm run check`): core ladder/guards/money/dates,
+  memory-store round-trips + disk persistence, seed coverage/idempotence,
+  full service-ladder suite (every guard code), session signing.
+- 27-check end-to-end flow test against the running server drives the real
+  rendered forms: sign-in → onboarding → brief → enquiry → quote → accept →
+  booking → admin queue → duplicate rejection. All pass.
+- `tsc --noEmit` clean; production build clean; all 11 routes compile.
+
+### Scope decisions kept
+
+Demo-mode signed-cookie auth (not Supabase Auth); money as integer pence
+displayed as GBP; concierge-first operations (the queue is manual tooling —
+no automation until the transaction patterns are understood); budget under
+US$1,000 (no paid dependencies); premium, sophisticated brand positioning
+within the existing token vocabulary and contrast floor.

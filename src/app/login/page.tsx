@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Sign in',
-  description: 'Sign in to your Venora compliance workspace.',
+  description: 'Sign in to Venora — venue sourcing for corporate events.',
 };
 
 type Search = { [key: string]: string | string[] | undefined };
@@ -31,8 +31,9 @@ export default async function LoginPage({
             className="inline-block h-3.5 w-3.5 rotate-45 rounded-[3px] bg-primary"
           />
           <h1 className="t-display-md text-ink">Welcome back</h1>
-          <p className="t-body-md text-ink-mute">
-            Sign in to your compliance workspace.
+          <p className="t-body-md text-ink-secondary">
+            Sign in to source venues for your next event — or create your
+            workspace in thirty seconds.
           </p>
         </div>
 
@@ -43,9 +44,9 @@ export default async function LoginPage({
         <div className="card-soft p-4">
           <p className="t-caption text-ink-secondary">
             <span className="font-medium">Demo mode.</span> Any valid email
-            and a password of 6+ characters signs you in. Sessions are signed
-            cookies — no data leaves this workspace, and nothing you enter is
-            verified against a real identity provider.
+            and a password of 6+ characters creates your workspace — name and
+            company optional. Browse the directory freely; signing in lets you
+            post event briefs, send enquiries, and accept quotations.
           </p>
         </div>
 

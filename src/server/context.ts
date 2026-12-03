@@ -1,31 +1,28 @@
 /**
  * Env-driven wiring — the only place that knows which adapters are live.
  *
- *   VENORA_STORE=memory    → MemoryStore + LocalFiles + demo seed (dev/sandbox)
- *   VENORA_STORE=supabase  → SupabaseStore + SupabaseFiles (production)
+ *   VENORA_STORE=memory    → MemoryStore + demo seed (dev/sandbox)
+ *   VENORA_STORE=supabase  → SupabaseMarketplace (production)
  *
  * The seed guard runs once per process; pages and actions simply await
- * `getApp()`. Nothing above this file reads env vars.
+ * `getApp()`. Nothing above this file reads store env vars.
  */
 
 import { accessSync, constants, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CompositeExtractor } from './extractor';
-import { LocalFiles } from './local-files';
 import { MemoryStore } from './memory-store';
 import { seedDemoData } from './seed';
-import { DocumentService } from './service';
+import { VenueService } from './service';
 import {
-  SupabaseFiles,
-} from './supabase-files';
-import { SupabaseStore, createSupabaseClient } from './supabase-store';
-import type { FileStore, VenoraStore } from './ports';
+  SupabaseMarketplace,
+  createSupabaseClient,
+} from './supabase-store';
+import type { MarketplaceStore } from './ports';
 
 export interface AppDeps {
-  store: VenoraStore;
-  files: FileStore;
-  service: DocumentService;
+  store: MarketplaceStore;
+  service: VenueService;
   mode: 'memory' | 'supabase';
   seeded: boolean;
 }
@@ -65,10 +62,7 @@ async function build(): Promise<AppDeps> {
     ? 'supabase'
     : 'memory';
 
-  const extractor = new CompositeExtractor({
-    apiKey: process.env.VENORA_AI_API_KEY || undefined,
-    model: process.env.VENORA_AI_MODEL || undefined,
-  });
+  const seedMode = process.env.VENORA_SEED ?? 'demo';
 
   if (mode === 'supabase') {
     const url = process.env.SUPABASE_URL;
@@ -79,24 +73,32 @@ async function build(): Promise<AppDeps> {
       );
     }
     const client = createSupabaseClient(url, key);
-    const store = new SupabaseStore({ client });
-    const files = new SupabaseFiles({ client });
-    const service = new DocumentService({ store, files, extractor });
-    return { store, files, service, mode, seeded: false };
+    const store = new SupabaseMarketplace({ client });
+    const service = new VenueService({ store });
+
+    // Same seed guard as memory mode: curated launch supply lands in
+    // Postgres on the first request against an empty venues table, unless
+    // VENORA_SEED=off. Idempotent — an empty-list check, never a truncate.
+    let seeded = false;
+    if (seedMode !== 'off' && (await store.listVenues()).length === 0) {
+      await seedDemoData({ store });
+      seeded = true;
+    }
+    return { store, service, mode, seeded };
   }
 
   const dataDir = resolveDataDir();
   const store = new MemoryStore({
-    persistPath: path.join(dataDir, 'store.json'),
+    // Distinct file from the pre-pivot store.json — old snapshots hold a
+    // retired schema and must never be read by the marketplace store.
+    persistPath: path.join(dataDir, 'marketplace.json'),
   });
-  const files = new LocalFiles(path.join(dataDir, 'files'));
-  const service = new DocumentService({ store, files, extractor });
+  const service = new VenueService({ store });
 
   let seeded = false;
-  const seedMode = process.env.VENORA_SEED ?? 'demo';
-  if (seedMode !== 'off' && (await store.listVendors()).length === 0) {
-    await seedDemoData({ store, files, service });
+  if (seedMode !== 'off' && (await store.listVenues()).length === 0) {
+    await seedDemoData({ store });
     seeded = true;
   }
-  return { store, files, service, mode, seeded };
+  return { store, service, mode, seeded };
 }

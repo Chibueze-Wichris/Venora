@@ -3,10 +3,10 @@ import { signOutAction } from '@/server/auth-actions';
 import { readSession } from '@/server/session-cookie';
 
 /**
- * Top navigation — `nav-bar-on-mesh` geometry (16×24 padding, white canvas,
- * ink text). Auth-aware: logged-out visitors get the marketing CTAs
- * (sign-in ghost + one filled "Get started" pill, Stripe's rule of one
- * filled button per band); signed-in users get the app nav + sign out.
+ * Top navigation — `nav-bar-on-mesh` geometry (h-16, white canvas, hairline).
+ * Auth-aware: logged-out visitors get the marketing CTAs (one filled pill,
+ * Stripe's rule); signed-in users get the organiser nav. Console and Admin
+ * link to pages that self-gate by role.
  */
 export async function TopNav() {
   const session = await readSession();
@@ -27,12 +27,18 @@ export async function TopNav() {
             venora
           </span>
           <span className="t-micro-cap ml-1 hidden rounded-pill bg-primary-subdued/40 px-2 py-0.5 text-primary-deep sm:inline-block">
-            compliance hub
+            manchester
           </span>
         </Link>
 
         {session ? (
           <nav className="flex items-center gap-1" aria-label="Primary">
+            <Link
+              href="/venues"
+              className="t-body-md rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
+            >
+              Browse venues
+            </Link>
             <Link
               href="/dashboard"
               className="t-body-md rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
@@ -40,16 +46,22 @@ export async function TopNav() {
               Dashboard
             </Link>
             <Link
-              href="/review"
+              href="/events"
               className="t-body-md rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
             >
-              Review queue
+              Events
             </Link>
-            <Link href="/vendors/new" className="btn-primary ml-2">
-              New vendor
+            <Link
+              href="/console"
+              className="t-body-md rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
+            >
+              Console
+            </Link>
+            <Link href="/events/new" className="btn-primary ml-2">
+              New event
             </Link>
             <span
-              className="t-caption ml-3 hidden max-w-[160px] truncate text-ink-mute lg:inline"
+              className="t-caption ml-3 hidden max-w-[160px] truncate text-ink-secondary lg:inline"
               title={session.email}
             >
               {session.name ?? session.email}
@@ -57,7 +69,7 @@ export async function TopNav() {
             <form action={signOutAction}>
               <button
                 type="submit"
-                className="t-caption rounded-pill px-3 py-2 text-ink-mute transition-colors hover:bg-canvas-soft hover:text-ink"
+                className="t-caption rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
               >
                 Sign out
               </button>
@@ -65,6 +77,12 @@ export async function TopNav() {
           </nav>
         ) : (
           <nav className="flex items-center gap-1" aria-label="Primary">
+            <Link
+              href="/venues"
+              className="t-body-md rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
+            >
+              Browse venues
+            </Link>
             <Link
               href="/#how-it-works"
               className="t-body-md hidden rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink sm:inline-block"
@@ -78,7 +96,7 @@ export async function TopNav() {
               Sign in
             </Link>
             <Link href="/login" className="btn-primary ml-2">
-              Get started
+              Post an event
             </Link>
           </nav>
         )}

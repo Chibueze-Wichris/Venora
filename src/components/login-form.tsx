@@ -24,6 +24,28 @@ export function LoginForm({ next }: { next?: string }) {
           maxLength={160}
         />
       </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span className="label">Your name</span>
+          <input
+            className="input"
+            name="name"
+            autoComplete="name"
+            placeholder="Ada Lovelace"
+            maxLength={80}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="label">Company</span>
+          <input
+            className="input"
+            name="company"
+            autoComplete="organization"
+            placeholder="Acme Robotics"
+            maxLength={120}
+          />
+        </label>
+      </div>
       <label className="flex flex-col gap-1">
         <span className="label">Password</span>
         <input
