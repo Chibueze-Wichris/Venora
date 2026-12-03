@@ -57,6 +57,12 @@ export async function TopNav() {
             >
               Console
             </Link>
+            <Link
+              href="/admin"
+              className="t-body-md rounded-pill px-3 py-2 text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink"
+            >
+              Admin
+            </Link>
             <Link href="/events/new" className="btn-primary ml-2">
               New event
             </Link>

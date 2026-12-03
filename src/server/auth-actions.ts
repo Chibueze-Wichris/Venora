@@ -68,3 +68,48 @@ export async function signOutAction(): Promise<void> {
   await clearSession();
   redirect('/');
 }
+
+/**
+ * One-click demo workspaces (PLAN §11). The seeded marketplace ships a live
+ * transaction story under `ada@acme.example` and operator mailboxes on every
+ * venue, so peeking lands on a *populated* dashboard instead of an empty
+ * shell. Sessions skip the wizard on purpose — peeking is not onboarding —
+ * and the browser onboarding flag is deliberately untouched, so signing in
+ * with your own email still walks the wizard.
+ */
+const PEEK_ACCOUNTS = {
+  organiser: {
+    email: 'ada@acme.example',
+    name: 'Ada Lovelace',
+    company: 'Acme Robotics',
+    home: '/dashboard',
+  },
+  venue: {
+    email: 'ops@kingsloft.example',
+    name: 'Kingsloft Operations',
+    company: 'Kingsloft @ Ancoats',
+    home: '/console',
+  },
+  concierge: {
+    email: 'concierge@venora.example',
+    name: 'Venora Concierge',
+    company: 'Venora',
+    home: '/admin',
+  },
+} as const;
+
+export async function peekAction(formData: FormData): Promise<void> {
+  const role = str(formData, 'role');
+  const account = PEEK_ACCOUNTS[role as keyof typeof PEEK_ACCOUNTS];
+  if (!account) {
+    redirect('/login?error=invalid_credentials');
+  }
+  await writeSession({
+    email: account.email,
+    name: account.name,
+    company: account.company,
+    onboarded: true,
+    step: 3,
+  });
+  redirect(account.home);
+}

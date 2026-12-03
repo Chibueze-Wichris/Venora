@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { QueryBanner } from '@/components/query-banner';
 import { SubmitButton } from '@/components/submit-button';
 import { KindBadge } from '@/components/status-pill';
+import { venueImageFor } from '@/core/venue-images';
 import { formatDateLong } from '@/core/dates';
 import { formatCents } from '@/core/money';
 import { getApp } from '@/server/context';
@@ -58,7 +59,15 @@ export default async function VenueDetailPage({
         ← All venues
       </Link>
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="relative mt-4 aspect-[21/9] w-full overflow-hidden rounded-xl bg-canvas-soft sm:aspect-[8/3]">
+        <img
+          src={venueImageFor(venue.kind)}
+          alt={`${venue.name} — ${venue.area}, Manchester`}
+          className="h-full w-full object-cover"
+        />
+      </div>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
         {/* ── Left: the venue ─────────────────────────────────────── */}
         <div className="flex flex-col gap-8">
           <header className="flex flex-col gap-2">

@@ -171,6 +171,7 @@ export interface SeedDeps {
     | 'createQuote'
     | 'createBooking'
     | 'updateEnquiry'
+    | 'updateQuote'
   >;
 }
 
@@ -239,6 +240,9 @@ export async function seedDemoData(deps: SeedDeps): Promise<SeedResult> {
     headcount: 45,
     priceCents: 410000,
   });
+  // The winning quote is accepted the moment its booking exists — otherwise
+  // the organiser dashboard would list a booked quote as "awaiting decision".
+  await store.updateQuote(quote.id, { status: 'accepted' });
 
   await store.createEnquiry({
     eventId: event.id,

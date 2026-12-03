@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MeshBackdrop } from '@/components/mesh-backdrop';
+import { DemoSignin } from '@/components/demo-signin';
 import { QueryBanner } from '@/components/query-banner';
 import { LoginForm } from '@/components/login-form';
 
@@ -39,19 +40,21 @@ export default async function LoginPage({
 
         <QueryBanner params={query} />
 
-        <LoginForm next={next} />
+        <DemoSignin />
 
-        <div className="card-soft p-4">
-          <p className="t-caption text-ink-secondary">
-            <span className="font-medium">Demo mode.</span> Any valid email
-            and a password of 6+ characters creates your workspace — name and
-            company optional. Browse the directory freely; signing in lets you
-            post event briefs, send enquiries, and accept quotations.
-          </p>
+        <div className="flex items-center gap-3" aria-hidden>
+          <span className="h-px flex-1 bg-mute-line" />
+          <span className="t-micro-cap text-ink-mute">
+            or use your own email
+          </span>
+          <span className="h-px flex-1 bg-mute-line" />
         </div>
 
+        <LoginForm next={next} />
+
         <p className="t-caption text-center text-ink-mute">
-          New here?{' '}
+          Demo mode — any valid email and a 6+ character password creates your
+          workspace. New here?{' '}
           <Link href="/#how-it-works" className="text-primary hover:underline">
             See how Venora works
           </Link>
