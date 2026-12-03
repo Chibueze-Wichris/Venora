@@ -28,10 +28,10 @@ export default function RootLayout({
         <main className="min-h-[calc(100vh-4rem)]">{children}</main>
         <footer className="border-t border-hairline bg-canvas">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-6 py-8 sm:flex-row sm:items-center">
-            <p className="t-caption text-ink-mute">
+            <p className="t-caption text-ink-secondary">
               Venora MVP — vendor compliance hub
             </p>
-            <p className="t-micro text-ink-mute">
+            <p className="t-micro text-ink-secondary">
               Extraction proposes · humans dispose · compliance is computed
             </p>
           </div>
