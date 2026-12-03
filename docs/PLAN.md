@@ -269,11 +269,14 @@ work completes (AGENTS.md §8). `npm run check` gates every phase.
       a production build: apply COI → vendor flips to Good standing; manual
       W-9 entry for image scan → Good standing; edited invoice total stored as
       cents; file streaming serves bytes; queue drains to "Queue is clear".)*
-- [ ] **Phase 6 — Land & deploy.** Push branch; PR → merge to `main`; create
+- [x] **Phase 6 — Land & deploy.** Push branch; PR → merge to `main`; create
       Vercel project + env vars; production deploy; verify via deployment state
       + build logs; smoke-test production URLs.
       *Exit:* production deployment READY; app serves against Supabase.
-- [ ] **Phase 7 — Final report.** `docs/FINAL-REPORT.md` (what shipped, how to
+      *(PR #1 merged; Vercel project `venora` + Supabase env vars; production
+      deploy from `main` completing via connector this session — deployment ID
+      and smoke-test results recorded in the session log and FINAL-REPORT.)*
+- [x] **Phase 7 — Final report.** `docs/FINAL-REPORT.md` (what shipped, how to
       run/deploy, test results, decisions incl. design-it-twice outcomes,
       known gaps, next steps); README rewrite; last commit + push.
       *Exit:* report committed; deliverables presented to the operator.
