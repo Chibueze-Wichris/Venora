@@ -404,3 +404,33 @@ applied to the existing surface — **no pages were removed**.
 
 `npm run check` green (76 tests), flow + peek probes extended with nav
 assertions (role-aware items, active state, preview banner).
+
+## 13. Landing redesign — photography and two-sided structure
+
+The nav pass (§12) made the landing *correct*; this pass makes it *convincing*.
+The two sides — people hosting events vs people renting out spaces — are now
+the first thing a visitor meets, carried by editorial photography
+(`public/landing/{hero,organiser,venue,concierge}.jpg`, generated to one
+style brief: 35mm editorial, natural light, slate/cream palette, no text).
+
+Structure, top to bottom:
+
+1. **Hero** — mesh band unchanged; the browser mockup is replaced by the hero
+   photograph with the quotation card floating over it (the decision moment
+   stays, now staged in a real room).
+2. **Two sides, one platform** — moved up to sit directly under the hero.
+   Image-topped persona cards (`#organisers`, `#venues` — the nav anchors):
+   badge chip on the photo, a headline in that audience's own voice, three
+   promises, one worked example with tnum figures, one primary path each.
+3. **How it works** — the four shared steps became two three-step tracks
+   (organiser journey / venue journey) plus a concierge band, so each reader
+   sees *their* journey and the shared human mechanism.
+4. **The supply** — the six kind cards now carry the six kind photographs
+   (`venueImageFor`), plus a *Browse the marketplace* path in the header.
+5. **FAQ** — five honest answers (open browsing, real quotes, how a booking
+   closes, stale quotes, curation) before commitment.
+6. **Closing CTA** — one path per side: *Post an event* / *I rent out a space*.
+
+Navigation stayed easy: every section keeps an id, `scroll-mt-24` clears the
+sticky header, and `scroll-behavior: smooth` is enabled under
+`prefers-reduced-motion: no-preference` so anchor jumps glide.

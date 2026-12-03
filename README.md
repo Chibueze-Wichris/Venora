@@ -98,6 +98,14 @@ stay public. In demo (memory) mode any signed-in user acts as concierge; in
 production `VENORA_CONCIERGE_EMAILS` and each venue's `operatorEmail` gate
 the console and queue.
 
+### Landing redesign (PLAN §13)
+
+The landing opens with editorial photography and puts the two sides —
+organisers vs venue operators — first: image-topped persona cards
+(`#organisers`, `#venues`), two-track how-it-works, photographed supply
+cards, and an FAQ. Photography lives in `public/landing/`; kind photos in
+`public/venues/` are reused via `venueImageFor`.
+
 ### Navigation & onboarding (PLAN §12)
 
 The signed-in nav groups by job — **Marketplace · My events · Venue console ·
