@@ -1,7 +1,8 @@
 /**
  * Query-parameter banner: server actions communicate outcomes through
- * `?created=1`, `?uploaded=…`, `?reviewed=…`, `?error=…`; this renders
- * them. Unknown codes stay silent rather than showing raw identifiers.
+ * `?created=1`, `?uploaded=…`, `?reviewed=…`, `?note=…`, `?error=…`; this
+ * renders them. Errors win over notes. Unknown codes stay silent rather
+ * than showing raw identifiers.
  */
 
 type Tone = 'good' | 'warn' | 'bad';
@@ -13,13 +14,21 @@ const MESSAGES: Record<string, { text: string; tone: Tone }> = {
   'reviewed:applied': { text: 'Changes applied — the vendor record is updated.', tone: 'good' },
   'reviewed:rejected': { text: 'Proposal rejected. The document is marked as rejected.', tone: 'warn' },
   manual: { text: 'Manual fields queued for review.', tone: 'good' },
+  vendor_added: { text: 'Vendor added. Next, attach a document — or skip ahead.', tone: 'good' },
+  document_attached: { text: "Document attached — it's waiting in the review queue.", tone: 'good' },
+  invalid_credentials: {
+    text: "That didn't work — use any valid email and a password of 6+ characters (demo mode).",
+    tone: 'bad',
+  },
+  profile_incomplete: { text: 'Add your name and workspace name to continue.', tone: 'bad' },
+  name_required: { text: 'Vendor name is required.', tone: 'bad' },
+  vendor_required: { text: 'Choose a vendor for this document.', tone: 'bad' },
   no_file: { text: 'No file was selected.', tone: 'bad' },
   no_fields: { text: 'Enter at least one field before queueing.', tone: 'bad' },
   missing_proposal: { text: 'That proposal no longer exists.', tone: 'bad' },
   missing_document: { text: 'That document no longer exists.', tone: 'bad' },
   proposal_already_applied: { text: 'This proposal was already applied.', tone: 'bad' },
   vendor_not_found: { text: 'Vendor not found.', tone: 'bad' },
-  name_required: { text: 'Vendor name is required.', tone: 'bad' },
   create_failed: { text: 'Could not create the vendor.', tone: 'bad' },
   upload_failed: { text: 'Upload failed. Try again.', tone: 'bad' },
   apply_failed: { text: 'Could not apply the review.', tone: 'bad' },
@@ -38,19 +47,23 @@ export function QueryBanner({
   const uploaded = first(params.uploaded);
   const reviewed = first(params.reviewed);
   const manual = first(params.manual);
+  const note = first(params.note);
   const error = first(params.error);
 
   const raw =
+    error ? error :
     created ? 'created' :
     uploaded ? `uploaded:${uploaded}` :
     reviewed ? `reviewed:${reviewed}` :
     manual ? 'manual' :
-    error;
+    note;
 
   if (!raw) return null;
   const known = MESSAGES[raw];
-  const isBadField = error?.startsWith('bad_field_') ?? false;
-  const message = known?.text ?? (isBadField ? 'That value did not parse — check the field and try again.' : undefined);
+  const isBadField = raw.startsWith('bad_field_');
+  const message =
+    known?.text ??
+    (isBadField ? 'That value did not parse — check the field and try again.' : undefined);
   const tone = known?.tone ?? 'bad';
   if (!message) return null;
 

@@ -61,7 +61,7 @@ export default async function VendorPage({
             ))}
           </ul>
         </div>
-        <Link href="/" className="btn-ghost">
+        <Link href="/dashboard" className="btn-ghost">
           ← Dashboard
         </Link>
       </header>
