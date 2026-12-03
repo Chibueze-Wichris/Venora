@@ -29,7 +29,7 @@ export default async function ReviewPage({
               : `${queue.length} document${queue.length === 1 ? '' : 's'} awaiting confirmation.`}
           </p>
         </div>
-        <a href="/" className="btn-ghost">
+        <a href="/dashboard" className="btn-ghost">
           ← Dashboard
         </a>
       </header>

@@ -25,7 +25,7 @@ export default async function NewVendorPage({
       <QueryBanner params={query} />
       <VendorForm />
       <p className="t-caption text-ink-mute">
-        <Link href="/" className="text-primary hover:underline">
+        <Link href="/dashboard" className="text-primary hover:underline">
           ← Back to dashboard
         </Link>
       </p>
