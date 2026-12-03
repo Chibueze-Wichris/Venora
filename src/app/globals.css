@@ -19,6 +19,15 @@
       scroll-behavior: smooth;
     }
   }
+  /* Hard stop for reduced-motion visitors: scroll-reveal wrappers stay
+     visible and inert no matter what state the client component reached. */
+  @media (prefers-reduced-motion: reduce) {
+    .ven-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
   body {
     @apply bg-canvas-soft font-sans text-ink;
     font-feature-settings: 'ss01' 1;
