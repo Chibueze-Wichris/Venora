@@ -434,3 +434,27 @@ Structure, top to bottom:
 Navigation stayed easy: every section keeps an id, `scroll-mt-24` clears the
 sticky header, and `scroll-behavior: smooth` is enabled under
 `prefers-reduced-motion: no-preference` so anchor jumps glide.
+
+## 14. Motion pass
+
+Landing motion, Tailwind-native (keyframes in `tailwind.config.ts`, no
+animation dependency):
+
+- **Hero entrance stagger** — eyebrow → headline → copy → CTAs → photo,
+  `motion-safe:animate-fade-up` with 90–420ms `animation-delay`s; the
+  quotation card enters last (700ms) and then hovers on `animate-float`
+  (6s, ±7px).
+- **Living backdrop** — the mesh blob group drifts on `animate-mesh-drift`
+  (24s, translate + 5% scale); the hero photograph breathes on
+  `animate-ken-burns` (30s alternate, scale 1 → 1.05).
+- **Scroll reveals** — `components/reveal.tsx`, a dependency-free wrapper:
+  SSR markup is fully visible (no-JS and the HTML harnesses see
+  everything); after hydration, below-the-fold blocks are hidden *before
+  first paint* (`useLayoutEffect`) and fade/slide in once via
+  IntersectionObserver, staggered with `delay` (persona cards 0/120ms,
+  supply cards 90ms per column).
+- **Hover depth** — persona-card and supply-card photographs scale 1.03
+  inside their `overflow-hidden` frames, matching the marketplace card.
+- **Reduced motion is a hard contract** — every animation is behind
+  `motion-safe:`; `Reveal` never hides for `prefers-reduced-motion:
+  reduce`; globals.css carries a `.ven-reveal` override as belt-and-braces.

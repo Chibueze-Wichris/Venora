@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MeshBackdrop } from '@/components/mesh-backdrop';
+import { Reveal } from '@/components/reveal';
 import { formatCents } from '@/core/money';
 import { venueImageFor } from '@/core/venue-images';
 import { VENUE_KIND_LABELS, type VenueKind } from '@/core/types';
@@ -27,19 +28,30 @@ export default function LandingPage() {
       <section className="relative overflow-hidden">
         <MeshBackdrop className="pointer-events-none absolute inset-x-0 top-0 h-[420px] w-full" />
         <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-24 text-center sm:pt-32">
-          <p className="t-micro-cap uppercase text-ink-secondary">
+          {/* Staggered entrance: eyebrow → headline → copy → actions → photo.
+              `motion-safe` keeps reduced-motion visitors on an instant page. */}
+          <p className="t-micro-cap uppercase text-ink-secondary motion-safe:animate-fade-up">
             Venue sourcing, intelligent
           </p>
-          <h1 className="t-display-xxl mt-4 max-w-3xl text-ink">
+          <h1
+            className="t-display-xxl mt-4 max-w-3xl text-ink motion-safe:animate-fade-up"
+            style={{ animationDelay: '90ms' }}
+          >
             Find the right room in Manchester.
           </h1>
-          <p className="t-body-lg mt-6 max-w-2xl text-ink-secondary">
+          <p
+            className="t-body-lg mt-6 max-w-2xl text-ink-secondary motion-safe:animate-fade-up"
+            style={{ animationDelay: '180ms' }}
+          >
             Venora connects corporate event organisers with hotels, conference
             centres, restaurants, and creative spaces. Brief your event once —
             venues and our concierge team respond with real quotations, and
             you book the one that fits. A human closes every transaction.
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <div
+            className="mt-10 flex flex-wrap items-center justify-center gap-3 motion-safe:animate-fade-up"
+            style={{ animationDelay: '270ms' }}
+          >
             <Link href="/venues" className="btn-primary">
               Browse venues
             </Link>
@@ -47,35 +59,46 @@ export default function LandingPage() {
               Post an event
             </Link>
           </div>
-          <p className="t-caption mt-4 text-ink-secondary">
+          <p
+            className="t-caption mt-4 text-ink-secondary motion-safe:animate-fade-up"
+            style={{ animationDelay: '340ms' }}
+          >
             Demo workspace — any email signs you in. No card, no setup.
           </p>
 
           {/* Hero photograph with the decision moment floating over it. */}
-          <div className="relative mt-16 w-full max-w-5xl">
+          <div
+            className="relative mt-16 w-full max-w-5xl motion-safe:animate-fade-up"
+            style={{ animationDelay: '420ms' }}
+          >
             <div className="card-lift overflow-hidden rounded-xl">
               <img
                 src="/landing/hero.jpg"
                 alt="A corporate reception in a restored Manchester warehouse event space at dusk"
-                className="aspect-[16/9] w-full object-cover"
+                className="aspect-[16/9] w-full object-cover motion-safe:animate-ken-burns"
               />
             </div>
-            <div className="card-lift absolute -bottom-8 -right-4 hidden w-72 rounded-lg p-4 text-left sm:block lg:-right-16">
-              <div className="flex items-center gap-2">
-                <span className="pill-warn">Quotation</span>
-                <span className="t-caption text-ink-secondary">Kingsloft</span>
-              </div>
-              <p className="t-display-md tnum mt-2 text-ink">
-                {formatCents(410000)}
-              </p>
-              <div className="mt-2 space-y-1">
-                <MockField label="Window" value="Feb 10–11, 2027" />
-                <MockField label="Inclusions" value="Rooms, AV, dinner hire" />
-                <MockField label="Valid until" value="Jan 31, 2027" />
-              </div>
-              <div className="mt-3 flex gap-2">
-                <span className="btn-primary t-button-sm px-3 py-1.5">Accept</span>
-                <span className="btn-secondary t-button-sm px-3 py-1.5">Decline</span>
+            <div
+              className="absolute -bottom-8 -right-4 hidden sm:block lg:-right-16 motion-safe:animate-fade-up"
+              style={{ animationDelay: '700ms' }}
+            >
+              <div className="card-lift w-72 rounded-lg p-4 text-left motion-safe:animate-float">
+                <div className="flex items-center gap-2">
+                  <span className="pill-warn">Quotation</span>
+                  <span className="t-caption text-ink-secondary">Kingsloft</span>
+                </div>
+                <p className="t-display-md tnum mt-2 text-ink">
+                  {formatCents(410000)}
+                </p>
+                <div className="mt-2 space-y-1">
+                  <MockField label="Window" value="Feb 10–11, 2027" />
+                  <MockField label="Inclusions" value="Rooms, AV, dinner hire" />
+                  <MockField label="Valid until" value="Jan 31, 2027" />
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <span className="btn-primary t-button-sm px-3 py-1.5">Accept</span>
+                  <span className="btn-secondary t-button-sm px-3 py-1.5">Decline</span>
+                </div>
               </div>
             </div>
           </div>
@@ -85,20 +108,23 @@ export default function LandingPage() {
       {/* ── Two sides, one platform — persona routing, photographed ──── */}
       <section className="border-t border-hairline bg-canvas">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="t-micro-cap uppercase text-ink-secondary">
-            Two sides, one platform
-          </p>
-          <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            Hosting an event? Or renting out your space? Start on your side.
-          </h2>
-          <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
-            One transaction record — brief, enquiry, quote, booking — that both
-            sides trust. Organisers get selection and real prices; venues get
-            demand without the hunt. Same mechanism, both promises true.
-          </p>
+          <Reveal>
+            <p className="t-micro-cap uppercase text-ink-secondary">
+              Two sides, one platform
+            </p>
+            <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
+              Hosting an event? Or renting out your space? Start on your side.
+            </h2>
+            <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
+              One transaction record — brief, enquiry, quote, booking — that both
+              sides trust. Organisers get selection and real prices; venues get
+              demand without the hunt. Same mechanism, both promises true.
+            </p>
+          </Reveal>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <SideCard
+            <Reveal>
+              <SideCard
               id="organisers"
               image="/landing/organiser.jpg"
               imageAlt="Three colleagues planning a company event around a table with a printed floor plan"
@@ -115,9 +141,11 @@ export default function LandingPage() {
               }}
               primary={{ label: 'Open the organiser side', href: '/login' }}
               secondary={{ label: 'Browse the marketplace', href: '/venues' }}
-            />
-            <SideCard
-              id="venues"
+              />
+            </Reveal>
+            <Reveal delay={120}>
+              <SideCard
+                id="venues"
               image="/landing/venue.jpg"
               imageAlt="A hospitality professional setting a ballroom table before a conference"
               badge="For venue operators"
@@ -133,7 +161,8 @@ export default function LandingPage() {
               }}
               primary={{ label: 'Open the venue side', href: '/login' }}
               secondary={{ label: 'See how quoting works', href: '/#how-it-works' }}
-            />
+              />
+            </Reveal>
           </div>
         </div>
       </section>
@@ -144,18 +173,21 @@ export default function LandingPage() {
         className="scroll-mt-24 border-y border-hairline bg-canvas-soft"
       >
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="t-micro-cap uppercase text-ink-secondary">How it works</p>
-          <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
-            One brief. Two journeys. A human closes every deal.
-          </h2>
-          <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
-            The same transaction seen from each side — so you always know who
-            is doing what, and where you are in it.
-          </p>
+          <Reveal>
+            <p className="t-micro-cap uppercase text-ink-secondary">How it works</p>
+            <h2 className="t-display-lg mt-3 max-w-2xl text-ink">
+              One brief. Two journeys. A human closes every deal.
+            </h2>
+            <p className="t-body-lg mt-4 max-w-2xl text-ink-secondary">
+              The same transaction seen from each side — so you always know who
+              is doing what, and where you are in it.
+            </p>
+          </Reveal>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2">
-            <TrackCard
-              badge="For organisers"
+            <Reveal>
+              <TrackCard
+                badge="For organisers"
               steps={[
                 {
                   n: '01',
@@ -173,9 +205,11 @@ export default function LandingPage() {
                   body: 'Accepting confirms the booking, closes the event, and politely declines the rest.',
                 },
               ]}
-            />
-            <TrackCard
-              badge="For venue operators"
+              />
+            </Reveal>
+            <Reveal delay={120}>
+              <TrackCard
+                badge="For venue operators"
               steps={[
                 {
                   n: '01',
@@ -193,11 +227,13 @@ export default function LandingPage() {
                   body: 'Bookings and GMV in one view. The concierge chases slow movers while you keep quoting.',
                 },
               ]}
-            />
+              />
+            </Reveal>
           </div>
 
           {/* The concierge — the shared mechanism, photographed. */}
-          <div className="card mt-6 flex flex-col gap-8 overflow-hidden p-8 sm:flex-row sm:items-center sm:p-10">
+          <Reveal>
+            <div className="card mt-6 flex flex-col gap-8 overflow-hidden p-8 sm:flex-row sm:items-center sm:p-10">
             <div className="w-full shrink-0 overflow-hidden rounded-lg sm:w-56">
               <img
                 src="/landing/concierge.jpg"
@@ -226,7 +262,8 @@ export default function LandingPage() {
                 See how venues are chosen <span aria-hidden>→</span>
               </Link>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -234,30 +271,30 @@ export default function LandingPage() {
       <section id="supply" className="scroll-mt-24 bg-canvas-cream">
         <div className="mx-auto max-w-6xl px-6 py-24">
           <div aria-hidden className="mb-4 h-1 w-10 rounded-pill bg-sherbet" />
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="t-micro-cap uppercase text-ink-secondary">
-                The supply
-              </p>
-              <h2 className="t-display-lg mt-3 text-ink">
-                Six kinds of room. One standard.
-              </h2>
-              <p className="t-body-lg mt-4 text-ink-secondary">
-                Venora is not an open directory. Every venue is curated by our
-                team — capacities verified, rates honest, facilities described
-                in plain language. If it&rsquo;s listed, it&rsquo;s bookable.
-              </p>
+          <Reveal>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="t-micro-cap uppercase text-ink-secondary">
+                  The supply
+                </p>
+                <h2 className="t-display-lg mt-3 text-ink">
+                  Six kinds of room. One standard.
+                </h2>
+                <p className="t-body-lg mt-4 text-ink-secondary">
+                  Venora is not an open directory. Every venue is curated by our
+                  team — capacities verified, rates honest, facilities described
+                  in plain language. If it&rsquo;s listed, it&rsquo;s bookable.
+                </p>
+              </div>
+              <Link href="/venues" className="btn-secondary shrink-0">
+                Browse the marketplace
+              </Link>
             </div>
-            <Link href="/venues" className="btn-secondary shrink-0">
-              Browse the marketplace
-            </Link>
-          </div>
+          </Reveal>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(Object.keys(VENUE_KIND_LABELS) as VenueKind[]).map((kind) => (
-              <div
-                key={kind}
-                className="card card-lift group flex flex-col overflow-hidden"
-              >
+            {(Object.keys(VENUE_KIND_LABELS) as VenueKind[]).map((kind, i) => (
+              <Reveal key={kind} delay={(i % 3) * 90}>
+                <div className="card card-lift group flex h-full flex-col overflow-hidden">
                 <div className="aspect-[3/2] w-full overflow-hidden bg-canvas-soft">
                   <img
                     src={venueImageFor(kind)}
@@ -274,7 +311,8 @@ export default function LandingPage() {
                     {KIND_BLURBS[kind]}
                   </p>
                 </div>
-              </div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -283,8 +321,9 @@ export default function LandingPage() {
       {/* ── Dark band: the thesis ────────────────────────────────────── */}
       <section className="bg-navy">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">
-          <div>
-            <p className="t-micro-cap uppercase text-primary-subdued">
+          <Reveal>
+            <div>
+              <p className="t-micro-cap uppercase text-primary-subdued">
               Not a directory
             </p>
             <h2 className="t-display-lg mt-3 text-on-primary">
@@ -312,8 +351,10 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="card-lift rounded-xl bg-navy p-6 ring-1 ring-on-primary/10">
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="card-lift rounded-xl bg-navy p-6 ring-1 ring-on-primary/10">
             <div className="flex items-center justify-between">
               <span className="t-micro-cap uppercase text-on-primary/75">
                 Transaction ladder
@@ -336,39 +377,44 @@ export default function LandingPage() {
                 closes the ladder
               </span>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── FAQ: answers before commitment ───────────────────────────── */}
       <section className="border-t border-hairline bg-canvas">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[1fr_1.5fr]">
-          <div>
-            <p className="t-micro-cap uppercase text-ink-secondary">
-              Questions
-            </p>
-            <h2 className="t-display-lg mt-3 text-ink">
-              Clear before you commit.
-            </h2>
-            <p className="t-body-md mt-4 text-ink-secondary">
-              The five things people ask before their first brief or first
-              quote. Anything else, the concierge answers within a day.
-            </p>
-          </div>
-          <dl className="divide-y divide-hairline">
-            {FAQS.map((faq) => (
-              <div key={faq.q} className="py-5 first:pt-0 last:pb-0">
-                <dt className="t-heading-sm text-ink">{faq.q}</dt>
-                <dd className="t-body-md mt-2 text-ink-secondary">{faq.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <Reveal>
+            <div>
+              <p className="t-micro-cap uppercase text-ink-secondary">
+                Questions
+              </p>
+              <h2 className="t-display-lg mt-3 text-ink">
+                Clear before you commit.
+              </h2>
+              <p className="t-body-md mt-4 text-ink-secondary">
+                The five things people ask before their first brief or first
+                quote. Anything else, the concierge answers within a day.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <dl className="divide-y divide-hairline">
+              {FAQS.map((faq) => (
+                <div key={faq.q} className="py-5 first:pt-0 last:pb-0">
+                  <dt className="t-heading-sm text-ink">{faq.q}</dt>
+                  <dd className="t-body-md mt-2 text-ink-secondary">{faq.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
       </section>
 
       {/* ── Closing CTA: one path per side ───────────────────────────── */}
       <section className="border-t border-hairline bg-canvas-soft">
-        <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-24 text-center">
+        <Reveal className="mx-auto flex max-w-6xl flex-col items-center px-6 py-24 text-center">
           <h2 className="t-display-lg max-w-2xl text-ink">
             Start with one event.
           </h2>
@@ -387,7 +433,7 @@ export default function LandingPage() {
           <p className="t-caption mt-4 text-ink-secondary">
             Demo workspace — any email signs you in. No card, no setup.
           </p>
-        </div>
+        </Reveal>
       </section>
     </>
   );
@@ -459,7 +505,7 @@ function MockDarkRow({
  * Persona card for the dual-side section: photograph on top, one named role,
  * a headline written in that audience's own voice, three concrete promises,
  * one worked example, and one primary path. The `id` is the nav anchor
- * (/​#organisers, /​#venues) so logged-out visitors can route themselves to
+ * (/#organisers, /#venues) so logged-out visitors can route themselves to
  * the side that is theirs.
  */
 function SideCard({
@@ -486,10 +532,14 @@ function SideCard({
   return (
     <article
       id={id}
-      className="card card-lift flex scroll-mt-24 flex-col overflow-hidden"
+      className="card card-lift group flex scroll-mt-24 flex-col overflow-hidden"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-canvas-soft">
-        <img src={image} alt={imageAlt} className="h-full w-full object-cover" />
+        <img
+          src={image}
+          alt={imageAlt}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+        />
         <span className="t-micro-cap absolute left-4 top-4 rounded-pill bg-canvas/95 px-3 py-1.5 uppercase text-ink backdrop-blur-sm">
           {badge}
         </span>

@@ -76,6 +76,40 @@ const config: Config = {
         lift1: 'rgba(0, 55, 112, 0.08) 0 1px 3px',
         lift2: 'rgba(0, 55, 112, 0.08) 0 8px 24px, rgba(0, 55, 112, 0.04) 0 2px 6px',
       },
+      // Motion (PLAN §14). Everything is applied behind `motion-safe:` in
+      // markup so prefers-reduced-motion visitors get an instant, static page.
+      keyframes: {
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(18px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        // Gentle hover for floating product cards — 6s, ±7px.
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-7px)' },
+        },
+        // Slow parallax-ish drift for the mesh blobs (24s loop).
+        'mesh-drift': {
+          '0%, 100%': { transform: 'translateX(0) scale(1)' },
+          '50%': { transform: 'translateX(-28px) scale(1.05)' },
+        },
+        // Barely-there breathing for the hero photograph.
+        'ken-burns': {
+          from: { transform: 'scale(1)' },
+          to: { transform: 'scale(1.05)' },
+        },
+      },
+      animation: {
+        'fade-up': 'fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'fade-in': 'fade-in 0.9s ease-out both',
+        float: 'float 6s ease-in-out infinite',
+        'mesh-drift': 'mesh-drift 24s ease-in-out infinite',
+        'ken-burns': 'ken-burns 30s ease-in-out infinite alternate',
+      },
     },
   },
   plugins: [],

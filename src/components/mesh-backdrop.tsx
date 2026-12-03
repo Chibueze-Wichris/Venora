@@ -28,6 +28,7 @@ export function MeshBackdrop({ className = '' }: { className?: string }) {
         filter="url(#venora-mesh-blur)"
         mask="url(#venora-mesh-mask)"
         opacity="0.6"
+        className="motion-safe:animate-mesh-drift [transform-box:view-box] [transform-origin:50%_50%]"
       >
         <ellipse cx="90" cy="30" rx="280" ry="130" fill="#f5e9d4" />
         <ellipse cx="380" cy="0" rx="240" ry="120" fill="#9b6829" opacity="0.55" />
