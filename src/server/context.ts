@@ -8,6 +8,8 @@
  * `getApp()`. Nothing above this file reads env vars.
  */
 
+import { accessSync, constants, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CompositeExtractor } from './extractor';
 import { LocalFiles } from './local-files';
@@ -40,6 +42,24 @@ export function resetApp(): void {
   ready = null;
 }
 
+/**
+ * Writable data dir for memory mode: repo-local by default, overridden by
+ * VENORA_DATA_DIR, falling back to the OS tmpdir on read-only filesystems
+ * (serverless). Production runs in supabase mode and never touches this.
+ */
+function resolveDataDir(): string {
+  const override = process.env.VENORA_DATA_DIR;
+  if (override) return override;
+  const local = path.join(process.cwd(), '.venora-data');
+  try {
+    mkdirSync(local, { recursive: true });
+    accessSync(local, constants.W_OK);
+    return local;
+  } catch {
+    return path.join(tmpdir(), 'venora-data');
+  }
+}
+
 async function build(): Promise<AppDeps> {
   const mode = (process.env.VENORA_STORE ?? 'memory') === 'supabase'
     ? 'supabase'
@@ -65,7 +85,7 @@ async function build(): Promise<AppDeps> {
     return { store, files, service, mode, seeded: false };
   }
 
-  const dataDir = path.join(process.cwd(), '.venora-data');
+  const dataDir = resolveDataDir();
   const store = new MemoryStore({
     persistPath: path.join(dataDir, 'store.json'),
   });
