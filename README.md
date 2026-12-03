@@ -34,8 +34,24 @@ npm run dev        # http://localhost:3000 — memory store + demo seed, no env 
 cover all four compliance states, so the whole loop is explorable with zero
 configuration. Data persists to `.venora-data/` (gitignored).
 
+The entry point is a marketing landing page (`/`). Sign-in is demo-mode: any
+valid email plus a 6+ character password signs you in (HMAC-signed session
+cookie, no provider). New accounts walk a four-step onboarding wizard
+(`/onboarding`) that creates a real vendor and can attach a real document;
+its progress is resumable because the step cursor lives in the signed
+session.
+
+| Route | What it is |
+|---|---|
+| `/` | Public landing page |
+| `/login` | Sign-in / sign-out |
+| `/onboarding` | Resumable four-step setup wizard |
+| `/dashboard` | Vendor registry + status counts |
+| `/vendors/new` · `/vendors/[id]` | Intake + detail (documents, compliance) |
+| `/review` | Human review queue (apply / reject proposals) |
+
 ```bash
-npm run check      # typecheck + full test suite (71 tests)
+npm run check      # typecheck + full test suite (80 tests)
 npm run build      # production build
 npm run start      # serve the production build
 ```
@@ -50,6 +66,7 @@ Set these env vars (see `.env.example`):
 | `SUPABASE_URL` | Project URL |
 | `SUPABASE_SECRET_KEY` | Server-side secret key — never shipped to a browser |
 | `VENORA_SEED` | `off` in production (schema is seeded via SQL migration) |
+| `VENORA_SESSION_SECRET` | HMAC key for session cookies — set a fresh random value; the dev fallback must not ship |
 | `VENORA_AI_API_KEY` | Optional — enables Gemini extraction; rules remain the floor |
 | `VENORA_AI_MODEL` | Optional — defaults to `gemini-2.5-flash` |
 
@@ -88,10 +105,11 @@ everywhere; dates are ISO strings compared as UTC day counts.
 
 ## Tests
 
-71 Vitest tests across 10 suites cover the pure core (dates, money,
-compliance matrix, extraction rules, similarity, normalizer), the memory
-store, the full `DocumentService` loop through stubbed ports, the AI adapter
-against a mocked fetch, and the demo seed's dashboard invariants.
+80 Vitest tests across 11 suites cover the pure core (dates, money,
+compliance matrix, extraction rules, similarity, normalizer), the session
+token core (round-trip, tamper, expiry, redirect guards), the memory
+store, the full `DocumentService` loop through stubbed ports, the AI
+adapter against a mocked fetch, and the demo seed's dashboard invariants.
 
 ```bash
 npm run check
