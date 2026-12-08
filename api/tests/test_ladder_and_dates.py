@@ -18,6 +18,7 @@ from app.domain.ladder import (
     effective_enquiry_status,
 )
 
+
 TODAY = date(2026, 12, 8)  # a Tuesday
 
 

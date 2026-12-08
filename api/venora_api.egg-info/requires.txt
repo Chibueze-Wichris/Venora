@@ -8,3 +8,6 @@ httpx<1,>=0.27
 [dev]
 pytest<9,>=8
 ruff<1,>=0.6
+pgserver<1,>=0.1
+httpx<1,>=0.27
+anyio<5,>=4

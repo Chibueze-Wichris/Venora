@@ -6,6 +6,7 @@ import pytest
 
 from app.domain.brief_parser import parse_brief
 
+
 SAMPLE = (
     "We need a venue in Leicester for 60 employees for a full-day strategy workshop. "
     "Classroom seating, lunch, refreshments, a projector and two breakout rooms. Budget £3,000."
@@ -23,7 +24,9 @@ def test_parses_the_sample_brief_from_the_design() -> None:
     assert brief.breakout_rooms == 2
     assert brief.av == ("Projector",)
     assert "Lunch" in (brief.catering or "")
-    assert brief.accessibility_required is False
+    # Nobody mentioned access needs, so the answer is "not asked" (None),
+    # not "no needs". The brief cannot claim an answer it was not given.
+    assert brief.accessibility_required is None
 
 
 def test_full_day_times_are_flagged_as_inferred() -> None:
@@ -51,7 +54,9 @@ def test_word_number_breakouts() -> None:
 
 def test_accessibility_is_detected_but_not_assumed() -> None:
     assert parse_brief("60 guests, step-free access needed").accessibility_required is True
-    assert parse_brief("60 guests, classroom").accessibility_required is False
+    assert parse_brief("60 guests, no access requirements").accessibility_required is False
+    # Silence is not a "no": it stays unanswered until the buyer says so.
+    assert parse_brief("60 guests, classroom").accessibility_required is None
 
 
 def test_private_dining_is_its_own_event_type() -> None:

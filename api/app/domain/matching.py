@@ -56,11 +56,11 @@ class SpaceMatch:
 
     def to_dict(self) -> dict:
         return {
-            "spaceId": self.space.id,
-            "spaceName": self.space.name,
+            "space_id": self.space.id,
+            "space_name": self.space.name,
             "capacity": self.capacity,
             "score": self.score,
-            "fitFactors": list(self.fit_factors),
+            "fit_factors": list(self.fit_factors),
             "warnings": list(self.warnings),
         }
 
@@ -74,14 +74,14 @@ class VenueMatch:
 
     def to_dict(self) -> dict:
         return {
-            "venueId": self.venue.id,
+            "venue_id": self.venue.id,
             "name": self.venue.name,
             "kind": self.venue.kind,
             "area": self.venue.area,
             "verified": self.venue.verified,
             "score": self.score,
             "why": self.why,
-            "bestSpace": self.best_space.to_dict(),
+            "best_space": self.best_space.to_dict(),
         }
 
 

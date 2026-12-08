@@ -8,6 +8,7 @@ from app.domain.matching import (
     score_space,
 )
 
+
 GRANBY = SpaceCandidate(
     id="granby-main",
     name="Granby Function Room",

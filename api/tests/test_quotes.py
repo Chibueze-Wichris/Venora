@@ -17,6 +17,7 @@ from app.domain.quotes import (
     deposit_pence,
 )
 
+
 # The three sample quotes from the design brief.
 WATERSIDE = [
     QuoteLine("space_hire", "Waterside Main Hall", 1, 120_000),

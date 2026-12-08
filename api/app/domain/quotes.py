@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 from .money import add_vat, vat_component
 
+
 LINE_CATEGORIES = ("space_hire", "catering", "av", "equipment", "parking", "service", "discount")
 
 
@@ -48,12 +49,18 @@ class QuoteTotals:
     vat_pence: int
 
     def to_dict(self) -> dict:
+        """Snake_case, to match the wire models.
+
+        A camelCase version here was silently coerced by Pydantic into zeros in
+        some paths and raised KeyError in others. Wire naming is decided in one
+        place — the schemas — and every dict that feeds them speaks it.
+        """
         return {
-            "subtotalPence": self.subtotal_pence,
-            "discountPence": self.discount_pence,
-            "totalPence": self.total_pence,
-            "netPence": self.net_pence,
-            "vatPence": self.vat_pence,
+            "subtotal_pence": self.subtotal_pence,
+            "discount_pence": self.discount_pence,
+            "total_pence": self.total_pence,
+            "net_pence": self.net_pence,
+            "vat_pence": self.vat_pence,
         }
 
 

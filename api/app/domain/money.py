@@ -7,6 +7,7 @@ decimal string exists, so rounding can never drift between screens.
 
 from __future__ import annotations
 
+
 GBP = "£"
 VAT_RATE = 20  # UK standard rate, percent.
 

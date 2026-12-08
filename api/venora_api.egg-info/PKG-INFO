@@ -12,3 +12,6 @@ Requires-Dist: httpx<1,>=0.27
 Provides-Extra: dev
 Requires-Dist: pytest<9,>=8; extra == "dev"
 Requires-Dist: ruff<1,>=0.6; extra == "dev"
+Requires-Dist: pgserver<1,>=0.1; extra == "dev"
+Requires-Dist: httpx<1,>=0.27; extra == "dev"
+Requires-Dist: anyio<5,>=4; extra == "dev"

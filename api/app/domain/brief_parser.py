@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 
 from .money import parse_money
 
+
 LAYOUTS = ("classroom", "boardroom", "theatre", "banquet", "u-shape", "standing")
 
 _WORD_NUMBERS = {
@@ -53,21 +54,28 @@ class ParsedBrief:
     catering: str | None = None
     av: tuple[str, ...] = ()
     breakout_rooms: int = 0
-    accessibility_required: bool = False
+    accessibility_required: bool | None = None
     inferred: tuple[str, ...] = field(default_factory=tuple)
 
     def as_dict(self) -> dict:
+        """Snake_case keys, matching the wire contract exactly.
+
+        An earlier camelCase version was silently dropped by Pydantic on the way
+        out, turning a parsed £3,000 budget into ``null`` — a bug that would have
+        shown up as a blank field in the buyer's brief. The API schema is now
+        strict, so a key mismatch fails loudly instead.
+        """
         return {
-            "eventType": self.event_type,
+            "event_type": self.event_type,
             "headcount": self.headcount,
             "layout": self.layout,
-            "budgetPence": self.budget_pence,
-            "startTime": self.start_time,
-            "endTime": self.end_time,
+            "budget_pence": self.budget_pence,
+            "start_time": self.start_time,
+            "end_time": self.end_time,
             "catering": self.catering,
             "av": list(self.av),
-            "breakoutRooms": self.breakout_rooms,
-            "accessibilityRequired": self.accessibility_required,
+            "breakout_rooms": self.breakout_rooms,
+            "accessibility_required": self.accessibility_required,
             "inferred": list(self.inferred),
         }
 
@@ -177,6 +185,19 @@ def _breakout_rooms(text: str) -> int:
     return 0
 
 
+def _accessibility(text: str) -> bool | None:
+    """Tri-state: True, an explicit False, or None ("not mentioned").
+
+    Order matters. "no access requirements" contains the word "access", so a
+    naive positive match would turn a clear "none" into a "yes".
+    """
+    if re.search(r"no access requirements?|no accessibility|access needs: none|not step[- ]free", text):
+        return False
+    if re.search(r"step[- ]free|wheelchair|access requirement|accessible venue", text):
+        return True
+    return None
+
+
 def _event_type(text: str) -> str | None:
     for name, needles in _EVENT_TYPES:
         if any(needle in text for needle in needles):
@@ -211,8 +232,6 @@ def parse_brief(text: str) -> ParsedBrief:
         catering=_catering(normalised),
         av=_av(normalised),
         breakout_rooms=_breakout_rooms(normalised),
-        accessibility_required=bool(
-            re.search(r"step[- ]free|accessible|wheelchair|access requirement", normalised)
-        ),
+        accessibility_required=_accessibility(normalised),
         inferred=tuple(inferred),
     )

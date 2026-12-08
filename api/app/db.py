@@ -1,0 +1,108 @@
+"""Database access. One pool per event loop, explicit SQL.
+
+An ``asyncpg`` pool is bound to the loop that created it. Tests create a fresh
+loop per test, and a serverless runtime can do the same between invocations, so
+a single module-level pool is a latent "another operation is in progress"
+failure. The pool is therefore keyed by the running loop and rebuilt when the
+loop changes; in a normal long-lived server this is exactly one pool.
+
+The ``venora`` schema is pinned in the connection's search_path so every query
+in the codebase can read as plain SQL while the retired ``public`` tables stay
+untouched and unreachable by accident.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from collections.abc import AsyncIterator
+from typing import Any
+
+import asyncpg
+
+from .config import load_settings
+
+
+_pool: asyncpg.Pool | None = None
+_pool_loop: asyncio.AbstractEventLoop | None = None
+_lock: asyncio.Lock | None = None
+_lock_loop: asyncio.AbstractEventLoop | None = None
+
+
+async def _init_connection(connection: asyncpg.Connection) -> None:
+    await connection.execute("set search_path to venora, public")
+
+
+def _loop() -> asyncio.AbstractEventLoop:
+    return asyncio.get_event_loop_policy().get_event_loop()
+
+
+def _lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
+    global _lock, _lock_loop
+    if _lock is None or _lock_loop is not loop:
+        _lock = asyncio.Lock()
+        _lock_loop = loop
+    return _lock
+
+
+async def get_pool() -> asyncpg.Pool:
+    global _pool, _pool_loop
+    loop = asyncio.get_running_loop()
+    if _pool is not None and _pool_loop is not loop:
+        # A previous loop's pool cannot be used here; drop the reference.
+        _pool = None
+    if _pool is None:
+        async with _lock_for(loop):
+            if _pool is None:
+                settings = load_settings()
+                ssl: Any = None
+                if "supabase" in settings.database_url or "sslmode=require" in settings.database_url:
+                    ssl = "require"
+                url = settings.database_url.replace("?sslmode=require", "")
+                _pool = await asyncpg.create_pool(
+                    url, min_size=1, max_size=5, init=_init_connection, ssl=ssl
+                )
+                _pool_loop = loop
+    return _pool
+
+
+async def close_pool() -> None:
+    global _pool, _pool_loop
+    if _pool is not None:
+        with contextlib.suppress(Exception):
+            await _pool.close()
+        _pool = None
+        _pool_loop = None
+
+
+@contextlib.asynccontextmanager
+async def connection() -> AsyncIterator[asyncpg.Connection]:
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        yield conn
+
+
+@contextlib.asynccontextmanager
+async def transaction() -> AsyncIterator[asyncpg.Connection]:
+    async with connection() as conn, conn.transaction():
+        yield conn
+
+
+async def fetch(query: str, *args: Any) -> list[asyncpg.Record]:
+    async with connection() as conn:
+        return await conn.fetch(query, *args)
+
+
+async def fetchrow(query: str, *args: Any) -> asyncpg.Record | None:
+    async with connection() as conn:
+        return await conn.fetchrow(query, *args)
+
+
+async def fetchval(query: str, *args: Any) -> Any:
+    async with connection() as conn:
+        return await conn.fetchval(query, *args)
+
+
+async def execute(query: str, *args: Any) -> str:
+    async with connection() as conn:
+        return await conn.execute(query, *args)
