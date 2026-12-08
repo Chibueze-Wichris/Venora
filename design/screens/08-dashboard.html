@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Buyer dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-24 md:pb-0">
+  <div class="min-h-screen flex">
+    <aside class="hidden md:flex w-60 bg-light-surface border-r border-light-line p-lg flex-col justify-between shrink-0">
+      <div class="space-y-xl">
+        <a href="/" class="flex items-center gap-1.5"><span class="font-headline text-title-lg">Venora</span><span class="w-2 h-2 rounded-full bg-light-primary inline-block" aria-hidden="true"></span></a>
+        <nav aria-label="Buyer navigation" class="space-y-xs">
+          <a href="/dashboard" aria-current="page" class="flex items-center gap-md min-h-[44px] px-md rounded bg-light-primary-tint text-light-primary-deep font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">home</span>Home</a>
+          <a href="/briefs" class="flex items-center gap-md min-h-[44px] px-md rounded text-light-ink-2 hover:bg-light-surface-2 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">description</span>Briefs</a>
+          <a href="/quotes" class="flex items-center gap-md min-h-[44px] px-md rounded text-light-ink-2 hover:bg-light-surface-2 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">request_quote</span>Quotes</a>
+          <a href="/bookings" class="flex items-center gap-md min-h-[44px] px-md rounded text-light-ink-2 hover:bg-light-surface-2 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">event_available</span>Bookings</a>
+          <a href="/venues" class="flex items-center gap-md min-h-[44px] px-md rounded text-light-ink-2 hover:bg-light-surface-2 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">apartment</span>Venues</a>
+          <a href="/settings/team" class="flex items-center gap-md min-h-[44px] px-md rounded text-light-ink-2 hover:bg-light-surface-2 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">group</span>Team</a>
+          <a href="/settings" class="flex items-center gap-md min-h-[44px] px-md rounded text-light-ink-2 hover:bg-light-surface-2 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span>Settings</a>
+        </nav>
+      </div>
+      <div class="pt-base border-t border-light-line"><p class="font-label text-label-md">Midlands Advisory Ltd</p><p class="font-caption text-caption text-light-ink-2">Claire Bennett · Buyer</p></div>
+    </aside>
+
+    <div class="flex-1 flex flex-col">
+      <header class="h-16 bg-light-surface border-b border-light-line px-base md:px-xl flex items-center justify-between gap-base">
+        <h1 class="font-title text-title-md">Good afternoon, Claire</h1>
+        <div class="flex items-center gap-sm">
+          <span class="hidden sm:inline-flex items-center gap-xs px-md py-xs rounded border border-light-line font-mono text-mono-sm text-light-ink-2">Cmd+K</span>
+          <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+          <a href="/briefs/new" class="min-h-[44px] px-lg inline-flex items-center rounded bg-light-primary text-light-on-primary font-label text-label-lg">New brief</a>
+        </div>
+      </header>
+
+      <main class="p-base md:p-xl max-w-[1200px] w-full mx-auto space-y-xl">
+        <section class="bg-light-surface border border-light-primary rounded-lg p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-base">
+          <div class="space-y-xs">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-primary-deep font-label text-label-md">Needs your attention</span>
+            <h2 class="font-title text-title-lg">3 quotes ready to compare</h2>
+            <p class="font-body text-body-md text-light-ink-2">Q1 Strategy Workshop · Thu 14 Jan 2027 · £2,780 – £3,100</p>
+          </div>
+          <a href="/briefs/1/compare" class="min-h-[44px] px-lg inline-flex items-center rounded bg-light-primary text-light-on-primary font-label text-label-lg shrink-0">Compare quotes</a>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+          <div class="bg-light-surface border border-light-line rounded-lg p-lg">
+            <span class="font-label text-label-md text-light-ink-2">Spend this quarter</span>
+            <p class="font-mono text-mono-lg tabular-nums mt-xs">£4,820</p>
+            <p class="font-caption text-caption text-light-ink-2 mt-xs">Across 2 confirmed events</p>
+          </div>
+          <div class="md:col-span-2 bg-light-surface border border-light-line rounded-lg p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-base">
+            <div>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md">In 12 days</span>
+              <h3 class="font-title text-title-md mt-xs">Leadership Board Away-Day · The Granby Rooms</h3>
+              <p class="font-body text-body-md text-light-ink-2">Thu 18 Dec 2026 · 18 guests · Ref VEN-2026-0094</p>
+            </div>
+            <a href="/bookings/VEN-2026-0094" class="min-h-[44px] px-base inline-flex items-center rounded border border-light-line font-label text-label-lg">View booking</a>
+          </div>
+        </div>
+
+        <section class="space-y-base">
+          <h2 class="font-title text-title-lg">Briefs pipeline</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-base">
+            <div class="bg-light-surface-2 rounded-lg p-base space-y-sm"><span class="font-label text-label-md text-light-ink-2">Draft (1)</span><div class="bg-light-surface border border-light-line rounded p-md"><p class="font-label text-label-lg">Sales Kick-off</p><p class="font-caption text-caption text-light-ink-2">Feb 2027 · 80 guests</p></div></div>
+            <div class="bg-light-surface-2 rounded-lg p-base space-y-sm"><span class="font-label text-label-md text-light-ink-2">Sent (1)</span><div class="bg-light-surface border border-light-line rounded p-md"><p class="font-label text-label-lg">HR Training Day</p><p class="font-caption text-caption text-light-ink-2">28 Jan 2027 · 24 guests</p></div></div>
+            <div class="bg-light-surface-2 rounded-lg p-base space-y-sm"><span class="font-label text-label-md text-light-primary-deep">Quotes in (1)</span><div class="bg-light-surface border border-light-primary rounded p-md"><p class="font-label text-label-lg">Q1 Strategy Workshop</p><p class="font-caption text-caption text-light-ink-2">14 Jan 2027 · 3 quotes</p></div></div>
+            <div class="bg-light-surface-2 rounded-lg p-base space-y-sm"><span class="font-label text-label-md text-on-success-tint">Booked (1)</span><div class="bg-light-surface border border-light-line rounded p-md"><p class="font-label text-label-lg">Board Away-Day</p><p class="font-caption text-caption text-light-ink-2">18 Dec 2026 · £1,420</p></div></div>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+          <section class="lg:col-span-7 space-y-base">
+            <h2 class="font-title text-title-lg">Rebook a past venue</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-base">
+              <article class="bg-light-surface border border-light-line rounded-lg p-base space-y-sm">
+                <div class="w-full aspect-[4/3] rounded bg-light-surface-2 border border-light-line flex items-center justify-center text-light-ink-3"><span class="material-symbols-outlined" aria-hidden="true">hotel</span></div>
+                <h3 class="font-title text-title-md">The Granby Rooms</h3><p class="font-caption text-caption text-light-ink-2">Last booked Nov 2026 · Boardroom</p>
+                <button type="button" class="w-full min-h-[36px] rounded border border-light-line font-label text-label-md">Rebook</button>
+              </article>
+              <article class="bg-light-surface border border-light-line rounded-lg p-base space-y-sm">
+                <div class="w-full aspect-[4/3] rounded bg-light-surface-2 border border-light-line flex items-center justify-center text-light-ink-3"><span class="material-symbols-outlined" aria-hidden="true">desk</span></div>
+                <h3 class="font-title text-title-md">Highcross Works</h3><p class="font-caption text-caption text-light-ink-2">Last booked Oct 2026 · Workshop</p>
+                <button type="button" class="w-full min-h-[36px] rounded border border-light-line font-label text-label-md">Rebook</button>
+              </article>
+            </div>
+          </section>
+          <section class="lg:col-span-5 bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+            <h2 class="font-title text-title-md">Recent activity</h2>
+            <ul class="divide-y divide-light-line text-body-md">
+              <li class="py-sm">Cultural Quarter Studio sent quote (£2,780) · <span class="text-light-ink-2">2h ago</span></li>
+              <li class="py-sm">Waterside Conference Centre sent quote (£3,100) · <span class="text-light-ink-2">4h ago</span></li>
+              <li class="py-sm">Reminder sent to Abbey Park Pavilion · <span class="text-light-ink-2">Yesterday</span></li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-light-surface border-t border-light-line grid grid-cols-5 h-16">
+    <a href="/dashboard" class="flex flex-col items-center justify-center text-light-primary text-caption"><span class="material-symbols-outlined text-[20px]">home</span>Home</a>
+    <a href="/briefs" class="flex flex-col items-center justify-center text-light-ink-2 text-caption"><span class="material-symbols-outlined text-[20px]">description</span>Briefs</a>
+    <a href="/quotes" class="flex flex-col items-center justify-center text-light-ink-2 text-caption"><span class="material-symbols-outlined text-[20px]">request_quote</span>Quotes</a>
+    <a href="/bookings" class="flex flex-col items-center justify-center text-light-ink-2 text-caption"><span class="material-symbols-outlined text-[20px]">event_available</span>Bookings</a>
+    <a href="/settings" class="flex flex-col items-center justify-center text-light-ink-2 text-caption"><span class="material-symbols-outlined text-[20px]">settings</span>Settings</a>
+  </nav>
+</body></html>

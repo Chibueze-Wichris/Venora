@@ -1,21 +1,27 @@
-# dependencies
+# deps
 node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
 
-# next.js
+# next
 .next/
 out/
 next-env.d.ts
-*.tsbuildinfo
 
-# local dev data (memory-store JSON + local file adapter)
-.venora-data/
-
-# environment — never commit secrets
+# env — never commit real keys
 .env
 .env.*
 !.env.example
 
-# misc
+# local dev data (postgres cluster, logs)
+.dev/
+*.log
+
+# generated at build time from the FastAPI OpenAPI schema
+lib/api/schema.d.ts.tmp
+
+# os
 .DS_Store
-npm-debug.log*
-coverage/
