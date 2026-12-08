@@ -29,7 +29,7 @@ export function PhotoPlaceholder({
       </div>
       <svg
         viewBox="0 0 24 24"
-        className="mb-2 h-7 w-7 text-ink-muted/60"
+        className="mb-2 h-7 w-7 text-ink-muted"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.4"
@@ -42,7 +42,7 @@ export function PhotoPlaceholder({
       <p className="px-4 text-center text-caption uppercase tracking-widest text-ink-muted">
         {label}
       </p>
-      {hint ? <p className="mt-1 px-6 text-center text-caption text-ink-muted/80">{hint}</p> : null}
+      {hint ? <p className="mt-1 px-6 text-center text-caption text-ink-muted">{hint}</p> : null}
     </div>
   );
 }

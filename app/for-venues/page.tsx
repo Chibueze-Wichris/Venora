@@ -58,14 +58,14 @@ export default function ForVenuesPage() {
             ))}
           </dl>
 
-          <div className="mt-10 rounded-2xl bg-ink p-8 text-canvas">
-            <p className="text-caption uppercase tracking-widest text-canvas/60">
+          <div className="mt-10 rounded-2xl bg-[#0A0F1C] p-8 text-[#F7F5F0]">
+            <p className="text-caption uppercase tracking-widest text-[#F7F5F0]/70">
               What we check before you go live
             </p>
             <h2 className="mt-2 font-display text-2xl">
               Verification is real work. That is the point.
             </h2>
-            <ul className="mt-4 space-y-2 text-sm text-canvas/80">
+            <ul className="mt-4 space-y-2 text-sm text-[#F7F5F0]/85">
               {CHECKS.map((check) => (
                 <li key={check} className="flex gap-3">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne" aria-hidden="true" />
@@ -73,7 +73,7 @@ export default function ForVenuesPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 border-t border-canvas/15 pt-4 text-caption text-canvas/60">
+            <p className="mt-6 border-t border-[#F7F5F0]/20 pt-4 text-caption text-[#F7F5F0]/70">
               No venue appears on Venora unverified. Ops ticks each check against the evidence.
             </p>
           </div>
@@ -115,7 +115,7 @@ export default function ForVenuesPage() {
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-champagne/40 bg-champagne-tint p-5">
+          <div className="mt-4 rounded-xl border border-champagne-edge bg-champagne-tint p-5">
             <p className="text-sm font-medium text-ink">Launching in Leicester</p>
             <p className="mt-1 text-sm text-ink-muted">
               Weekday events for 10–100 guests, LE1 and the city centre first. We add cities when the

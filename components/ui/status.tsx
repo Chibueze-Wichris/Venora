@@ -9,7 +9,7 @@ export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "veri
 
 const tones: Record<Tone, { wrap: string; dot: string }> = {
   neutral: { wrap: "bg-surface-raised text-ink-muted border-line", dot: "bg-ink-muted" },
-  info: { wrap: "bg-cobalt/10 text-cobalt border-cobalt/20", dot: "bg-cobalt" },
+  info: { wrap: "bg-cobalt/10 text-cobalt border-cobalt/25", dot: "bg-cobalt" },
   success: { wrap: "bg-success-tint text-success border-success/25", dot: "bg-success" },
   warning: { wrap: "bg-warning-tint text-warning border-warning/25", dot: "bg-warning" },
   danger: { wrap: "bg-danger-tint text-danger border-danger/25", dot: "bg-danger" },
@@ -82,7 +82,9 @@ export function Alert({
         <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
         {title}
       </p>
-      {children ? <div className="mt-1 text-sm opacity-90">{children}</div> : null}
+      {/* No opacity here: the tone colour already carries the message, and
+          dimming the body copy shaved contrast below AA on the tinted fills. */}
+      {children ? <div className="mt-1 text-sm">{children}</div> : null}
     </div>
   );
 }

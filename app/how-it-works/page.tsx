@@ -55,7 +55,7 @@ export default function HowItWorksPage() {
             className="grid gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-12 md:p-8"
           >
             <div className="md:col-span-2">
-              <span className="font-mono text-4xl tabular text-cobalt/40">{step.number}</span>
+              <span className="font-mono text-4xl tabular text-cobalt">{step.number}</span>
             </div>
             <div className="md:col-span-6">
               <h2 className="font-display text-2xl text-ink">{step.title}</h2>

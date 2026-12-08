@@ -70,16 +70,16 @@ function Onboarding() {
     <div className="mx-auto grid max-w-shell gap-10 px-4 py-14 md:grid-cols-12 md:px-8">
       {/* Brand panel */}
       <aside className="hidden md:col-span-5 md:block">
-        <div className="sticky top-24 rounded-2xl bg-ink p-8 text-canvas">
+        <div className="sticky top-24 rounded-2xl bg-[#0A0F1C] p-8 text-[#F7F5F0]">
           <span className="font-display text-2xl">Venora</span>
           <h2 className="mt-8 font-display text-3xl leading-tight">
             Two minutes of setup. Then every brief is one paragraph.
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-canvas/70">
+          <p className="mt-4 text-sm leading-relaxed text-[#F7F5F0]/75">
             Your company details let venues price correctly and let finance see a clean invoice trail.
             Nothing here is sold or shared.
           </p>
-          <ul className="mt-8 space-y-3 border-t border-canvas/15 pt-6 text-sm text-canvas/80">
+          <ul className="mt-8 space-y-3 border-t border-[#F7F5F0]/20 pt-6 text-sm text-[#F7F5F0]/85">
             <li>· Company name appears on the venue&apos;s enquiry</li>
             <li>· Team size helps with minimum-spend conversations</li>
             <li>· Booking frequency tunes how early we nudge you</li>

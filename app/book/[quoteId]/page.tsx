@@ -148,7 +148,7 @@ export default function BookingPage() {
                   </Term>
                 </dl>
 
-                <div className="mt-5 rounded-lg border border-champagne/40 bg-champagne-tint p-4">
+                <div className="mt-5 rounded-lg border border-champagne-edge bg-champagne-tint p-4">
                   <p className="text-sm font-medium text-ink">The venue confirms availability</p>
                   <p className="mt-1 text-sm text-ink-muted">
                     Sending this request does not book the room. The venue has 24 hours to confirm

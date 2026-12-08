@@ -24,6 +24,7 @@ const config: Config = {
         "cobalt-hover": "rgb(var(--cobalt-hover) / <alpha-value>)",
         champagne: "rgb(var(--champagne) / <alpha-value>)",
         "champagne-tint": "rgb(var(--champagne-tint) / <alpha-value>)",
+        "champagne-edge": "rgb(var(--champagne-edge) / <alpha-value>)",
         success: "rgb(var(--success) / <alpha-value>)",
         "success-tint": "rgb(var(--success-tint) / <alpha-value>)",
         warning: "rgb(var(--warning) / <alpha-value>)",

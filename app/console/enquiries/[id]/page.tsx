@@ -357,7 +357,7 @@ function EnquiryBody({
               )}
             </div>
 
-            <div className="rounded-xl border border-champagne/40 bg-champagne-tint p-4">
+            <div className="rounded-xl border border-champagne-edge bg-champagne-tint p-4">
               <p className="text-sm font-medium text-ink">Priced to be compared</p>
               <p className="mt-1 text-sm text-ink-muted">
                 Itemise honestly. Buyers see which venue adds a &ldquo;booking fee&rdquo; at the end —
@@ -467,7 +467,7 @@ function EnquiryBody({
                       type="button"
                       onClick={() => setLines((current) => current.filter((l) => l.key !== line.key))}
                       disabled={lines.length === 1}
-                      className="rounded p-1 text-ink-muted hover:text-danger disabled:opacity-30"
+                      className="rounded p-1 text-ink-muted hover:text-danger disabled:cursor-not-allowed disabled:text-line"
                       aria-label={`Remove line ${index + 1}`}
                     >
                       ✕

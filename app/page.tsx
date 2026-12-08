@@ -141,7 +141,7 @@ export default function LandingPage() {
                 <Row label="Date" value="Thu 14 Jan 2027" inferred />
               </dl>
 
-              <div className="mt-4 rounded-lg border border-champagne/40 bg-champagne-tint p-3">
+              <div className="mt-4 rounded-lg border border-champagne-edge bg-champagne-tint p-3">
                 <p className="text-caption uppercase tracking-widest text-ink-muted">Matched</p>
                 <p className="mt-1 text-sm text-ink">
                   <span className="font-mono tabular">3</span> verified venues can seat 60 classroom.
@@ -202,16 +202,16 @@ export default function LandingPage() {
       </section>
 
       {/* The comparison, done honestly */}
-      <section className="bg-ink py-20 text-canvas">
+      <section className="bg-[#0A0F1C] py-20 text-[#F7F5F0]">
         <div className="mx-auto grid max-w-shell gap-12 px-4 md:grid-cols-12 md:px-8">
           <div className="md:col-span-5">
-            <p className="text-caption uppercase tracking-widest text-canvas/60">
+            <p className="text-caption uppercase tracking-widest text-[#F7F5F0]/70">
               The comparison
             </p>
-            <h2 className="mt-3 font-display text-headline text-canvas">
+            <h2 className="mt-3 font-display text-headline text-[#F7F5F0]">
               Cheapest is labelled. It is never “recommended”.
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-canvas/70">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#F7F5F0]/75">
               A model does not decide where you hold your event. Venora adds up what each venue
               entered, flags the arithmetic, and leaves the judgement to you — including the
               judgement that the cheapest room may be the wrong room.
@@ -226,31 +226,31 @@ export default function LandingPage() {
           </div>
 
           <div className="md:col-span-7">
-            <div className="rounded-xl border border-canvas/15 bg-canvas/5 p-5">
-              <p className="text-caption uppercase tracking-widest text-canvas/50">
+            <div className="rounded-xl border border-[#2b3247] bg-[#0A0F1C] p-5 text-[#F7F5F0]">
+              <p className="text-caption uppercase tracking-widest text-[#F7F5F0]/70">
                 Strategy day · Thu 14 Jan 2027 · 60 guests
               </p>
-              <ul className="mt-4 divide-y divide-canvas/10">
+              <ul className="mt-4 divide-y divide-[#F7F5F0]/15">
                 {COMPARISON.map((quote) => (
                   <li key={quote.name} className="flex items-center justify-between gap-4 py-4">
                     <div>
-                      <p className="text-sm font-medium text-canvas">{quote.name}</p>
-                      <p className="text-caption text-canvas/50">{quote.area}</p>
+                      <p className="text-sm font-medium text-[#F7F5F0]">{quote.name}</p>
+                      <p className="text-caption text-[#F7F5F0]/70">{quote.area}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       {quote.best ? (
-                        <span className="chip border border-champagne/40 bg-champagne/15 text-champagne">
+                        <span className="chip border border-champagne/50 bg-champagne/20 text-[#E8CE9C]">
                           Lowest total
                         </span>
                       ) : null}
-                      <span className="font-mono text-lg tabular text-canvas">
+                      <span className="font-mono text-lg tabular text-[#F7F5F0]">
                         {money(quote.pence)}
                       </span>
                     </div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 border-t border-canvas/10 pt-3 text-caption text-canvas/50">
+              <p className="mt-4 border-t border-[#F7F5F0]/20 pt-3 text-caption text-[#F7F5F0]/70">
                 Totals calculated by Venora from venue-supplied line items, VAT inclusive.
               </p>
             </div>
@@ -381,7 +381,7 @@ export default function LandingPage() {
           <h2 className="mx-auto max-w-2xl font-display text-headline text-white">
             Tell us about the day. We&apos;ll find the room.
           </h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm text-white/80">
+          <p className="mx-auto mt-3 max-w-lg text-sm text-white">
             Two minutes to a brief. Twenty-four hours to a set of itemised quotes from verified
             Leicester venues.
           </p>
