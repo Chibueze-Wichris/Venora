@@ -27,7 +27,9 @@ async def overview() -> dict:
     venues = await fetch(
         """
         select v.id, v.name, v.area, v.verified, v.verified_at,
-               (select count(*) from venora.venue_verification_checks c where c.venue_id = v.id and c.passed) as passed
+               (select count(*) from venora.venue_verification_checks c where c.venue_id = v.id and c.passed) as passed,
+               (select coalesce(array_agg(c.check_key) filter (where c.passed), '{}')
+                  from venora.venue_verification_checks c where c.venue_id = v.id) as passed_keys
           from venora.venues v
          order by v.verified asc, v.name asc
         """
@@ -41,6 +43,7 @@ async def overview() -> dict:
             "checks_passed": int(v["passed"]),
             "checks_total": len(CHECKLIST),
             "submitted_at": iso_timestamp(v["verified_at"]) if v["verified_at"] else None,
+            "passed_checks": list(v["passed_keys"] or []),
         }
         for v in venues
         if not v["verified"]

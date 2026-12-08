@@ -26,3 +26,6 @@ lib/api/schema.d.ts.tmp
 
 # os
 .DS_Store
+
+# typescript incremental build cache
+*.tsbuildinfo

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 from ..db import fetch, fetchrow
 from ..domain.dates import iso_timestamp
+from . import venues
 
 
 _SLA_HOURS = 24
@@ -42,6 +43,7 @@ async def inbox(venue_id: str) -> dict:
                er.budget_pence, er.notes,
                b.name as business_name, p.full_name as buyer_name,
                pr.id as proposal_id, pr.status as proposal_status,
+               bk.status as booking_status, bk.reference as booking_reference,
                coalesce((select sum(i.quantity * i.unit_price_pence) from venora.proposal_items i
                           where i.proposal_id = pr.id and i.category <> 'discount'), 0)
                  - coalesce((select sum(abs(i.quantity * i.unit_price_pence)) from venora.proposal_items i
@@ -52,6 +54,7 @@ async def inbox(venue_id: str) -> dict:
           join venora.businesses b on b.id = er.business_id
           join venora.profiles p on p.id = er.created_by
           left join venora.proposals pr on pr.enquiry_id = e.id
+          left join venora.bookings bk on bk.proposal_id = pr.id
          where e.venue_id = $1 and e.status not in ('withdrawn')
          order by e.created_at desc
         """,
@@ -85,6 +88,8 @@ async def inbox(venue_id: str) -> dict:
                 "overdue": overdue,
                 "has_quote": row["proposal_id"] is not None,
                 "quote_total_pence": int(row["quote_total"]) if row["proposal_id"] else None,
+                "booking_status": row["booking_status"],
+                "booking_reference": row["booking_reference"],
                 "notes": row["notes"],
             }
         )
@@ -220,3 +225,13 @@ async def mark_nudged(enquiry_id: str, venue_id: str) -> str | None:
         venue_id,
     )
     return result
+
+
+async def spaces_for(venue_id: str) -> list[dict]:
+    """A venue's own rooms, with the capacities and rates it can sell.
+
+    Delegates to the venues repo so the console and the public venue page can
+    never disagree about a room's capacity or price.
+    """
+    result = await venues._spaces_for([venue_id])
+    return result.get(venue_id, [])

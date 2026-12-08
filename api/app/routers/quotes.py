@@ -65,4 +65,7 @@ async def get_quote(quote_id: str, principal: Principal = Depends(current_princi
         "lines": quote["lines"],
         "totals": quote["totals"],
         "label": None,
+        "request_id": str(quote["request_id"]),
+        "request_title": quote["request_title"],
+        "event_date": quote["event_date"],
     }

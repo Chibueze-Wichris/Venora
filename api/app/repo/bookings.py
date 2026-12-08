@@ -171,6 +171,9 @@ def _to_booking(row) -> dict:
         "request_title": row["request_title"],
         "event_date": row["event_date"],
         "headcount": row["headcount"],
+        "po_number": row["po_number"],
+        "dietary": row["dietary"],
+        "on_the_day_contact": row["on_the_day_contact"],
         "created_at": iso_timestamp(row["created_at"]),
         "confirmed_at": iso_timestamp(row["confirmed_at"]) if row["confirmed_at"] else None,
     }

@@ -243,6 +243,12 @@ class QuoteOut(Strict):
     totals: QuoteTotalsOut
     # Labels are factual ("Lowest total"); nothing is ever "recommended".
     label: str | None = None
+    # The brief this quote answers. The checkout needs the date to show what is
+    # being booked; without it the buyer is asked to confirm a date they cannot
+    # see, which is exactly the kind of blur this product exists to remove.
+    request_id: str | None = None
+    request_title: str | None = None
+    event_date: date | None = None
 
 
 class QuoteListOut(Strict):
@@ -287,6 +293,11 @@ class EnquiryCard(Strict):
     overdue: bool
     has_quote: bool
     quote_total_pence: int | None = None
+    # A confirmed booking is a separate fact from the enquiry status: an
+    # enquiry stays "quoted" forever, so without this the venue cannot tell a
+    # won deal from one still sitting on the table.
+    booking_status: str | None = None
+    booking_reference: str | None = None
     notes: str | None = None
 
 
@@ -300,6 +311,15 @@ class VenueInboxOut(Strict):
     conversion_percent: int
     revenue_pence: int
     enquiries: list[EnquiryCard]
+
+
+class AdminLedgerRow(Strict):
+    reference: str
+    venue_name: str
+    total_pence: int
+    rate_percent: int
+    amount_pence: int
+    status: str
 
 
 class VenueQuoteOut(Strict):
@@ -318,6 +338,12 @@ class VenueEnquiryDetail(Strict):
     enquiry: EnquiryCard
     quote: VenueQuoteOut | None = None
     spaces: list[SpaceOut] = Field(default_factory=list)
+
+
+class VenueSpacesOut(Strict):
+    venue_id: str
+    venue_name: str
+    spaces: list[SpaceOut]
 
 
 class NudgeOut(Strict):
@@ -349,6 +375,12 @@ class BookingOut(Strict):
     request_title: str
     event_date: date | None = None
     headcount: int | None = None
+    # Operational details the buyer entered at checkout. Without these the venue
+    # learns about allergies and the on-the-day mobile only after the event —
+    # the exact failure this product exists to prevent.
+    po_number: str | None = None
+    dietary: str | None = None
+    on_the_day_contact: str | None = None
     created_at: str
     confirmed_at: str | None = None
 
@@ -385,6 +417,9 @@ class VerificationRow(Strict):
     checks_passed: int
     checks_total: int
     submitted_at: str | None = None
+    # Which checks passed, by key, so the UI can tick them off rather than
+    # showing an opaque fraction.
+    passed_checks: list[str] = Field(default_factory=list)
 
 
 class AdminOut(Strict):
@@ -393,7 +428,7 @@ class AdminOut(Strict):
     bookings_confirmed: int
     commission_pence: int
     verification_queue: list[VerificationRow]
-    ledger: list[dict]
+    ledger: list[AdminLedgerRow]
 
 
 class VerifyOut(Strict):

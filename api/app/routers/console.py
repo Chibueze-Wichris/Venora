@@ -10,7 +10,14 @@ from ..errors import ApiError, forbidden, not_found
 from ..repo import quotes as quote_repo
 from ..repo import venue_ops
 from ..repo.bookings import venue_bookings
-from ..schemas import NudgeOut, QuoteUpsertIn, VenueEnquiryDetail
+from ..schemas import (
+    BookingListOut,
+    NudgeOut,
+    QuoteUpsertIn,
+    VenueEnquiryDetail,
+    VenueInboxOut,
+    VenueSpacesOut,
+)
 from .session import current_principal
 
 
@@ -24,7 +31,7 @@ async def _venue_or_403(principal: Principal) -> dict:
     return venue
 
 
-@router.get("/inbox")
+@router.get("/inbox", response_model=VenueInboxOut)
 async def inbox(principal: Principal = Depends(current_principal)) -> dict:
     venue = await _venue_or_403(principal)
     data = await venue_ops.inbox(venue["id"])
@@ -109,7 +116,17 @@ async def nudge(enquiry_id: str, principal: Principal = Depends(current_principa
     return {"enquiry_id": enquiry_id, "nudged_at": iso_timestamp(nudged)}
 
 
-@router.get("/bookings")
+@router.get("/spaces", response_model=VenueSpacesOut)
+async def spaces(principal: Principal = Depends(current_principal)) -> dict:
+    venue = await _venue_or_403(principal)
+    return {
+        "venue_id": str(venue["id"]),
+        "venue_name": venue["name"],
+        "spaces": await venue_ops.spaces_for(venue["id"]),
+    }
+
+
+@router.get("/bookings", response_model=BookingListOut)
 async def list_bookings(principal: Principal = Depends(current_principal)) -> dict:
     venue = await _venue_or_403(principal)
     return {"bookings": await venue_bookings(venue["id"])}

@@ -18,6 +18,7 @@ from .config import load_settings
 from .db import close_pool
 from .errors import http_error_handler, validation_error_handler
 from .routers import admin, bookings, briefs, console, dashboard, quotes, session, venues
+from .schemas import ErrorResponse
 
 
 DESCRIPTION = """
@@ -57,6 +58,7 @@ app = FastAPI(
 
 app.add_exception_handler(HTTPException, http_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
+app.router.responses = {400: {"model": ErrorResponse}, 422: {"model": ErrorResponse}}
 
 _settings = load_settings()
 if _settings.cors_origins:
@@ -70,6 +72,8 @@ if _settings.cors_origins:
         allow_headers=["*"],
     )
 
+# Every error the API can emit is documented, so the client's error branch is
+# typed rather than a guess at a shape.
 for router in (
     session.router,
     venues.router,
@@ -83,7 +87,7 @@ for router in (
     app.include_router(router)
 
 
-@app.get("/health", tags=["meta"])
+@app.get("/health", tags=["meta"], responses={500: {"model": ErrorResponse}})
 async def health() -> dict:
     from .db import fetchval
 

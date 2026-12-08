@@ -109,6 +109,10 @@ def _layout(text: str) -> str | None:
         return "banquet"
     if "standing" in text or "reception" in text:
         return "standing"
+    # A room named for a format implies that format. "Board meeting" with no
+    # stated layout is a boardroom; "strategy day" is not, so it stays unknown.
+    if "board meeting" in text or "boardroom meeting" in text:
+        return "boardroom"
     return None
 
 
@@ -216,9 +220,9 @@ def parse_brief(text: str) -> ParsedBrief:
         inferred.append("endTime")
 
     layout = _layout(normalised)
-    if layout == "classroom" and "layout" not in normalised:
-        # "classroom seating" is explicit; "classroom" alone is still explicit enough.
-        pass
+    if layout == "boardroom" and "boardroom" not in normalised and "board room" not in normalised:
+        # Derived from "board meeting", not stated. The UI marks it for review.
+        inferred.append("layout")
 
     budget = parse_money(normalised)
 

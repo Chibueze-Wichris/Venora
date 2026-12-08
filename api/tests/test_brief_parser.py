@@ -86,3 +86,22 @@ def test_parse_is_deterministic() -> None:
     # Sanity: the parser must not read the clock.
     assert parse_brief(SAMPLE).as_dict().get("date") is None
     assert date.today()  # noqa: S101 - documents that today is irrelevant here
+
+
+def test_a_board_meeting_implies_a_boardroom_layout() -> None:
+    """The format of the event is evidence of the layout.
+
+    Buyers say "board meeting" and stop there. Matching needs a layout, and
+    requiring the buyer to restate what they just said is the kind of friction
+    that loses a brief. The inference is recorded so the UI marks it.
+    """
+    brief = parse_brief("Board meeting for 18 in Leicester on 3 February, lunch and AV")
+    assert brief.layout == "boardroom"
+    assert "layout" in brief.inferred
+
+
+def test_a_strategy_day_does_not_claim_a_layout() -> None:
+    """Workshops have no default room shape; guessing one would misprice the day."""
+    brief = parse_brief("Strategy day for 60 in Leicester")
+    assert brief.layout is None
+    assert "layout" not in brief.inferred
