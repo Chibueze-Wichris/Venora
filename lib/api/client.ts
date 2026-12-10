@@ -200,6 +200,10 @@ export const api = {
 export const ERROR_COPY: Record<string, string> = {
   network: "We couldn't reach Venora. Check your connection and try again.",
   unauthorised: "Your session has ended. Sign in again to continue.",
+  // The server cannot verify sessions at all. Deliberately not "sign in again":
+  // signing in cannot help, and the session is still valid.
+  auth_not_configured:
+    "Venora can't check sign-ins on this deployment yet. The team has been notified — your session is still valid.",
   forbidden: "You don't have access to that.",
   not_found: "We couldn't find that. It may have been removed.",
   onboarding_required: "Add your company details first — it takes one step.",

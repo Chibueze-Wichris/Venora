@@ -83,7 +83,21 @@ async def _decode(token: str) -> dict:
     algorithm = header.get("alg", "")
     if algorithm == "HS256":
         if not cfg.supabase_jwt_secret:
-            raise _unauthorised("This project signs tokens symmetrically; no secret is configured.")
+            # This is the server's fault, not the caller's. A 401 here would make
+            # the browser throw away a perfectly good session and sign the user
+            # out; a 503 keeps it and says what is actually wrong. It is also the
+            # one failure that looks like "nobody is signed in" if it is not loud.
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "code": "auth_not_configured",
+                    "message": (
+                        "This deployment cannot verify sessions yet: the project signs "
+                        "tokens with a shared secret and SUPABASE_JWT_SECRET is not set. "
+                        "Set it in the Vercel project settings."
+                    ),
+                },
+            )
         try:
             return jwt.decode(
                 token,

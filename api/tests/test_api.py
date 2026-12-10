@@ -570,3 +570,49 @@ async def test_the_deployed_entrypoint_exports_the_prefixed_app() -> None:
     spec.loader.exec_module(module)
 
     assert "/api/venues" in module.app.openapi()["paths"]
+
+
+# ── Session verification ───────────────────────────────────────────────────
+async def test_a_server_side_auth_misconfiguration_is_a_503_not_a_logout() -> None:
+    """A missing secret is our problem, so it must not look like "signed out".
+
+    The client deletes its stored token on 401. Returning 401 for a deployment
+    mistake would silently sign every user out on every page load, which reads as
+    "the app is broken" with no clue why. 503 keeps the session and names the fix.
+    """
+    import dataclasses
+
+    import jwt as pyjwt
+    from fastapi import HTTPException
+
+    from app import auth as auth_module
+
+    token = pyjwt.encode(
+        {
+            "sub": "00000000-0000-0000-0000-000000000001",
+            "aud": "authenticated",
+            "email": ADMIN,
+            "role": "authenticated",
+        },
+        "irrelevant-signing-key",
+        algorithm="HS256",
+    )
+
+    def configured_without_secret() -> object:
+        return dataclasses.replace(
+            auth_module.load_settings(),
+            auth_mode="jwt",
+            supabase_url="https://example.supabase.co",
+            supabase_jwt_secret=None,
+        )
+
+    original = auth_module.settings
+    auth_module.settings = configured_without_secret  # type: ignore[assignment]
+    try:
+        with pytest.raises(HTTPException) as caught:
+            await auth_module._decode(token)
+    finally:
+        auth_module.settings = original
+
+    assert caught.value.status_code == 503
+    assert caught.value.detail["code"] == "auth_not_configured"
