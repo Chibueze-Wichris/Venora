@@ -1,0 +1,195 @@
+"""Content for the "what do you still need from me" document.
+
+Kept as data so the HTML and PDF renderers cannot disagree, and so updating a
+fact does not mean editing two layout files.
+
+Facts verified in this session against the live project:
+  Supabase project  rerfoapvypmwnhbqenqz  (eu-west-2)
+  Vercel project    prj_h3fPQnhyAqoP2S8ggbc2OhYT3nzl  ("venora")
+  Domain            https://venora-brown.vercel.app
+  Signing           legacy HS256 - the auth schema has no signing_keys table,
+                    so the legacy JWT secret is still what signs sessions.
+"""
+
+STATUS_NOTE = (
+    "Everything is built, deployed and linked. Two secrets are still missing, and both "
+    "have to come from you. Until they are set, the site loads and public pages work, but "
+    "venue data cannot load and sign-in cannot be verified - both say so on screen rather "
+    "than failing silently."
+)
+
+_DB_STEPS = [
+    "Supabase dashboard → project <b>venora</b> (ref <code>rerfoapvypmwnhbqenqz</code>)",
+    "Green <b>Connect</b> button at the top of the page",
+    (
+        "Choose <b>Connection string</b> → <b>Transaction pooler</b> "
+        "(the tile may read <i>Shared pooler, transaction mode</i>)"
+    ),
+    "Press <b>Copy</b>",
+    (
+        "The string contains the literal text <code>[YOUR-DATABASE-PASSWORD]</code>. "
+        "Replace it with your real database password - <b>Supabase does not fill it in "
+        "for you</b>."
+    ),
+    (
+        "If you no longer have that password: <b>Reset database password</b> in the same "
+        "Connect dialog, then use the new one. This breaks any other tool already using "
+        "the old password."
+    ),
+]
+
+_JWT_STEPS = [
+    "Supabase dashboard → project → <b>Project Settings</b> (gear icon)",
+    "<b>JWT Keys</b> - the page URL is <code>/settings/jwt</code>",
+    (
+        "Find <b>JWT Secret</b> (older dashboards: <i>API → JWT Settings</i>) and click "
+        "<b>Reveal</b>, then copy the whole value"
+    ),
+]
+
+_DB_NOTE = (
+    "Percent-encode any of <code>@ : / ? # [ ] %</code> that appear in the password. A raw "
+    "<code>@</code> or <code>:</code> splits the URL in the wrong place and produces a "
+    "confusing DNS error. The application code is already correct for this pooler: it turns "
+    "off prepared statements, which transaction mode requires."
+)
+
+_JWT_CAUTION = (
+    "On this page, do <b>not</b> press <b>Migrate JWT secret</b> or <b>Rotate keys</b>. "
+    "Either one switches the project to a new signing key, and this API verifies HS256 "
+    "against this one secret - every sign-in would break with no obvious error. Just copy "
+    "the secret. (Supabase also says the private key becomes unextractable after migrating, "
+    "so there is no way back.)"
+)
+
+ROWS = [
+    {
+        "key": "SUPABASE_DB_URL",
+        "what": "Postgres connection string through the pooler (port 6543, transaction mode)",
+        "where": _DB_STEPS,
+        "env": "Vercel → project <b>venora</b> → Settings → Environment Variables",
+        "targets": "Production + Preview",
+        "type": "Sensitive",
+        "effect": (
+            "Without it nothing can read the database: venue pages show the empty state "
+            "and the API answers <code>503 database_unavailable</code>."
+        ),
+        "caution": None,
+        "note": _DB_NOTE,
+    },
+    {
+        "key": "SUPABASE_JWT_SECRET",
+        "what": "The project's legacy JWT secret - this project still signs sessions HS256",
+        "where": _JWT_STEPS,
+        "env": "Vercel → project <b>venora</b> → Settings → Environment Variables",
+        "targets": "Production + Preview",
+        "type": "Sensitive",
+        "effect": (
+            "Without it, signed-in requests answer <code>503 auth_not_configured</code> and "
+            "keep your session (a 401 would have signed everyone out). Public pages already "
+            "work."
+        ),
+        "caution": _JWT_CAUTION,
+        "note": (
+            "The value is long - around 40 characters. Paste it whole; if it arrives "
+            "truncated, tokens fail to verify even though the variable exists."
+        ),
+    },
+]
+
+# Variables that exist but are wrong or inert. Not blockers; quietly harmful.
+CLEANUP = [
+    {
+        "key": "SUPABASE_SECRET_KEY",
+        "problem": "Exists as <b>Sensitive</b> with an <b>empty value</b>. Nothing reads it.",
+        "action": "Delete",
+    },
+    {
+        "key": "VENORA_SESSION_SECRET",
+        "problem": "Exists as <b>Sensitive</b> with an <b>empty value</b>. Nothing reads it.",
+        "action": "Delete",
+    },
+]
+
+ALREADY = [
+    ("NEXT_PUBLIC_SUPABASE_URL", "https://rerfoapvypmwnhbqenqz.supabase.co", "Plain"),
+    ("NEXT_PUBLIC_SUPABASE_ANON_KEY", "the legacy anon key (a public JWT)", "Plain"),
+    ("SUPABASE_URL", "same project URL, for the API", "Plain"),
+    ("VENORA_AUTH_MODE", "jwt", "Plain"),
+    ("NEXT_PUBLIC_VENORA_AUTH_MODE", "prod", "Plain"),
+    ("VENORA_ADMIN_EMAILS", "ops@venora.co.uk", "Plain"),
+    ("VENORA_DB_POOL_SIZE", "2", "Plain"),
+    ("VENORA_STORE", "supabase", "Plain"),
+    ("VENORA_SEED", "demo", "Plain"),
+]
+
+DEMO = [
+    ("Claire Bennett", "claire.bennett@midlandsadvisory.co.uk", "buyer", "/dashboard"),
+    ("Tom Harding", "tom.harding@watersideleicester.co.uk", "venue manager", "/console"),
+    ("Venora Ops", "ops@venora.co.uk", "admin", "/admin"),
+]
+DEMO_PASSWORD = "Venora!Demo2026"
+
+VERCEL_STEPS = [
+    "Open <code>vercel.com</code> → team <b>wichriswealth-1859</b> → project <b>venora</b>",
+    "Go to <b>Settings</b> → <b>Environment Variables</b>",
+    "Click <b>Add Another</b> (empty state: <b>Create New</b>)",
+    "Paste the <b>Key</b> exactly: upper case, underscores, no spaces",
+    "Paste the <b>Value</b> - no quotes around it, and nothing wrapped or truncated",
+    "Tick <b>Production</b> and <b>Preview</b>; leave Development unticked",
+    "Keep the type <b>Sensitive</b> for secrets; <b>Plain</b> for URLs and numbers",
+    "Click <b>Save</b>, then <b>Deployments</b> → newest → <b>⋯</b> → <b>Redeploy</b>",
+]
+
+NOT_NEEDED = [
+    (
+        "SUPABASE_SECRET_KEY / service_role key",
+        "The API talks to Postgres directly over asyncpg; it never calls the REST API.",
+    ),
+    (
+        "VENORA_API_ORIGIN",
+        (
+            "Only used by local <code>next dev</code>. On Vercel, <code>vercel.json</code> "
+            "already routes <code>/api/*</code> to the FastAPI service."
+        ),
+    ),
+    (
+        "A key without the NEXT_PUBLIC_ prefix",
+        "The browser only reads <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.",
+    ),
+    (
+        "Supabase SMTP settings",
+        (
+            "Auto-confirm is on now, so sign-up does not need to send mail. Only relevant "
+            "if you later want real confirmation emails."
+        ),
+    ),
+    (
+        "Any Vercel token or CLI login",
+        "Deployment already runs through the connected GitHub app.",
+    ),
+]
+
+HOW_TO_CHECK = [
+    (
+        "After the redeploy finishes, open "
+        "<code>venora-brown.vercel.app/api/health</code> - it should return "
+        "<code>{\"status\":\"ok\"}</code>."
+    ),
+    "Then open <code>/venues</code>. Real venues means the database URL worked.",
+    (
+        "Then sign in as <code>claire.bennett@midlandsadvisory.co.uk</code>. Reaching "
+        "<code>/dashboard</code> means the JWT secret worked."
+    ),
+    (
+        "If it still fails, send me the URL and what you saw. I can read the deployment "
+        "log and tell you which of the two is still wrong."
+    ),
+]
+
+CORRECTION = (
+    "Correction to what I told you earlier: I said the Connect dialog copies the database "
+    "password along with the string. It does not - it copies a placeholder that you have to "
+    "replace. I checked this against Supabase's own documentation rather than leaving the "
+    "wrong instruction in place."
+)
