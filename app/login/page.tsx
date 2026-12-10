@@ -7,7 +7,7 @@ import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/status";
 import { useSession } from "@/components/session-provider";
-import { ApiError, setDevIdentity } from "@/lib/api/client";
+import { setDevIdentity } from "@/lib/api/client";
 import { authConfigured, supabaseBrowser } from "@/lib/supabase/browser";
 
 /**
@@ -30,7 +30,7 @@ export default function LoginPage() {
 function LoginView() {
   const router = useRouter();
   const params = useSearchParams();
-  const { refresh } = useSession();
+  const { refresh, devIdentity } = useSession();
   const next = params.get("next") ?? "/dashboard";
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -41,6 +41,9 @@ function LoginView() {
   const [error, setError] = useState<string | null>(null);
 
   const supabase = supabaseBrowser();
+  // Guarded here as well as in dev-auth.ts: this page is the one place the
+  // switcher markup exists, so the check is made where it is rendered.
+  const showDev = devIdentity;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -143,12 +146,12 @@ function LoginView() {
               </button>
             </p>
           </form>
-        ) : (
+        ) : showDev ? (
           <div className="mt-8 rounded-xl border border-line bg-surface p-5">
             <p className="text-sm font-medium text-ink">Demo accounts</p>
             <p className="mt-1 text-sm text-ink-muted">
-              Email sign-in is not configured on this deployment, so these accounts sign in directly.
-              Each sees a different surface of the same real data.
+              Local development only — this is never shown on a deployed site. Each account sees a
+              different surface of the same data.
             </p>
             <div className="mt-4 space-y-2">
               <button type="button" className="btn btn-secondary w-full justify-between" onClick={() => enterAs("buyer")}>
@@ -164,6 +167,22 @@ function LoginView() {
                 <span className="font-mono text-caption">Admin</span>
               </button>
             </div>
+          </div>
+        ) : (
+          <div className="mt-8">
+            <Alert
+              tone="warning"
+              title="Sign-in is not configured on this deployment"
+            >
+              Email sign-in needs the Supabase project URL and publishable key. Until they are set,
+              this deployment cannot authenticate anyone — it is not an open door, it is a closed one.
+            </Alert>
+            <p className="mt-4 text-sm text-ink-muted">
+              You can still browse venues and read about the product without signing in.
+            </p>
+            <Link href="/venues" className="btn btn-secondary mt-4 w-full">
+              Browse venues
+            </Link>
           </div>
         )}
       </div>

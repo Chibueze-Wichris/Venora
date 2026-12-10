@@ -6,8 +6,11 @@
  * - Failures always become `ApiError` with a machine-readable `code`, so a
  *   component can say something specific ("this quote has expired") instead of
  *   printing a status number.
- * - In dev-auth mode the browser sends the dev identity headers; in production
- *   those headers are absent and the FastAPI session cookie is used.
+ * - In dev-auth mode the browser sends the dev identity headers. In JWT mode it
+ *   sends the Supabase access token as `Authorization: Bearer …`, which the API
+ *   verifies against JWKS. The token is also mirrored into a readable cookie so
+ *   that Next.js server components can read it — the API never trusts either
+ *   on its own.
  */
 
 export class ApiError extends Error {
@@ -42,6 +45,56 @@ type RequestOptions = {
 const isDevAuth =
   process.env.NEXT_PUBLIC_VENORA_AUTH_MODE === "dev" ||
   process.env.NODE_ENV !== "production";
+
+/** Cookie the browser writes so server components see the same session. */
+export const TOKEN_COOKIE = "venora_at";
+
+type TokenGetter = () => Promise<string | null>;
+
+let tokenGetter: TokenGetter | null = null;
+let cachedToken: { value: string; at: number } | null = null;
+
+/**
+ * Registers how to obtain the Supabase access token.
+ *
+ * Injected by the session provider rather than imported here, because the
+ * Supabase client is browser-only and this module is used during server render
+ * too. Cached for a minute: `getSession()` is cheap but not free, and a token
+ * valid for an hour does not need re-reading on every click.
+ */
+export function setTokenGetter(getter: TokenGetter | null) {
+  tokenGetter = getter;
+  cachedToken = null;
+}
+
+async function authHeaders(): Promise<Record<string, string>> {
+  if (!tokenGetter) return {};
+  const now = Date.now();
+  if (cachedToken && now - cachedToken.at < 60_000) {
+    return { Authorization: `Bearer ${cachedToken.value}` };
+  }
+  try {
+    const token = await tokenGetter();
+    if (!token) {
+      cachedToken = null;
+      return {};
+    }
+    cachedToken = { value: token, at: now };
+    // Mirrored for server components. Readable (not httpOnly) on purpose: the
+    // client owns the session, and nothing trusts this over the signature.
+    document.cookie = `${TOKEN_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=3600; samesite=lax${
+      location.protocol === "https:" ? "; secure" : ""
+    }`;
+    return { Authorization: `Bearer ${token}` };
+  } catch {
+    return {};
+  }
+}
+
+export function clearSessionCookie() {
+  if (typeof document === "undefined") return;
+  document.cookie = `${TOKEN_COOKIE}=; path=/; max-age=0; samesite=lax`;
+}
 
 /** Dev identity from localStorage, so the demo can switch roles without email. */
 function devHeaders(): Record<string, string> {
@@ -81,6 +134,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const headers: Record<string, string> = {
     Accept: "application/json",
     ...devHeaders(),
+    ...(await authHeaders()),
   };
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -104,6 +158,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   if (response.status === 204) return undefined as T;
+
+  if (response.status === 401) {
+    cachedToken = null;
+    clearSessionCookie();
+  }
 
   const text = await response.text();
   const parsed = text ? safeJson(text) : null;

@@ -9,6 +9,14 @@ loop changes; in a normal long-lived server this is exactly one pool.
 The ``venora`` schema is pinned in the connection's search_path so every query
 in the codebase can read as plain SQL while the retired ``public`` tables stay
 untouched and unreachable by accident.
+
+Serverless (Vercel): a function instance is frozen between invocations and
+closed abruptly, so a long-lived pool is a liability. Two settings matter:
+``statement_cache_size=0``, because Supabase's transaction pooler (PgBouncer)
+cannot carry prepared statements between checkouts, and a small ``max_size``,
+because N instances times 5 connections exhausts the pooler quickly. Either
+would surface as intermittent "prepared statement already exists" or "too many
+connections" errors rather than a clean failure.
 """
 
 from __future__ import annotations
@@ -60,7 +68,17 @@ async def get_pool() -> asyncpg.Pool:
                     ssl = "require"
                 url = settings.database_url.replace("?sslmode=require", "")
                 _pool = await asyncpg.create_pool(
-                    url, min_size=1, max_size=5, init=_init_connection, ssl=ssl
+                    url,
+                    min_size=1,
+                    max_size=settings.db_pool_size,
+                    init=_init_connection,
+                    ssl=ssl,
+                    # PgBouncer in transaction mode cannot keep server-side
+                    # prepared statements across checkouts.
+                    statement_cache_size=0,
+                    # Fail fast rather than hanging a request until the
+                    # function's own timeout kills it.
+                    command_timeout=settings.db_command_timeout,
                 )
                 _pool_loop = loop
     return _pool

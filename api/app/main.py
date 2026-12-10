@@ -38,6 +38,11 @@ def _refuse_dev_auth_in_production() -> None:
             "Refusing to start: VENORA_AUTH_MODE=dev on a deployed instance would let any "
             "caller choose their own identity. Set VENORA_AUTH_MODE=jwt."
         )
+    if not settings.is_dev_auth and not settings.supabase_url:
+        raise RuntimeError(
+            "Refusing to start: JWT auth mode needs SUPABASE_URL to fetch the signing keys. "
+            "Without it every request would 401 with a confusing 'session key not recognised'."
+        )
 
 
 @asynccontextmanager

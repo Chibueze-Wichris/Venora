@@ -23,6 +23,9 @@ class Settings:
     supabase_jwt_secret: str | None
     admin_emails: tuple[str, ...]
     cors_origins: tuple[str, ...]
+    db_pool_size: int
+    db_command_timeout: float
+    is_serverless: bool
 
     @property
     def is_dev_auth(self) -> bool:
@@ -49,4 +52,14 @@ def load_settings() -> Settings:
             for part in (os.getenv("VENORA_CORS_ORIGINS") or "").split(",")
             if part.strip()
         ),
+        # Serverless gets a smaller pool: each instance is its own client, and
+        # Supabase's pooler has a fixed connection budget to share between them.
+        db_pool_size=int(os.getenv("VENORA_DB_POOL_SIZE") or ("2" if _serverless() else "5")),
+        db_command_timeout=float(os.getenv("VENORA_DB_COMMAND_TIMEOUT") or "15"),
+        is_serverless=_serverless(),
     )
+
+
+def _serverless() -> bool:
+    """True inside a function runtime that freezes between requests."""
+    return bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))

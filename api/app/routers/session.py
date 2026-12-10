@@ -20,7 +20,10 @@ async def current_principal(principal: Principal = Depends(principal_from_reques
 @router.get("/session", response_model=SessionOut)
 async def get_session(principal: Principal = Depends(current_principal)) -> dict:
     profile = await request_repo.ensure_profile(
-        principal.email, principal.full_name, role=principal.role_hint
+        principal.email,
+        principal.full_name,
+        role=principal.role_hint,
+        auth_user_id=principal.subject,
     )
     venue_ids = await request_repo.venues_for_member(principal.email)
     role = principal.role_hint

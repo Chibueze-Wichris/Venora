@@ -30,7 +30,7 @@ async def business_for(email: str) -> dict | None:
     row = await fetchrow(
         """
         select p.id, p.email, p.full_name, p.role, p.business_id, b.name as business_name,
-               p.booking_frequency, p.event_interests
+               p.booking_frequency, p.event_interests, p.auth_user_id
           from venora.profiles p left join venora.businesses b on b.id = p.business_id
          where lower(p.email) = lower($1)
         """,
@@ -39,6 +39,7 @@ async def business_for(email: str) -> dict | None:
     if row:
         return {
             "profile_id": str(row["id"]),
+            "auth_user_id": str(row["auth_user_id"]) if row["auth_user_id"] else None,
             "email": row["email"],
             "full_name": row["full_name"],
             "role": row["role"],
@@ -50,19 +51,44 @@ async def business_for(email: str) -> dict | None:
     return None
 
 
-async def ensure_profile(email: str, full_name: str, *, role: str = "buyer") -> dict:
+async def ensure_profile(
+    email: str, full_name: str, *, role: str = "buyer", auth_user_id: str | None = None
+) -> dict:
+    """The caller's profile, created if this is their first visit.
+
+    In JWT mode the profile normally already exists: migration 0003 installs a
+    trigger on ``auth.users`` that creates it at signup, so this is a safety net
+    rather than the main path. In dev mode there is no auth user at all, and
+    this is the only thing that creates one.
+
+    ``auth_user_id`` is set when known so the row is linked to ``auth.users``
+    immediately instead of waiting for the backfill.
+    """
     existing = await business_for(email)
     if existing:
+        # Adopt the auth link if the profile predates it (seeded rows, or a
+        # user created while the trigger was missing).
+        if auth_user_id and not existing.get("auth_user_id"):
+            await execute(
+                """
+                update venora.profiles set auth_user_id = $2
+                 where lower(email) = lower($1) and auth_user_id is null
+                """,
+                email.lower(),
+                auth_user_id,
+            )
         return existing
     await execute(
         """
-        insert into venora.profiles (email, full_name, role)
-        values ($1, $2, $3)
-        on conflict (lower(email)) do nothing
+        insert into venora.profiles (email, full_name, role, auth_user_id)
+        values ($1, $2, $3, $4)
+        on conflict (lower(email)) do update
+           set auth_user_id = coalesce(venora.profiles.auth_user_id, excluded.auth_user_id)
         """,
         email.lower(),
         full_name,
         role,
+        auth_user_id,
     )
     created = await business_for(email)
     assert created is not None

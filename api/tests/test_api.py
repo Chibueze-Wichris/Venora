@@ -51,7 +51,15 @@ def database_url() -> AsyncIterator[str]:
         connection = await asyncpg.connect(url)
         try:
             for path in sorted(MIGRATIONS.glob("*.sql")):
-                await connection.execute(path.read_text())
+                sql = path.read_text()
+                # Migrations that wire Supabase Auth into the schema reference
+                # ``auth.users``, which a plain Postgres does not have. The API
+                # never creates auth users, so there is nothing to wire here:
+                # ensure_profile() covers the same case. Skipping them keeps the
+                # suite on real migrations rather than a hand-built schema.
+                if "auth.users" in sql:
+                    continue
+                await connection.execute(sql)
         finally:
             await connection.close()
 
@@ -114,6 +122,50 @@ async def test_session_returns_the_seeded_buyer(client: AsyncClient) -> None:
     assert body["email"] == BUYER
     assert body["role"] == "buyer"
     assert body["business_name"] == "Midlands Advisory Ltd"
+
+
+async def test_a_repeat_sign_in_reuses_the_profile(
+    client: AsyncClient, database_url: str
+) -> None:
+    """Calling /session twice must not create two profiles.
+
+    This is the bug that made every first sign-in fail against the live project:
+    ensure_profile() inserts with ``on conflict (lower(email))``, which Postgres
+    rejects unless a UNIQUE index exists on that expression. Migration 0003
+    creates that index; without it this test raises
+    "no unique or exclusion constraint matching the ON CONFLICT specification".
+    """
+    for _ in range(3):
+        response = await as_user(client, "repeat@example.co.uk").get("/session")
+        assert response.status_code == 200
+
+    conn = await asyncpg.connect(database_url)
+    try:
+        count = await conn.fetchval(
+            "select count(*) from venora.profiles where lower(email) = 'repeat@example.co.uk'"
+        )
+    finally:
+        await conn.close()
+    assert count == 1
+
+
+async def test_the_email_index_is_unique(database_url: str) -> None:
+    """Guards the migration itself, rather than only its symptom."""
+    conn = await asyncpg.connect(database_url)
+    try:
+        row = await conn.fetchrow(
+            """
+            select i.indisunique
+              from pg_index i
+              join pg_class c on c.oid = i.indexrelid
+              join pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = 'venora' and c.relname = 'profiles_email_uidx'
+            """
+        )
+    finally:
+        await conn.close()
+    assert row is not None, "profiles_email_uidx is missing; 0003 did not run"
+    assert row["indisunique"] is True
 
 
 async def test_unknown_user_gets_a_profile_not_an_error(client: AsyncClient) -> None:
