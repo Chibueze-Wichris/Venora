@@ -52,9 +52,23 @@ Set in the Vercel dashboard (Project → Settings → Environment Variables).
 | `VENORA_DB_POOL_SIZE` | `2` | per function instance; the pooler budget is shared |
 | `SUPABASE_DB_URL` | pooler URL | see below |
 
-`SUPABASE_JWT_SECRET` is only needed by projects that still sign tokens with
-HS256. Never set it to a guess: the API verifies signatures, and an invented
-secret would 401 every request while looking configured.
+### `SUPABASE_JWT_SECRET` — the current gap
+
+This project signs sessions with a **legacy HS256 shared secret**. Its Auth
+version has no `auth.signing_keys` table, so it cannot be moved to asymmetric
+(ES256/JWKS) signing and there is no public key to verify against. Verification
+therefore needs the project's own secret:
+
+> Supabase dashboard → Settings → API → JWT Settings → JWT Secret
+
+Set it in Vercel as `SUPABASE_JWT_SECRET`, scoped to the **api** service. Until
+it is set, `/api/*` is reachable and public reads work, but every signed-in
+request returns `503 auth_not_configured` and says so on screen. That is
+deliberate: a 401 would make the browser discard a perfectly good session.
+
+Never set this to a guess. The API verifies signatures, and an invented value
+looks configured while rejecting every real token — which is how the first
+attempt at this went wrong.
 
 ## The database URL
 
@@ -66,6 +80,24 @@ parameter (asyncpg takes TLS as an argument) and `app/db.py` infers TLS from a
 Connections must go through the **pooler**: a serverless function opens its own
 connections, and the pooler is the only place they can be shared. `db.py` already
 sets `statement_cache_size=0`, which transaction-mode PgBouncer requires.
+
+## Verifying a deployment from outside
+
+`curl` from CI cannot reach `*.vercel.app` here (no egress), and Hobby's
+Deployment Protection answers anonymous requests with a Vercel login page — so a
+200 from a script would prove nothing anyway. The honest checks are:
+
+1. `get_deployment` reports `READY` and its `services` array names `web`
+   (nextjs) and `api` (fastapi, `entrypoint: api/index.py`), with
+   `lambdaRuntimeStats` containing a `python` entry.
+2. The build log shows `Running 2 builds across 2 install scopes` and an
+   `api`-scoped `Installing required dependencies from pyproject.toml`.
+3. Locally, the entrypoint Vercel imports answers the deployed shape:
+   `uvicorn api.index:app --app-dir api` → `/api/health` 200, `/api/venues`
+   200, `/venues` 404.
+
+Anything a browser shows beyond that has to be looked at with a signed-in
+browser session, which is what Deployment Protection is for.
 
 ## What to change to move off Hobby
 
