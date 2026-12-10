@@ -67,3 +67,42 @@ async def validation_error_handler(_: Request, exc: RequestValidationError) -> J
         status_code=422,
         content={"error": {"code": "validation_failed", "message": first, "fields": fields}},
     )
+
+
+async def database_error_handler(_: Request, exc: Exception) -> JSONResponse:
+    """A database that is unreachable or refusing a statement, in the API's shape.
+
+    Without this, a connection failure escapes as Starlette's plain-text
+    "Internal Server Error": no JSON, no code, so the client can only show a
+    generic message and the person reading the screen learns nothing. This is
+    also the state the deployment is in until its connection string is set, so
+    it needs to say so rather than look like a broken page.
+    """
+    # Imported here so the error handlers stay importable without a DB driver.
+    import asyncpg
+
+    if isinstance(exc, asyncpg.PostgresError):
+        # A real query failure is a bug (bad SQL, constraint), not a missing
+        # configuration. Do not leak the statement, but do not call it "fix your
+        # env" either.
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "database_error",
+                    "message": "The database rejected that request. The team has been notified.",
+                }
+            },
+        )
+    return JSONResponse(
+        status_code=503,
+        content={
+            "error": {
+                "code": "database_unavailable",
+                "message": (
+                    "Venora cannot reach its database on this deployment yet, so there is "
+                    "nothing to show. Public information is unaffected."
+                ),
+            }
+        },
+    )

@@ -616,3 +616,20 @@ async def test_a_server_side_auth_misconfiguration_is_a_503_not_a_logout() -> No
 
     assert caught.value.status_code == 503
     assert caught.value.detail["code"] == "auth_not_configured"
+
+
+async def test_an_unreachable_database_is_explained_not_a_bare_500() -> None:
+    """The state this deployment ships in until its connection string is set.
+
+    Starlette's default is a plain-text "Internal Server Error" with no JSON, so
+    the client can only show a generic message and the screen looks broken for no
+    stated reason. The API's own error shape at least names the cause.
+    """
+    from app.errors import database_error_handler
+
+    response = await database_error_handler(None, ConnectionRefusedError(111))  # type: ignore[arg-type]
+
+    assert response.status_code == 503
+    body = response.body.decode()
+    assert "database_unavailable" in body
+    assert "cannot reach its database" in body

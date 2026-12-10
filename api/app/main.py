@@ -15,13 +15,14 @@ from __future__ import annotations
 import os
 from contextlib import asynccontextmanager
 
+import asyncpg
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import load_settings
 from .db import close_pool
-from .errors import http_error_handler, validation_error_handler
+from .errors import database_error_handler, http_error_handler, validation_error_handler
 from .routers import admin, bookings, briefs, console, dashboard, quotes, session, venues
 from .schemas import ErrorResponse
 
@@ -87,6 +88,8 @@ def build_app(prefix: str = "") -> FastAPI:
 
     application.add_exception_handler(HTTPException, http_error_handler)
     application.add_exception_handler(RequestValidationError, validation_error_handler)
+    application.add_exception_handler(asyncpg.PostgresError, database_error_handler)
+    application.add_exception_handler(OSError, database_error_handler)
     application.router.responses = {400: {"model": ErrorResponse}, 422: {"model": ErrorResponse}}
 
     settings = load_settings()
