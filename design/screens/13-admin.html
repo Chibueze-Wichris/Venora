@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Admin Ops Console</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-xl">
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-line px-base md:px-lg h-14 flex items-center justify-between">
+    <div class="flex items-center gap-sm"><span class="font-headline text-title-lg">Venora</span><span class="px-sm py-0.5 rounded bg-light-ink text-light-on-primary font-mono text-mono-sm">ADMIN OPS</span></div>
+    <div class="flex items-center gap-md">
+      <div class="hidden md:flex items-center gap-sm font-mono text-mono-sm text-light-ink-2"><span>[N] Nudge</span><span>[V] Verify</span><span>[Cmd+K] Jump</span></div>
+      <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+    </div>
+  </header>
+
+  <main class="max-w-[1400px] mx-auto px-base md:px-lg py-lg space-y-lg">
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-md">
+      <div class="bg-light-surface border border-light-line rounded-lg p-base"><span class="font-caption text-caption text-light-ink-2">Briefs this week</span><p class="font-mono text-mono-lg tabular-nums mt-xs">12</p></div>
+      <div class="bg-light-surface border border-light-line rounded-lg p-base"><span class="font-caption text-caption text-light-ink-2">Avg response time</span><p class="font-mono text-mono-lg tabular-nums mt-xs">5h 40m</p></div>
+      <div class="bg-light-surface border border-light-line rounded-lg p-base"><span class="font-caption text-caption text-light-ink-2">3+ quotes rate</span><p class="font-mono text-mono-lg tabular-nums mt-xs">83%</p></div>
+      <div class="bg-light-surface border border-light-line rounded-lg p-base"><span class="font-caption text-caption text-light-ink-2">Quote-to-book</span><p class="font-mono text-mono-lg tabular-nums mt-xs">42%</p></div>
+      <div class="bg-light-surface border border-light-line rounded-lg p-base"><span class="font-caption text-caption text-light-ink-2">Commission this month</span><p class="font-mono text-mono-lg tabular-nums mt-xs">£1,840</p></div>
+    </section>
+
+    <section class="space-y-sm">
+      <h2 class="font-title text-title-md">Concierge pipeline</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-sm">
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md">New (2)</span><div class="bg-light-surface border border-light-line rounded p-sm text-caption"><strong>Apex Pharma</strong><p class="text-light-ink-2">40 guests · LE1</p></div></div>
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md">Matching (1)</span><div class="bg-light-surface border border-light-line rounded p-sm text-caption"><strong>De Montfort Ed</strong><p class="text-light-ink-2">85 guests · Theatre</p></div></div>
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md">Sent (3)</span><div class="bg-light-surface border border-light-line rounded p-sm text-caption"><strong>HR Training</strong><p class="text-light-ink-2">24 guests · 2/4 replied</p></div></div>
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md text-light-primary-deep">Quotes in (2)</span><div class="bg-light-surface border border-light-primary rounded p-sm text-caption"><strong>Midlands Advisory</strong><p class="text-light-ink-2">60 guests · 3 quotes</p></div></div>
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md">Negotiating (1)</span><div class="bg-light-surface border border-light-line rounded p-sm text-caption"><strong>Trent Law</strong><p class="text-light-ink-2">30 guests · Catering</p></div></div>
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md text-on-success-tint">Booked (4)</span><div class="bg-light-surface border border-light-line rounded p-sm text-caption"><strong>Board Away-Day</strong><p class="text-light-ink-2">£1,420 · Confirmed</p></div></div>
+        <div class="bg-light-surface-2 rounded-lg p-sm space-y-xs"><span class="font-label text-label-md text-light-ink-2">Lost (1)</span><div class="bg-light-surface border border-light-line rounded p-sm text-caption"><strong>Retail Off-site</strong><p class="text-light-ink-2">Cancelled</p></div></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+      <div class="lg:col-span-6 bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+        <h2 class="font-title text-title-md">Brief invitations — Midlands Advisory (60 guests)</h2>
+        <div class="divide-y divide-light-line text-body-md">
+          <div class="py-sm flex items-center justify-between"><span>Waterside Conference Centre</span><span class="px-sm py-0.5 rounded-full bg-success-tint text-on-success-tint font-mono text-mono-sm">Quoted £3,100</span></div>
+          <div class="py-sm flex items-center justify-between"><span>The Granby Rooms</span><span class="px-sm py-0.5 rounded-full bg-success-tint text-on-success-tint font-mono text-mono-sm">Quoted £3,050</span></div>
+          <div class="py-sm flex items-center justify-between"><span>Cultural Quarter Studio</span><span class="px-sm py-0.5 rounded-full bg-success-tint text-on-success-tint font-mono text-mono-sm">Quoted £2,780</span></div>
+          <div class="py-sm flex items-center justify-between gap-sm">
+            <div><span>Abbey Park Pavilion</span><span class="block text-caption text-danger">22h elapsed · No reply</span></div>
+            <button type="button" class="min-h-[36px] px-md rounded bg-light-primary text-light-on-primary font-label text-label-md">Nudge venue</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+        <div class="flex items-center justify-between"><h2 class="font-title text-title-md">Venue verification queue</h2><span class="px-sm py-0.5 rounded-full bg-warning-tint text-on-warning-tint font-label text-label-md">1 pending</span></div>
+        <div class="p-md rounded bg-light-canvas border border-light-line space-y-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-lg">Stoneygate Kitchen &amp; Cellar</span><span class="font-caption text-caption text-light-ink-2">Submitted 2 Dec 2026</span></div>
+          <p class="font-body text-body-md text-light-ink-2">Documents: public liability insurance.pdf · fire risk assessment.pdf</p>
+          <div class="flex gap-sm">
+            <button type="button" class="min-h-[36px] px-md rounded bg-light-primary text-light-on-primary font-label text-label-md">Approve &amp; verify</button>
+            <button type="button" class="min-h-[36px] px-md rounded border border-light-line font-label text-label-md">View documents</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+      <div class="lg:col-span-7 bg-light-surface border border-light-line rounded-lg overflow-hidden">
+        <div class="p-base border-b border-light-line"><h2 class="font-title text-title-md">Bookings &amp; commission</h2></div>
+        <table class="w-full text-left border-collapse text-body-md">
+          <thead class="bg-light-surface-2"><tr><th scope="col" class="p-md font-label text-label-md">Ref</th><th scope="col" class="p-md font-label text-label-md">Value</th><th scope="col" class="p-md font-label text-label-md">Rate</th><th scope="col" class="p-md font-label text-label-md">Commission</th><th scope="col" class="p-md font-label text-label-md">Status</th></tr></thead>
+          <tbody class="divide-y divide-light-line font-mono tabular-nums">
+            <tr><td class="p-md">VEN-2026-0094</td><td class="p-md">£1,420</td><td class="p-md">10%</td><td class="p-md">£142</td><td class="p-md font-body"><span class="px-sm py-0.5 rounded-full bg-success-tint text-on-success-tint text-label-md">Paid</span></td></tr>
+            <tr><td class="p-md">VEN-2026-0091</td><td class="p-md">£2,800</td><td class="p-md">9%</td><td class="p-md">£252</td><td class="p-md font-body"><span class="px-sm py-0.5 rounded-full bg-warning-tint text-on-warning-tint text-label-md">Invoiced</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lg:col-span-5 bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <h2 class="font-title text-title-md">Audit log</h2>
+        <ul class="divide-y divide-light-line text-caption text-light-ink-2">
+          <li class="py-xs"><span class="font-mono">12:41</span> · Waterside updated quote item #2 (£1,500)</li>
+          <li class="py-xs"><span class="font-mono">11:05</span> · Admin verified The Granby Rooms checklist</li>
+          <li class="py-xs"><span class="font-mono">09:18</span> · Buyer Midlands Advisory submitted brief #148</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body></html>

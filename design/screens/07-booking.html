@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Complete your booking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-xl">
+
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-line">
+    <div class="max-w-[1200px] mx-auto px-base md:px-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <a href="/briefs/1/compare" aria-label="Back to quote comparison" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">arrow_back</span></a>
+        <span class="font-title text-title-md">Book Waterside Conference Centre</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <button type="button" onclick="showConfirmed()" class="min-h-[36px] px-md rounded border border-light-line font-label text-label-md">Preview confirmation</button>
+        <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="booking-flow" class="max-w-[1200px] mx-auto px-base md:px-lg py-lg grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+    <div class="lg:col-span-8 space-y-lg">
+      <ol class="grid grid-cols-3 gap-sm">
+        <li class="p-sm rounded border border-light-primary bg-light-primary-tint" aria-current="step"><span class="font-mono text-mono-sm text-light-primary-deep block">1. Review</span><span class="font-label text-label-md">Quote &amp; terms</span></li>
+        <li class="p-sm rounded border border-light-line bg-light-surface"><span class="font-mono text-mono-sm text-light-ink-2 block">2. Details</span><span class="font-label text-label-md text-light-ink-2">Contact &amp; PO</span></li>
+        <li class="p-sm rounded border border-light-line bg-light-surface"><span class="font-mono text-mono-sm text-light-ink-2 block">3. Payment</span><span class="font-label text-label-md text-light-ink-2">Card or invoice</span></li>
+      </ol>
+
+      <section class="bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+        <h2 class="font-title text-title-lg">1. Review quote &amp; terms</h2>
+        <div class="text-body-md space-y-xs">
+          <p><strong>Venue &amp; space:</strong> Waterside Conference Centre · Waterside Main Hall</p>
+          <p><strong>Date &amp; time:</strong> Thu 14 Jan 2027, 09:00 – 17:00</p>
+          <p><strong>Cancellation:</strong> Free cancellation up to 14 days prior; 50% fee within 14 days.</p>
+        </div>
+        <label class="flex items-start gap-sm pt-sm cursor-pointer"><input type="checkbox" checked class="mt-1 rounded text-light-primary"><span class="font-body text-body-md">I confirm the event details and accept Waterside Conference Centre's cancellation terms.</span></label>
+      </section>
+
+      <section class="bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+        <h2 class="font-title text-title-lg">2. Event &amp; invoice details</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-base">
+          <label class="flex flex-col gap-xs"><span class="font-label text-label-lg">Confirmed attendees</span><input type="number" value="60" class="min-h-[44px] px-md rounded bg-light-canvas border border-light-line font-mono"></label>
+          <label class="flex flex-col gap-xs"><span class="font-label text-label-lg">Purchase Order (PO) number</span><input type="text" value="PO-2027-419" class="min-h-[44px] px-md rounded bg-light-canvas border border-light-line font-mono"></label>
+          <label class="flex flex-col gap-xs md:col-span-2"><span class="font-label text-label-lg">On-the-day contact</span><input type="text" value="Claire Bennett · 07700 900412" class="min-h-[44px] px-md rounded bg-light-canvas border border-light-line"></label>
+          <label class="flex flex-col gap-xs md:col-span-2"><span class="font-label text-label-lg">Dietary requirements</span><input type="text" value="4 vegan, 2 gluten-free" class="min-h-[44px] px-md rounded bg-light-canvas border border-light-line"></label>
+        </div>
+      </section>
+
+      <section class="bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+        <h2 class="font-title text-title-lg">3. Deposit &amp; payment method</h2>
+        <p class="font-body text-body-md text-light-ink-2">25% deposit (<span class="font-mono text-light-ink">£775.00</span>) due once the venue confirms availability.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-base">
+          <label class="p-base rounded-lg border border-light-primary bg-light-primary-tint flex items-center gap-sm cursor-pointer"><input type="radio" name="pay" checked class="text-light-primary"><span class="font-label text-label-lg">Request VAT invoice (14-day terms)</span></label>
+          <label class="p-base rounded-lg border border-light-line flex items-center gap-sm cursor-pointer"><input type="radio" name="pay" class="text-light-primary"><span class="font-label text-label-lg">Pay deposit by corporate card</span></label>
+        </div>
+        <div class="pt-sm flex justify-end"><button type="button" onclick="showConfirmed()" class="min-h-[44px] px-xl rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-deep">Send booking request</button></div>
+      </section>
+    </div>
+
+    <aside class="lg:col-span-4 lg:sticky lg:top-24 bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+      <h2 class="font-title text-title-md">Quote summary</h2>
+      <dl class="space-y-sm text-body-md">
+        <div class="flex justify-between"><dt class="text-light-ink-2">Waterside Main Hall</dt><dd class="font-mono tabular-nums">£1,200.00</dd></div>
+        <div class="flex justify-between"><dt class="text-light-ink-2">Catering (60 × £25)</dt><dd class="font-mono tabular-nums">£1,500.00</dd></div>
+        <div class="flex justify-between"><dt class="text-light-ink-2">AV &amp; 2 breakouts</dt><dd class="font-mono tabular-nums">£400.00</dd></div>
+        <div class="flex justify-between pt-sm border-t border-light-line font-semibold"><dt>Total (incl. VAT)</dt><dd class="font-mono text-mono-lg tabular-nums">£3,100.00</dd></div>
+      </dl>
+      <p class="font-caption text-caption text-light-ink-2">Calculated by Venora · Deposit £775.00</p>
+    </aside>
+  </main>
+
+  <section id="booking-confirmed" class="hidden max-w-2xl mx-auto px-base md:px-lg py-2xl">
+    <div class="bg-light-surface border border-light-line rounded-xl p-xl space-y-lg">
+      <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span> Booking request sent</span>
+      <div><h1 class="font-headline text-display-md-mobile md:text-display-md">Waterside Conference Centre</h1><p class="font-mono text-mono-md text-light-ink-2 mt-xs">Reference: VEN-2027-0148</p></div>
+      <p class="font-body text-body-md bg-light-surface-2 p-base rounded-lg">Your booking is confirmed once the venue confirms availability. We have notified Waterside Conference Centre and will email you as soon as they confirm.</p>
+      <div class="space-y-sm text-body-md">
+        <h2 class="font-title text-title-md">What happens next</h2>
+        <ol class="space-y-xs text-light-ink-2">
+          <li>1. Venue confirms room availability (target within 6 hours)</li>
+          <li>2. VAT deposit invoice (£775.00) issued to accounts@midlandsadvisory.co.uk</li>
+          <li>3. Calendar invite and joining instructions sent to your team</li>
+        </ol>
+      </div>
+      <div class="flex flex-wrap gap-sm pt-sm">
+        <button type="button" class="min-h-[44px] px-base rounded bg-light-primary text-light-on-primary font-label text-label-lg">Add to calendar</button>
+        <button type="button" class="min-h-[44px] px-base rounded border border-light-line font-label text-label-lg">Invite colleagues</button>
+        <button type="button" class="min-h-[44px] px-base rounded border border-light-line font-label text-label-lg">Download confirmation</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function showConfirmed() {
+      document.getElementById('booking-flow').classList.toggle('hidden');
+      document.getElementById('booking-confirmed').classList.toggle('hidden');
+      window.scrollTo({ top: 0 });
+    }
+  </script>
+</body></html>

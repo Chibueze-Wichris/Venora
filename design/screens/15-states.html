@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — System States Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-xl">
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-line px-base md:px-lg h-16 flex items-center justify-between">
+    <h1 class="font-title text-title-md">Venora — States sheet</h1>
+    <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+  </header>
+
+  <main class="max-w-[1200px] mx-auto px-base md:px-lg py-lg space-y-xl">
+    <section class="space-y-md">
+      <h2 class="font-title text-title-lg">Banners &amp; toasts</h2>
+      <div class="p-base rounded-lg bg-warning-tint text-on-warning-tint border border-warning flex items-center justify-between gap-base">
+        <span class="font-label text-label-md flex items-center gap-sm"><span class="material-symbols-outlined text-[20px]">wifi_off</span>You're offline. Draft changes are saved locally and will sync when you reconnect.</span>
+        <button type="button" class="font-label text-label-md underline">Retry</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-base">
+        <div class="p-base rounded-lg bg-success-tint text-on-success-tint border border-success flex items-center justify-between"><span class="font-label text-label-md flex items-center gap-sm"><span class="material-symbols-outlined text-[20px]">check_circle</span>Quote sent to Midlands Advisory Ltd</span><button type="button" class="font-label text-label-md underline">Undo</button></div>
+        <div class="p-base rounded-lg bg-light-ink text-light-on-primary flex items-center justify-between"><span class="font-label text-label-md">Brief saved to drafts</span><button type="button" class="font-label text-label-md underline">View drafts</button></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+      <article class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <span class="material-symbols-outlined text-[28px] text-light-primary" aria-hidden="true">edit_note</span>
+        <h3 class="font-title text-title-md">Empty briefs list</h3>
+        <p class="font-body text-body-md text-light-ink-2">You haven't created any event briefs yet. Describe your event in plain English to get matched.</p>
+        <button type="button" class="min-h-[44px] px-base rounded bg-light-primary text-light-on-primary font-label text-label-lg">Describe your first event</button>
+      </article>
+      <article class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <span class="material-symbols-outlined text-[28px] text-warning" aria-hidden="true">schedule</span>
+        <h3 class="font-title text-title-md">Venue did not reply</h3>
+        <p class="font-body text-body-md text-light-ink-2">No reply yet. We've nudged them and will find an alternative if they don't respond by 5pm.</p>
+        <button type="button" class="min-h-[44px] px-base rounded border border-light-line font-label text-label-lg">Browse backup venues</button>
+      </article>
+      <article class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <span class="material-symbols-outlined text-[28px] text-warning" aria-hidden="true">event_busy</span>
+        <h3 class="font-title text-title-md">Quote expired</h3>
+        <p class="font-body text-body-md text-light-ink-2">This quote expired on Wed 16 Dec 2026. Ask the venue to refresh pricing and availability.</p>
+        <button type="button" class="min-h-[44px] px-base rounded bg-light-primary text-light-on-primary font-label text-label-lg">Request updated quote</button>
+      </article>
+      <article class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <span class="material-symbols-outlined text-[28px] text-danger" aria-hidden="true">cancel</span>
+        <h3 class="font-title text-title-md">Booking cancelled</h3>
+        <p class="font-body text-body-md text-light-ink-2">Booking VEN-2026-0082 was cancelled within the free window. No cancellation fee applies.</p>
+        <button type="button" class="min-h-[44px] px-base rounded border border-light-line font-label text-label-lg">Start a new brief</button>
+      </article>
+      <article class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <span class="material-symbols-outlined text-[28px] text-danger" aria-hidden="true">lock</span>
+        <h3 class="font-title text-title-md">Permission denied</h3>
+        <p class="font-body text-body-md text-light-ink-2">Only organisation admins can approve invoices over £5,000. Ask your admin for access.</p>
+        <button type="button" class="min-h-[44px] px-base rounded border border-light-line font-label text-label-lg">Return to dashboard</button>
+      </article>
+      <article class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+        <span class="font-mono text-mono-lg text-light-ink-2">404 / 500</span>
+        <h3 class="font-title text-title-md">Page not found or server error</h3>
+        <p class="font-body text-body-md text-light-ink-2">We couldn't load this page right now. Your saved briefs and quotes are safe.</p>
+        <button type="button" class="min-h-[44px] px-base rounded bg-light-primary text-light-on-primary font-label text-label-lg">Go to home</button>
+      </article>
+    </section>
+  </main>
+</body></html>

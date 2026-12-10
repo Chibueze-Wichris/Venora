@@ -1,115 +1,67 @@
-import type { Config } from 'tailwindcss';
+import type { Config } from "tailwindcss";
 
 /**
- * Venora design tokens — derived from docs/design/stripe.design.md
- * (the "Stripe Inspired" DESIGN.md spec). Single source of truth for the
- * UI language. Rules of use live in AGENTS.md ("Design language").
+ * The token set from design/DESIGN-BRIEF.md, expressed once for the app.
  *
- * The dashboard semantic palette (good / warn / bad / mute) is a documented
- * extension: the Stripe spec's "Known Gaps" states error/success states live
- * in the dashboard product and were not captured, so we define them here in
- * the same visual register.
+ * Colours are referenced through CSS variables (globals.css) so light and dark
+ * are one class away and no component hard-codes a hex value. `champagne` is
+ * reserved for verification and best-fit marks — using it elsewhere dilutes the
+ * one signal it carries.
  */
 const config: Config = {
-  content: ['./src/**/*.{ts,tsx}'],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        // Brand (stripe.design.md)
-        primary: '#533afd',
-        'primary-deep': '#4434d4',
-        'primary-press': '#2e2b8c',
-        'primary-soft': '#665efd',
-        'primary-subdued': '#b9b9f9',
-        navy: '#1c1e54', // brand-dark-900
-        ruby: '#ea2261',
-        magenta: '#f96bee',
-        sherbet: '#9b6829', // "lemon" token in the spec — warm sherbet stop
-        // Surfaces
-        canvas: '#ffffff',
-        'canvas-soft': '#f6f9fc',
-        'canvas-cream': '#f5e9d4',
-        hairline: '#e3e8ee',
-        'hairline-input': '#a8c3de',
-        // Text
-        ink: '#0d253d',
-        'ink-secondary': '#273951',
-        'ink-mute': '#64748d',
-        'on-primary': '#ffffff',
-        'shadow-blue': '#003770',
-        // Dashboard semantic extension (documented gap in the spec)
-        good: { ink: '#067647', bg: '#ecfdf3', line: '#abefc6' },
-        warn: { ink: '#b54708', bg: '#fffaeb', line: '#fedf89' },
-        bad: { ink: '#b42318', bg: '#fef3f2', line: '#fecdca' },
-        mute: { ink: '#475467', bg: '#f2f4f7', line: '#e4e7ec' },
+        canvas: "rgb(var(--canvas) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        "surface-raised": "rgb(var(--surface-raised) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        "ink-muted": "rgb(var(--ink-muted) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        cobalt: "rgb(var(--cobalt) / <alpha-value>)",
+        "cobalt-hover": "rgb(var(--cobalt-hover) / <alpha-value>)",
+        champagne: "rgb(var(--champagne) / <alpha-value>)",
+        "champagne-tint": "rgb(var(--champagne-tint) / <alpha-value>)",
+        "champagne-edge": "rgb(var(--champagne-edge) / <alpha-value>)",
+        success: "rgb(var(--success) / <alpha-value>)",
+        "success-tint": "rgb(var(--success-tint) / <alpha-value>)",
+        warning: "rgb(var(--warning) / <alpha-value>)",
+        "warning-tint": "rgb(var(--warning-tint) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        "danger-tint": "rgb(var(--danger-tint) / <alpha-value>)",
       },
       fontFamily: {
-        sans: [
-          'Inter',
-          'sohne-var',
-          "'SF Pro Display'",
-          'system-ui',
-          '-apple-system',
-          'sans-serif',
-        ],
+        display: ["var(--font-instrument-serif)", "Georgia", "serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
+      },
+      fontSize: {
+        display: ["clamp(2.5rem, 5vw, 4.25rem)", { lineHeight: "1.02", letterSpacing: "-0.02em" }],
+        headline: ["clamp(1.875rem, 3vw, 2.75rem)", { lineHeight: "1.1", letterSpacing: "-0.015em" }],
+        title: ["1.5rem", { lineHeight: "1.25", letterSpacing: "-0.01em" }],
+        subtitle: ["1.125rem", { lineHeight: "1.4" }],
+        body: ["1rem", { lineHeight: "1.6" }],
+        small: ["0.875rem", { lineHeight: "1.5" }],
+        caption: ["0.75rem", { lineHeight: "1.4", letterSpacing: "0.04em" }],
       },
       borderRadius: {
-        xs: '4px',
-        sm: '6px',
-        md: '8px',
-        lg: '12px',
-        xl: '16px',
-        pill: '9999px',
+        sm: "4px",
+        DEFAULT: "8px",
+        md: "8px",
+        lg: "12px",
+        xl: "16px",
+        "2xl": "24px",
+        full: "999px",
       },
-      letterSpacing: {
-        'display-xxl': '-1.4px',
-        'display-xl': '-0.96px',
-        'display-lg': '-0.64px',
-        'display-md': '-0.26px',
-        'heading-lg': '-0.22px',
-        'heading-md': '-0.2px',
-        'body-tabular': '-0.42px',
-        caption: '-0.39px',
-        'micro-cap': '0.1px',
-      },
+      spacing: { 18: "4.5rem", 22: "5.5rem", 26: "6.5rem", 30: "7.5rem" },
+      maxWidth: { prose: "68ch", shell: "1200px" },
       boxShadow: {
-        lift1: 'rgba(0, 55, 112, 0.08) 0 1px 3px',
-        lift2: 'rgba(0, 55, 112, 0.08) 0 8px 24px, rgba(0, 55, 112, 0.04) 0 2px 6px',
+        card: "0 1px 2px rgb(10 15 28 / 0.04), 0 8px 24px -12px rgb(10 15 28 / 0.12)",
+        pop: "0 24px 64px -24px rgb(10 15 28 / 0.28)",
       },
-      // Motion (PLAN §14). Everything is applied behind `motion-safe:` in
-      // markup so prefers-reduced-motion visitors get an instant, static page.
-      keyframes: {
-        'fade-up': {
-          from: { opacity: '0', transform: 'translateY(18px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
-        'fade-in': {
-          from: { opacity: '0' },
-          to: { opacity: '1' },
-        },
-        // Gentle hover for floating product cards — 6s, ±7px.
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-7px)' },
-        },
-        // Slow parallax-ish drift for the mesh blobs (24s loop).
-        'mesh-drift': {
-          '0%, 100%': { transform: 'translateX(0) scale(1)' },
-          '50%': { transform: 'translateX(-28px) scale(1.05)' },
-        },
-        // Barely-there breathing for the hero photograph.
-        'ken-burns': {
-          from: { transform: 'scale(1)' },
-          to: { transform: 'scale(1.05)' },
-        },
-      },
-      animation: {
-        'fade-up': 'fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'fade-in': 'fade-in 0.9s ease-out both',
-        float: 'float 6s ease-in-out infinite',
-        'mesh-drift': 'mesh-drift 24s ease-in-out infinite',
-        'ken-burns': 'ken-burns 30s ease-in-out infinite alternate',
-      },
+      transitionTimingFunction: { standard: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     },
   },
   plugins: [],

@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Leicester venue results</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-24">
+
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-line">
+    <div class="max-w-[1200px] mx-auto px-base md:px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="/" class="flex items-center gap-1.5"><span class="font-headline text-title-lg">Venora</span><span class="w-2 h-2 rounded-full bg-light-primary inline-block" aria-hidden="true"></span></a>
+        <div class="flex flex-wrap items-center gap-xs">
+          <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Leicester</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">60 guests</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Thu 14 Jan 2027</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Classroom</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-2 font-mono text-mono-sm tabular-nums">£3,000</span>
+          <button type="button" class="min-h-[36px] px-md rounded text-light-primary font-label text-label-md hover:underline">Edit brief</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-sm">
+        <button type="button" onclick="toggleEmptyState()" class="min-h-[36px] px-md rounded border border-light-line font-label text-label-md">Toggle empty state</button>
+        <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1200px] mx-auto px-base md:px-lg py-lg grid grid-cols-1 lg:grid-cols-12 gap-xl">
+    <!-- Filter rail: bottom sheet on mobile, rail on desktop -->
+    <aside class="lg:col-span-3">
+      <button type="button" onclick="document.getElementById('filter-card').classList.toggle('hidden')" class="lg:hidden w-full min-h-[44px] px-base rounded border border-light-line bg-light-surface font-label text-label-lg flex items-center justify-between mb-base">
+        Filters <span class="inline-flex items-center gap-xs font-mono text-mono-sm text-light-primary">3 active <span class="material-symbols-outlined text-[18px]">tune</span></span>
+      </button>
+      <div id="filter-card" class="hidden lg:block bg-light-surface border border-light-line rounded-lg p-lg space-y-lg">
+        <div class="flex items-center justify-between"><h2 class="font-title text-title-md">Filters</h2><button type="button" class="font-label text-label-md text-light-primary hover:underline">Clear all</button></div>
+        <label class="flex items-center justify-between min-h-[44px] cursor-pointer"><span class="font-label text-label-lg">Verified only</span><input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-light-primary"></label>
+        <div class="space-y-xs">
+          <span class="font-label text-label-md text-light-ink-2">Leicester area</span>
+          <div class="space-y-xs text-body-md">
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> City centre (LE1)</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> Cultural Quarter</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> Waterside</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" class="rounded text-light-primary"> Oadby &amp; Stoneygate</label>
+          </div>
+        </div>
+        <div class="space-y-xs">
+          <span class="font-label text-label-md text-light-ink-2">Capacity by layout</span>
+          <label class="block">
+            <span class="sr-only">Minimum classroom capacity</span>
+            <input type="range" min="10" max="120" value="60" class="w-full accent-light-primary">
+            <span class="font-caption text-caption text-light-ink-2 flex justify-between"><span>10</span><span class="font-mono">60+ classroom</span><span>120</span></span>
+          </label>
+        </div>
+        <div class="space-y-xs">
+          <span class="font-label text-label-md text-light-ink-2">Facilities</span>
+          <div class="space-y-xs text-body-md">
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> Projector &amp; screen</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> Breakout rooms (2+)</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> Step-free access</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" class="rounded text-light-primary"> On-site parking</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded text-light-primary"> On-site catering</label>
+            <label class="flex items-center gap-sm"><input type="checkbox" class="rounded text-light-primary"> Wi-Fi</label>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="lg:col-span-9 space-y-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-base">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="font-label text-label-lg">4 verified venues</span>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">Verified only <span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></span>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">Classroom 60+ <span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <select aria-label="Sort venues" class="min-h-[44px] px-md rounded bg-light-surface border border-light-line font-label text-label-md">
+            <option selected>Best match</option><option>Price low to high</option><option>Distance from station</option><option>Fastest to respond</option>
+          </select>
+          <div class="inline-flex rounded border border-light-line bg-light-surface p-xs" role="group" aria-label="List or map">
+            <button type="button" onclick="toggleMap(false)" aria-pressed="true" class="px-md py-xs rounded bg-light-primary-tint font-label text-label-md">List</button>
+            <button type="button" onclick="toggleMap(true)" aria-pressed="false" class="px-md py-xs rounded font-label text-label-md text-light-ink-2">Map</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="map-view" class="hidden bg-light-surface border border-light-line rounded-lg p-lg space-y-base">
+        <p class="font-label text-label-lg">Leicester LE1–LE4 price pins</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-md bg-light-canvas p-lg rounded-lg border border-light-line">
+          <div class="p-md rounded bg-light-surface border border-light-primary"><span class="font-mono text-mono-md">£1,150/day</span><p class="text-caption mt-xs">Waterside Conference</p></div>
+          <div class="p-md rounded bg-light-surface border border-light-primary"><span class="font-mono text-mono-md">£540/day</span><p class="text-caption mt-xs">Cultural Quarter Studio</p></div>
+          <div class="p-md rounded bg-light-surface border border-light-line"><span class="font-mono text-mono-md">£650/day</span><p class="text-caption mt-xs">The Granby Rooms</p></div>
+          <div class="p-md rounded bg-light-surface border border-light-line"><span class="font-mono text-mono-md">£2,200 min</span><p class="text-caption mt-xs">Abbey Park Pavilion</p></div>
+        </div>
+      </div>
+
+      <div id="results-list" class="space-y-lg">
+        <!-- Card: photo placeholder is typographic - no invented photography, no fake ratings -->
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg shadow-sm grid grid-cols-1 md:grid-cols-12 gap-lg hover:-translate-y-0.5 transition-transform duration-card-lift motion-reduce:transform-none">
+          <div class="md:col-span-4 aspect-[4/3] rounded-lg bg-light-surface-2 border border-light-line flex flex-col items-center justify-center gap-xs text-light-ink-3">
+            <span class="material-symbols-outlined text-[36px]" aria-hidden="true">podium</span><span class="font-caption text-caption">Photo pending verification</span>
+          </div>
+          <div class="md:col-span-8 flex flex-col justify-between gap-md">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-sm">
+                <div><h3 class="font-title text-title-lg">Waterside Conference Centre</h3><p class="font-body text-body-md text-light-ink-2">Waterside, Leicester · Conference centre</p></div>
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md" title="Last verified 3 Dec 2026"><span class="material-symbols-outlined text-[16px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified</span>
+                  <span class="px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">92% match</span>
+                </div>
+              </div>
+              <p class="font-body text-body-md mt-sm">Fits 100 in classroom, 3 breakout rooms, lunch included in delegate package.</p>
+              <div class="flex flex-wrap items-center gap-md mt-md text-body-md text-light-ink-2">
+                <span>Capacity: 100 classroom</span><span class="font-mono text-mono-md tabular-nums text-light-ink">From £1,150/day</span><span>120 parking spaces · Step-free</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-light-line">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">event_available</span> Likely available, venue to confirm</span>
+              <label class="inline-flex items-center gap-sm min-h-[44px] px-md rounded border border-light-line cursor-pointer font-label text-label-lg"><input type="checkbox" checked onchange="updateSelectionCount()" class="venue-select w-5 h-5 rounded text-light-primary"> Add to request</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg shadow-sm grid grid-cols-1 md:grid-cols-12 gap-lg hover:-translate-y-0.5 transition-transform duration-card-lift motion-reduce:transform-none">
+          <div class="md:col-span-4 aspect-[4/3] rounded-lg bg-light-surface-2 border border-light-line flex flex-col items-center justify-center gap-xs text-light-ink-3">
+            <span class="material-symbols-outlined text-[36px]" aria-hidden="true">desk</span><span class="font-caption text-caption">Photo pending verification</span>
+          </div>
+          <div class="md:col-span-8 flex flex-col justify-between gap-md">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-sm">
+                <div><h3 class="font-title text-title-lg">Cultural Quarter Studio</h3><p class="font-body text-body-md text-light-ink-2">Cultural Quarter, LE1 · Training venue</p></div>
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md"><span class="material-symbols-outlined text-[16px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified</span>
+                  <span class="px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">89% match</span>
+                </div>
+              </div>
+              <p class="font-body text-body-md mt-sm">Exact 60-person classroom setup, in-house catering £22/head, 8 min walk from Leicester station.</p>
+              <div class="flex flex-wrap items-center gap-md mt-md text-body-md text-light-ink-2"><span>Capacity: 60 classroom</span><span class="font-mono text-mono-md tabular-nums text-light-ink">From £540/day</span><span>Step-free · Projector</span></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-light-line">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">event_available</span> Likely available, venue to confirm</span>
+              <label class="inline-flex items-center gap-sm min-h-[44px] px-md rounded border border-light-line cursor-pointer font-label text-label-lg"><input type="checkbox" checked onchange="updateSelectionCount()" class="venue-select w-5 h-5 rounded text-light-primary"> Add to request</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg shadow-sm grid grid-cols-1 md:grid-cols-12 gap-lg hover:-translate-y-0.5 transition-transform duration-card-lift motion-reduce:transform-none">
+          <div class="md:col-span-4 aspect-[4/3] rounded-lg bg-light-surface-2 border border-light-line flex flex-col items-center justify-center gap-xs text-light-ink-3">
+            <span class="material-symbols-outlined text-[36px]" aria-hidden="true">hotel</span><span class="font-caption text-caption">Photo pending verification</span>
+          </div>
+          <div class="md:col-span-8 flex flex-col justify-between gap-md">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-sm">
+                <div><h3 class="font-title text-title-lg">The Granby Rooms</h3><p class="font-body text-body-md text-light-ink-2">Granby Street, LE1 · Boutique hotel</p></div>
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md"><span class="material-symbols-outlined text-[16px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified</span>
+                  <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">81% match</span>
+                </div>
+              </div>
+              <p class="font-body text-body-md mt-sm">4 min from Leicester railway station; 40 classroom or 70 theatre with 2 adjacent syndicate rooms.</p>
+              <div class="flex flex-wrap items-center gap-md mt-md text-body-md text-light-ink-2"><span>Capacity: 40 classroom / 70 theatre</span><span class="font-mono text-mono-md tabular-nums text-light-ink">From £650/day</span></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-light-line">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-tint text-on-warning-tint font-label text-label-md"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">info</span> Limited classroom seats (40 max)</span>
+              <label class="inline-flex items-center gap-sm min-h-[44px] px-md rounded border border-light-line cursor-pointer font-label text-label-lg"><input type="checkbox" checked onchange="updateSelectionCount()" class="venue-select w-5 h-5 rounded text-light-primary"> Add to request</label>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div id="empty-state" class="hidden bg-light-surface border border-light-line rounded-lg p-2xl text-center space-y-base">
+        <span class="material-symbols-outlined text-[36px] text-light-ink-3" aria-hidden="true">search_off</span>
+        <h3 class="font-headline text-headline-lg-mobile md:text-headline-lg">No exact matches. Here's what to relax</h3>
+        <p class="font-body text-body-md text-light-ink-2 max-w-md mx-auto">Try widening one constraint to see verified Leicester venues that are close to your brief.</p>
+        <div class="flex flex-wrap justify-center gap-sm pt-sm">
+          <button type="button" onclick="toggleEmptyState()" class="min-h-[44px] px-base rounded-full border border-light-primary text-light-primary font-label text-label-lg">+£500 budget</button>
+          <button type="button" onclick="toggleEmptyState()" class="min-h-[44px] px-base rounded-full border border-light-primary text-light-primary font-label text-label-lg">Include Oadby &amp; Stoneygate</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-light-surface border-t border-light-line">
+    <div class="max-w-[1200px] mx-auto px-base md:px-lg h-20 flex items-center justify-between gap-base">
+      <span id="selection-count" class="font-label text-label-lg" role="status">3 venues selected</span>
+      <button id="request-btn" type="button" class="min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-deep font-label text-label-lg">Request quotes from 3 venues</button>
+    </div>
+  </footer>
+
+  <script>
+    function updateSelectionCount() {
+      const n = document.querySelectorAll('.venue-select:checked').length;
+      document.getElementById('selection-count').textContent = n + (n === 1 ? ' venue selected' : ' venues selected');
+      const btn = document.getElementById('request-btn');
+      btn.textContent = 'Request quotes from ' + n + (n === 1 ? ' venue' : ' venues');
+      btn.disabled = n === 0;
+      btn.className = n === 0
+        ? 'min-h-[44px] px-lg rounded bg-light-surface-2 text-light-ink-2 border border-light-line font-label text-label-lg cursor-not-allowed'
+        : 'min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-deep font-label text-label-lg';
+    }
+    function toggleMap(show) {
+      document.getElementById('map-view').classList.toggle('hidden', !show);
+      document.getElementById('results-list').classList.toggle('hidden', show);
+    }
+    function toggleEmptyState() {
+      document.getElementById('results-list').classList.toggle('hidden');
+      document.getElementById('empty-state').classList.toggle('hidden');
+    }
+  </script>
+</body></html>

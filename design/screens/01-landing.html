@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Every event. The right space.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }</style>
+</head>
+<body class="bg-light-canvas dark:bg-dark-canvas text-light-on-canvas dark:text-dark-on-canvas font-body antialiased pb-2xl md:pb-0">
+
+  <header class="sticky top-0 z-30 bg-light-canvas/95 dark:bg-dark-canvas/95 border-b border-light-line dark:border-dark-line">
+    <div class="max-w-[1200px] mx-auto px-base md:px-lg h-16 flex items-center justify-between gap-base">
+      <a href="#" class="flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+        <span class="font-headline text-title-lg tracking-tight text-light-ink dark:text-dark-ink">Venora</span>
+        <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary inline-block" aria-hidden="true"></span>
+      </a>
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-lg">
+        <a href="#how-it-works" class="font-label text-label-lg text-light-ink-2 hover:text-light-ink">How it works</a>
+        <a href="#for-venues" class="font-label text-label-lg text-light-ink-2 hover:text-light-ink">For venues</a>
+        <a href="#for-teams" class="font-label text-label-lg text-light-ink-2 hover:text-light-ink">For teams</a>
+        <a href="#pricing" class="font-label text-label-lg text-light-ink-2 hover:text-light-ink">Pricing</a>
+      </nav>
+      <div class="flex items-center gap-sm">
+        <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded text-light-ink-2 hover:bg-light-surface-2">
+          <span class="material-symbols-outlined text-[20px]">contrast</span>
+        </button>
+        <button type="button" class="hidden sm:inline-flex items-center justify-center min-h-[44px] px-base rounded text-light-ink hover:bg-light-surface-2 font-label text-label-lg">Sign in</button>
+        <a href="#brief-input" class="hidden md:inline-flex items-center justify-center min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-deep font-label text-label-lg">Get venue quotes</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="max-w-[1200px] mx-auto px-base md:px-lg pt-xl md:pt-3xl pb-2xl">
+      <div class="rounded-xl p-lg md:p-2xl bg-gradient-to-br from-light-ink via-light-ink to-light-primary-deep text-light-on-primary border border-light-line/20">
+        <div class="max-w-[68ch] mb-xl">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface/10 font-label text-label-md mb-base">
+            <span class="w-1.5 h-1.5 rounded-full bg-champagne" aria-hidden="true"></span>
+            Launching in Leicester (LE1 &amp; surrounds)
+          </span>
+          <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-balance mb-base">Every event. The right space.</h1>
+          <p class="font-body text-body-lg text-light-on-primary/85 text-pretty max-w-[60ch]">Tell us about your meeting, workshop or off-site. Venora finds verified Leicester venues, collects comparable quotes, and helps you book, in one place.</p>
+        </div>
+
+        <div id="brief-input" class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+          <div class="lg:col-span-7 bg-light-surface text-light-ink rounded-lg p-lg border border-light-line flex flex-col justify-between gap-base">
+            <div>
+              <label for="hero-brief-textarea" class="block font-label text-label-lg mb-sm">Describe your event in plain English</label>
+              <textarea id="hero-brief-textarea" rows="3" class="w-full rounded bg-light-canvas border border-light-line p-md text-body-lg placeholder:text-light-ink-3 focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">Full-day strategy workshop for 40, classroom layout, lunch and two breakout rooms, £3,000 budget</textarea>
+            </div>
+            <div class="flex flex-wrap items-center gap-sm">
+              <span class="font-caption text-caption text-light-ink-2">Try:</span>
+              <button type="button" onclick="setExampleBrief('workshop')" class="min-h-[36px] px-md py-xs rounded-full bg-light-surface-2 hover:bg-light-primary-tint font-label text-label-md">Strategy workshop for 40</button>
+              <button type="button" onclick="setExampleBrief('board')" class="min-h-[36px] px-md py-xs rounded-full bg-light-surface-2 hover:bg-light-primary-tint font-label text-label-md">Quarterly board meeting for 16</button>
+              <button type="button" onclick="setExampleBrief('dinner')" class="min-h-[36px] px-md py-xs rounded-full bg-light-surface-2 hover:bg-light-primary-tint font-label text-label-md">Private team dinner for 30</button>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-base pt-sm border-t border-light-line">
+              <span class="font-caption text-caption text-light-ink-2">No account needed to preview matches</span>
+              <button type="button" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-deep font-label text-label-lg shrink-0 whitespace-nowrap">
+                Find my venue <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 bg-light-surface text-light-ink rounded-lg p-lg border border-light-line flex flex-col justify-between gap-base">
+            <div>
+              <div class="flex items-center justify-between gap-sm mb-md">
+                <span class="font-label text-label-md text-light-ink-2 uppercase tracking-wider">Live brief preview</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span> Editable fields
+                </span>
+              </div>
+              <div id="brief-preview-chips" class="flex flex-wrap gap-sm">
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">Event: Workshop</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">Guests: 40</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">Layout: Classroom</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md font-mono tabular-nums">Budget: £3,000</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Area: Leicester</span>
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md border border-dashed border-light-ink-3">Breakouts: 2 (inferred)</span>
+              </div>
+            </div>
+            <p class="font-caption text-caption text-light-ink-2 pt-md border-t border-light-line">AI structures your brief; you confirm every detail before venues see it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-light-line bg-light-surface py-lg">
+      <div class="max-w-[1200px] mx-auto px-base md:px-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-base">
+        <p class="font-label text-label-lg max-w-md">Verified venues across Leicester city centre, Cultural Quarter, Waterside, Abbey Park and Oadby</p>
+        <div class="flex flex-wrap items-center gap-lg text-light-ink-2">
+          <span class="inline-flex items-center gap-xs font-body text-body-md"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">hotel</span>Hotels</span>
+          <span class="inline-flex items-center gap-xs font-body text-body-md"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">podium</span>Conference centres</span>
+          <span class="inline-flex items-center gap-xs font-body text-body-md"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">desk</span>Coworking</span>
+          <span class="inline-flex items-center gap-xs font-body text-body-md"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>Private dining</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="max-w-[1200px] mx-auto px-base md:px-lg py-3xl">
+      <div class="max-w-[60ch] mb-xl">
+        <h2 class="font-headline text-display-md-mobile md:text-display-md mb-sm">From brief to booked, without the spreadsheet chase</h2>
+        <p class="font-body text-body-lg text-light-ink-2">Four structured steps designed for weekday corporate events of 10 to 100 people.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg flex flex-col justify-between gap-base">
+          <div>
+            <span class="font-mono text-mono-sm text-light-primary">Step 1</span>
+            <h3 class="font-title text-title-md mt-xs mb-sm">Describe your event</h3>
+            <p class="font-body text-body-md text-light-ink-2">Type what you need in plain English. Confirm layout, catering and budget chips.</p>
+          </div>
+          <div class="p-md rounded bg-light-surface-2 font-caption text-caption">60 guests · Classroom · £3,000</div>
+        </article>
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg flex flex-col justify-between gap-base">
+          <div>
+            <span class="font-mono text-mono-sm text-light-primary">Step 2</span>
+            <h3 class="font-title text-title-md mt-xs mb-sm">Get matched</h3>
+            <p class="font-body text-body-md text-light-ink-2">See verified Leicester spaces filtered by true layout capacity and facilities.</p>
+          </div>
+          <div class="p-md rounded bg-light-surface-2 flex items-center justify-between font-caption text-caption">
+            <span>Waterside Hall</span><span class="px-sm py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label">92% match</span>
+          </div>
+        </article>
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg flex flex-col justify-between gap-base">
+          <div>
+            <span class="font-mono text-mono-sm text-light-primary">Step 3</span>
+            <h3 class="font-title text-title-md mt-xs mb-sm">Compare quotes</h3>
+            <p class="font-body text-body-md text-light-ink-2">Venues reply to the exact same brief. Compare hire, catering and AV side by side.</p>
+          </div>
+          <div class="p-md rounded bg-light-surface-2 font-mono text-mono-sm tabular-nums">£2,780 · £3,050 · £3,100</div>
+        </article>
+        <article class="bg-light-surface border border-light-line rounded-lg p-lg flex flex-col justify-between gap-base">
+          <div>
+            <span class="font-mono text-mono-sm text-light-primary">Step 4</span>
+            <h3 class="font-title text-title-md mt-xs mb-sm">Book with confidence</h3>
+            <p class="font-body text-body-md text-light-ink-2">Pay by card or request a VAT invoice once the venue confirms availability.</p>
+          </div>
+          <div class="p-md rounded bg-success-tint text-on-success-tint font-label text-label-md flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span> Booking confirmed
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="max-w-[1200px] mx-auto px-base md:px-lg pb-3xl">
+      <div class="bg-light-surface border border-light-line rounded-xl p-lg md:p-xl shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-base mb-lg">
+          <div>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md mb-sm">
+              <span class="material-symbols-outlined text-[16px] text-champagne" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified_user</span> Calculated by Venora
+            </span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg">Same brief. Comparable quotes. Totals calculated, not guessed.</h2>
+          </div>
+          <p class="font-body text-body-md text-light-ink-2 max-w-sm">Every quote breaks down room hire, catering, AV and parking on the same lines.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-base">
+          <div class="border border-light-line rounded-lg p-base bg-light-canvas">
+            <div class="flex items-center justify-between mb-sm"><span class="font-title text-title-md">Waterside Centre</span><span class="px-sm py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md">Best fit</span></div>
+            <p class="font-mono text-mono-lg tabular-nums mb-md">£3,100</p>
+            <dl class="space-y-xs text-body-md">
+              <div class="flex justify-between"><dt class="text-light-ink-2">Venue hire</dt><dd class="font-mono tabular-nums">£1,200</dd></div>
+              <div class="flex justify-between"><dt class="text-light-ink-2">Catering (60)</dt><dd class="font-mono tabular-nums">£1,500</dd></div>
+              <div class="flex justify-between"><dt class="text-light-ink-2">AV &amp; breakouts</dt><dd class="font-mono tabular-nums">£400</dd></div>
+            </dl>
+          </div>
+          <div class="border border-light-line rounded-lg p-base bg-light-canvas">
+            <div class="flex items-center justify-between mb-sm"><span class="font-title text-title-md">The Granby Rooms</span><span class="px-sm py-xs rounded-full bg-light-surface-2 font-label text-label-md">LE1 central</span></div>
+            <p class="font-mono text-mono-lg tabular-nums mb-md">£3,050</p>
+            <dl class="space-y-xs text-body-md">
+              <div class="flex justify-between"><dt class="text-light-ink-2">Venue hire</dt><dd class="font-mono tabular-nums">£900</dd></div>
+              <div class="flex justify-between"><dt class="text-light-ink-2">Catering (60)</dt><dd class="font-mono tabular-nums">£1,800</dd></div>
+              <div class="flex justify-between"><dt class="text-light-ink-2">AV &amp; breakouts</dt><dd class="font-mono tabular-nums">£350</dd></div>
+            </dl>
+          </div>
+          <div class="border border-light-line rounded-lg p-base bg-light-canvas">
+            <div class="flex items-center justify-between mb-sm"><span class="font-title text-title-md">Cultural Quarter Studio</span><span class="px-sm py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md">Lowest total</span></div>
+            <p class="font-mono text-mono-lg tabular-nums mb-md">£2,780</p>
+            <dl class="space-y-xs text-body-md">
+              <div class="flex justify-between"><dt class="text-light-ink-2">Venue hire</dt><dd class="font-mono tabular-nums">£800</dd></div>
+              <div class="flex justify-between"><dt class="text-light-ink-2">Catering (60)</dt><dd class="font-mono tabular-nums">£1,500</dd></div>
+              <div class="flex justify-between"><dt class="text-light-ink-2">AV + parking</dt><dd class="font-mono tabular-nums">£480</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="for-teams" class="max-w-[1200px] mx-auto px-base md:px-lg pb-3xl">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <div class="bg-light-surface border border-light-line rounded-lg p-xl flex flex-col justify-between gap-lg">
+          <div>
+            <span class="font-label text-label-md text-light-primary uppercase tracking-wider">For corporate teams</span>
+            <h3 class="font-headline text-headline-lg-mobile md:text-headline-lg mt-xs mb-md">Brief once. Compare cleanly.</h3>
+            <ul class="space-y-sm text-body-md text-light-ink-2">
+              <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check</span>Verified capacity by layout (classroom, boardroom, theatre)</li>
+              <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check</span>Side-by-side itemised quotes with no hidden fees</li>
+              <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check</span>PO numbers and VAT invoicing built in</li>
+            </ul>
+          </div>
+          <div><a href="#brief-input" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg">Get quotes</a></div>
+        </div>
+        <div id="for-venues" class="bg-light-surface border border-light-line rounded-lg p-xl flex flex-col justify-between gap-lg">
+          <div>
+            <span class="font-label text-label-md text-light-ink-2 uppercase tracking-wider">For venues</span>
+            <h3 class="font-headline text-headline-lg-mobile md:text-headline-lg mt-xs mb-md">Fill empty weekdays with qualified briefs.</h3>
+            <ul class="space-y-sm text-body-md text-light-ink-2">
+              <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>Structured corporate enquiries with budget and headcount upfront</li>
+              <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>Build and send itemised quotes in under two minutes</li>
+              <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>Free to list; pay commission only on confirmed bookings</li>
+            </ul>
+          </div>
+          <div><button type="button" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded border border-light-line bg-light-surface hover:bg-light-surface-2 font-label text-label-lg">List your venue free</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="max-w-[1200px] mx-auto px-base md:px-lg pb-3xl">
+      <div class="bg-light-surface-2 rounded-lg p-lg md:p-xl border border-light-line">
+        <div class="flex items-center justify-between mb-lg">
+          <h2 class="font-title text-title-md">Launch service standards</h2>
+          <span class="font-label text-label-md text-light-ink-2">Launch targets</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+          <div><p class="font-mono text-mono-lg tabular-nums">24h</p><p class="font-body text-body-md text-light-ink-2 mt-xs">Target venue response time on weekdays</p></div>
+          <div><p class="font-mono text-mono-lg tabular-nums">3 options</p><p class="font-body text-body-md text-light-ink-2 mt-xs">Target comparable quotes per brief</p></div>
+          <div><p class="font-mono text-mono-lg tabular-nums">£0</p><p class="font-body text-body-md text-light-ink-2 mt-xs">To list your venue on the Free launch plan</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-[1200px] mx-auto px-base md:px-lg pb-3xl">
+      <div class="bg-light-surface border border-light-line rounded-xl p-lg md:p-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <div class="lg:col-span-5">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg mb-md">Launching in Leicester. Central in the East Midlands, easy for teams to reach by rail and road.</h2>
+          <p class="font-body text-body-md text-light-ink-2 mb-lg">58 minutes from London St Pancras and direct links across the Midlands. Starting with LE1 city centre and expanding across Leicestershire.</p>
+          <div class="flex flex-wrap gap-sm">
+            <span class="px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md">City centre (LE1)</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Cultural Quarter</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Waterside</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Highcross</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Abbey Park</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Granby Street</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Welford Road</span>
+            <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">Oadby &amp; Stoneygate</span>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-light-canvas border border-light-line rounded-lg p-lg min-h-[280px] flex items-center justify-center">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-md w-full">
+            <div class="p-md rounded-lg bg-light-surface border border-light-line"><span class="font-mono text-mono-sm text-light-primary">LE1 · 4 min walk</span><p class="font-label text-label-lg mt-xs">The Granby Rooms</p></div>
+            <div class="p-md rounded-lg bg-light-surface border border-light-line"><span class="font-mono text-mono-sm text-light-primary">LE1 · 8 min walk</span><p class="font-label text-label-lg mt-xs">Cultural Quarter Studio</p></div>
+            <div class="p-md rounded-lg bg-light-surface border border-light-line"><span class="font-mono text-mono-sm text-light-primary">LE3 · 120 spaces</span><p class="font-label text-label-lg mt-xs">Waterside Conference</p></div>
+            <div class="p-md rounded-lg bg-light-surface border border-light-line"><span class="font-mono text-mono-sm text-light-primary">LE4 · Parkland</span><p class="font-label text-label-lg mt-xs">Abbey Park Pavilion</p></div>
+            <div class="p-md rounded-lg bg-light-surface border border-light-line"><span class="font-mono text-mono-sm text-light-primary">LE2 · Private dining</span><p class="font-label text-label-lg mt-xs">Stoneygate Kitchen</p></div>
+            <div class="p-md rounded-lg bg-light-surface border border-light-line"><span class="font-mono text-mono-sm text-light-primary">LE1 · Coworking</span><p class="font-label text-label-lg mt-xs">Highcross Works</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-[800px] mx-auto px-base md:px-lg pb-3xl">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg mb-lg">Frequently asked questions</h2>
+      <div class="divide-y divide-light-line border-y border-light-line">
+        <details class="py-base group" open>
+          <summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md min-h-[44px]"><span>How does Venora verify Leicester venues?</span><span class="material-symbols-outlined text-[20px] transition-transform group-open:rotate-180">expand_more</span></summary>
+          <p class="font-body text-body-md text-light-ink-2 pt-sm">Every venue completes our 5-point verification checklist: space dimensions, layout capacities, accessibility, transparent pricing rules, and cancellation terms.</p>
+        </details>
+        <details class="py-base group">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md min-h-[44px]"><span>Is Venora free for corporate buyers?</span><span class="material-symbols-outlined text-[20px] transition-transform group-open:rotate-180">expand_more</span></summary>
+          <p class="font-body text-body-md text-light-ink-2 pt-sm">Yes. Creating briefs, matching with venues, and comparing itemised quotes is free for corporate teams.</p>
+        </details>
+        <details class="py-base group">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md min-h-[44px]"><span>Are AI-generated prices ever sent without review?</span><span class="material-symbols-outlined text-[20px] transition-transform group-open:rotate-180">expand_more</span></summary>
+          <p class="font-body text-body-md text-light-ink-2 pt-sm">Never. All totals are calculated deterministically from structured venue line items, and every venue quote requires human review before sending.</p>
+        </details>
+        <details class="py-base group">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md min-h-[44px]"><span>When is a booking officially confirmed?</span><span class="material-symbols-outlined text-[20px] transition-transform group-open:rotate-180">expand_more</span></summary>
+          <p class="font-body text-body-md text-light-ink-2 pt-sm">Only after the venue manager explicitly confirms live room availability on your chosen date.</p>
+        </details>
+        <details class="py-base group">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md min-h-[44px]"><span>Can we pay by company invoice and PO number?</span><span class="material-symbols-outlined text-[20px] transition-transform group-open:rotate-180">expand_more</span></summary>
+          <p class="font-body text-body-md text-light-ink-2 pt-sm">Yes. Corporate buyers can pay by card or request a VAT invoice with a Purchase Order reference.</p>
+        </details>
+        <details class="py-base group">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md min-h-[44px]"><span>What group sizes does Venora focus on?</span><span class="material-symbols-outlined text-[20px] transition-transform group-open:rotate-180">expand_more</span></summary>
+          <p class="font-body text-body-md text-light-ink-2 pt-sm">Weekday corporate meetings, workshops, training days, off-sites and small conferences for 10 to 100 people.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="max-w-[1200px] mx-auto px-base md:px-lg pb-3xl">
+      <div class="rounded-xl bg-light-ink text-light-on-primary p-xl md:p-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-lg">
+        <h2 class="font-headline text-display-md-mobile md:text-display-md max-w-xl text-balance">Planning something? Give us the brief. We'll bring the shortlist.</h2>
+        <a href="#brief-input" class="inline-flex items-center justify-center min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg shrink-0">Get venue quotes</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-light-line bg-light-surface py-xl">
+    <div class="max-w-[1200px] mx-auto px-base md:px-lg grid grid-cols-2 md:grid-cols-4 gap-lg text-body-md">
+      <div><p class="font-title text-title-md mb-sm">Venora</p><p class="text-light-ink-2">Every event. The right space.</p></div>
+      <div><p class="font-label text-label-lg mb-sm">Product</p><ul class="space-y-xs text-light-ink-2"><li><a href="#" class="hover:underline">Start a brief</a></li><li><a href="#" class="hover:underline">Leicester venues</a></li><li><a href="#" class="hover:underline">Compare quotes</a></li></ul></div>
+      <div><p class="font-label text-label-lg mb-sm">Venues</p><ul class="space-y-xs text-light-ink-2"><li><a href="#" class="hover:underline">List your venue</a></li><li><a href="#" class="hover:underline">Venue OS</a></li><li><a href="#" class="hover:underline">Launch pricing</a></li></ul></div>
+      <div><p class="font-label text-label-lg mb-sm">Company &amp; Legal</p><ul class="space-y-xs text-light-ink-2"><li><a href="#" class="hover:underline">UK GDPR Privacy</a></li><li><a href="#" class="hover:underline">Terms of service</a></li><li><span>© Venora Ltd</span></li></ul></div>
+    </div>
+  </footer>
+
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-light-surface border-t border-light-line p-base">
+    <a href="#brief-input" class="w-full inline-flex items-center justify-center min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg">Get venue quotes</a>
+  </div>
+
+  <script>
+    function setExampleBrief(type) {
+      const box = document.getElementById('hero-brief-textarea');
+      const chips = document.getElementById('brief-preview-chips');
+      const chip = (t, muted) => '<span class="px-md py-xs rounded-full ' + (muted ? 'bg-light-surface-2' : 'bg-light-primary-tint') + ' font-label text-label-md">' + t + '</span>';
+      if (type === 'workshop') {
+        box.value = 'Full-day strategy workshop for 40, classroom layout, lunch and two breakout rooms, £3,000 budget';
+        chips.innerHTML = chip('Event: Workshop') + chip('Guests: 40') + chip('Layout: Classroom') + chip('Budget: £3,000') + chip('Area: Leicester', true) + '<span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md border border-dashed border-light-ink-3">Breakouts: 2 (inferred)</span>';
+      } else if (type === 'board') {
+        box.value = 'Quarterly board meeting for 16 in Leicester city centre, boardroom table, coffee and working lunch, £1,200 budget';
+        chips.innerHTML = chip('Event: Board meeting') + chip('Guests: 16') + chip('Layout: Boardroom') + chip('Budget: £1,200') + chip('Area: LE1 City Centre', true);
+      } else {
+        box.value = 'Private team dinner for 30 in Stoneygate or LE1, banquet seating, three-course menu, £2,100 budget';
+        chips.innerHTML = chip('Event: Private dinner') + chip('Guests: 30') + chip('Layout: Banquet') + chip('Budget: £2,100') + chip('Area: Stoneygate / LE1', true);
+      }
+    }
+  </script>
+</body></html>

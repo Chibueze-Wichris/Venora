@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Compare quotes</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-xl">
+
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-line">
+    <div class="max-w-[1200px] mx-auto px-base md:px-lg py-md flex flex-wrap items-center justify-between gap-base">
+      <div>
+        <div class="flex items-center gap-sm flex-wrap">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg">Compare quotes</h1>
+          <span class="px-md py-xs rounded-full bg-light-surface-2 font-label text-label-md">3 of 4 venues replied · 1 pending (reminder sent)</span>
+        </div>
+        <p class="font-body text-body-md text-light-ink-2">Q1 Strategy Workshop · Thu 14 Jan 2027 · 60 guests · Classroom · Budget £3,000</p>
+      </div>
+      <div class="flex items-center gap-sm">
+        <label class="inline-flex items-center gap-sm min-h-[44px] px-md rounded border border-light-line bg-light-canvas cursor-pointer font-label text-label-md"><input type="checkbox" onchange="toggleDiffOnly(this.checked)" class="rounded text-light-primary"> Highlight differences only</label>
+        <button type="button" class="min-h-[44px] px-base rounded hover:bg-light-surface-2 font-label text-label-lg">Download comparison (PDF)</button>
+        <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1200px] mx-auto px-base md:px-lg py-lg space-y-xl">
+    <!-- Desktop: table with sticky first column. Totals are mono + tabular. -->
+    <div class="hidden md:block bg-light-surface border border-light-line rounded-lg overflow-hidden shadow-sm">
+      <table class="w-full text-left border-collapse">
+        <caption class="sr-only">Side-by-side comparison of three Leicester venue quotes for the Q1 Strategy Workshop</caption>
+        <thead>
+          <tr class="border-b border-light-line bg-light-surface">
+            <th scope="col" class="w-56 p-base align-bottom font-label text-label-md text-light-ink-2 sticky left-0 bg-light-surface">Calculated by Venora</th>
+            <th scope="col" class="p-base align-top border-l border-light-line">
+              <div class="space-y-sm">
+                <div class="w-full h-24 rounded bg-light-surface-2 border border-light-line flex items-center justify-center text-light-ink-3"><span class="material-symbols-outlined" aria-hidden="true">podium</span></div>
+                <div class="flex items-center justify-between gap-xs"><span class="font-title text-title-md">Waterside Centre</span><span class="px-sm py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md">Best fit</span></div>
+                <span class="inline-flex items-center gap-xs text-caption text-light-ink-2"><span class="material-symbols-outlined text-[14px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified</span>
+                <p class="font-mono text-mono-lg tabular-nums">£3,100</p>
+              </div>
+            </th>
+            <th scope="col" class="p-base align-top border-l border-light-line">
+              <div class="space-y-sm">
+                <div class="w-full h-24 rounded bg-light-surface-2 border border-light-line flex items-center justify-center text-light-ink-3"><span class="material-symbols-outlined" aria-hidden="true">hotel</span></div>
+                <div class="flex items-center justify-between gap-xs"><span class="font-title text-title-md">The Granby Rooms</span><span class="px-sm py-xs rounded-full bg-light-surface-2 font-label text-label-md">LE1 central</span></div>
+                <span class="inline-flex items-center gap-xs text-caption text-light-ink-2"><span class="material-symbols-outlined text-[14px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified</span>
+                <p class="font-mono text-mono-lg tabular-nums">£3,050</p>
+              </div>
+            </th>
+            <th scope="col" class="p-base align-top border-l border-light-line">
+              <div class="space-y-sm">
+                <div class="w-full h-24 rounded bg-light-surface-2 border border-light-line flex items-center justify-center text-light-ink-3"><span class="material-symbols-outlined" aria-hidden="true">desk</span></div>
+                <div class="flex items-center justify-between gap-xs"><span class="font-title text-title-md">Cultural Quarter Studio</span><span class="px-sm py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md">Lowest total</span></div>
+                <span class="inline-flex items-center gap-xs text-caption text-light-ink-2"><span class="material-symbols-outlined text-[14px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified</span>
+                <p class="font-mono text-mono-lg tabular-nums">£2,780</p>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-line text-body-md">
+          <tr class="bg-light-surface-2/60"><th scope="colgroup" colspan="4" class="px-base py-sm font-label text-label-md uppercase tracking-wider text-light-ink-2">Price</th></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Venue hire</td><td class="p-base border-l border-light-line font-mono tabular-nums">£1,200</td><td class="p-base border-l border-light-line font-mono tabular-nums">£900</td><td class="p-base border-l border-light-line font-mono tabular-nums">£800</td></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Catering (60 guests)</td><td class="p-base border-l border-light-line font-mono tabular-nums">£1,500</td><td class="p-base border-l border-light-line font-mono tabular-nums">£1,800</td><td class="p-base border-l border-light-line font-mono tabular-nums">£1,500</td></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">AV &amp; breakouts</td><td class="p-base border-l border-light-line font-mono tabular-nums">£400</td><td class="p-base border-l border-light-line font-mono tabular-nums">£350</td><td class="p-base border-l border-light-line font-mono tabular-nums">£250</td></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Parking</td><td class="p-base border-l border-light-line font-mono tabular-nums">£0 (120 spaces)</td><td class="p-base border-l border-light-line">No on-site parking</td><td class="p-base border-l border-light-line font-mono tabular-nums">£230 (18 bays)</td></tr>
+          <tr class="bg-light-surface-2/60"><th scope="colgroup" colspan="4" class="px-base py-sm font-label text-label-md uppercase tracking-wider text-light-ink-2">Fit &amp; terms</th></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Capacity vs your 60</td><td class="p-base border-l border-light-line">100 classroom (120 max)</td><td class="p-base border-l border-light-line">40 classroom / 70 theatre</td><td class="p-base border-l border-light-line">60 classroom exact</td></tr>
+          <tr class="same-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Step-free access</td><td class="p-base border-l border-light-line">Yes (lift + ground)</td><td class="p-base border-l border-light-line">Yes (lift)</td><td class="p-base border-l border-light-line">Yes (ground)</td></tr>
+          <tr class="same-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Projector included</td><td class="p-base border-l border-light-line">Yes</td><td class="p-base border-l border-light-line">Yes</td><td class="p-base border-l border-light-line">Yes</td></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Availability confirmed</td><td class="p-base border-l border-light-line">Held until Fri 5pm</td><td class="p-base border-l border-light-line">Confirmed available</td><td class="p-base border-l border-light-line">Confirmed available</td></tr>
+          <tr class="same-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Deposit</td><td class="p-base border-l border-light-line font-mono tabular-nums">25% (£775)</td><td class="p-base border-l border-light-line font-mono tabular-nums">25% (£762.50)</td><td class="p-base border-l border-light-line font-mono tabular-nums">25% (£695)</td></tr>
+          <tr class="diff-row"><td class="p-base text-light-ink-2 sticky left-0 bg-light-surface">Quote valid until</td><td class="p-base border-l border-light-line">Wed 16 Dec 2026</td><td class="p-base border-l border-light-line">Sat 19 Dec 2026</td><td class="p-base border-l border-light-line">Mon 22 Dec 2026</td></tr>
+          <tr>
+            <td class="p-base sticky left-0 bg-light-surface"></td>
+            <td class="p-base border-l border-light-line space-y-sm"><button type="button" class="w-full min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg">Select this venue</button><button type="button" class="w-full min-h-[36px] rounded hover:bg-light-surface-2 font-label text-label-md">Ask a question</button></td>
+            <td class="p-base border-l border-light-line space-y-sm"><button type="button" class="w-full min-h-[44px] rounded border border-light-line hover:bg-light-surface-2 font-label text-label-lg">Select this venue</button><button type="button" class="w-full min-h-[36px] rounded hover:bg-light-surface-2 font-label text-label-md">Ask a question</button></td>
+            <td class="p-base border-l border-light-line space-y-sm"><button type="button" class="w-full min-h-[44px] rounded border border-light-line hover:bg-light-surface-2 font-label text-label-lg">Select this venue</button><button type="button" class="w-full min-h-[36px] rounded hover:bg-light-surface-2 font-label text-label-md">Ask a question</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile: stacked cards. Never a horizontally scrolling table. -->
+    <div class="md:hidden space-y-base">
+      <div class="bg-light-surface border border-light-line rounded-lg p-base space-y-md">
+        <div class="flex items-center justify-between"><h2 class="font-title text-title-md">Waterside Conference Centre</h2><span class="px-sm py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md">Best fit</span></div>
+        <p class="font-mono text-mono-lg tabular-nums">£3,100</p>
+        <p class="text-body-md text-light-ink-2">Hire £1,200 · Catering £1,500 · AV £400 · Free parking (120)</p>
+        <button type="button" class="w-full min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg">Select this venue</button>
+      </div>
+      <div class="bg-light-surface border border-light-line rounded-lg p-base space-y-md">
+        <div class="flex items-center justify-between"><h2 class="font-title text-title-md">Cultural Quarter Studio</h2><span class="px-sm py-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-md">Lowest total</span></div>
+        <p class="font-mono text-mono-lg tabular-nums">£2,780</p>
+        <p class="text-body-md text-light-ink-2">Hire £800 · Catering £1,500 · AV £250 · Parking £230</p>
+        <button type="button" class="w-full min-h-[44px] rounded border border-light-line font-label text-label-lg">Select this venue</button>
+      </div>
+    </div>
+
+    <section class="bg-light-surface border border-light-line rounded-lg p-lg space-y-sm">
+      <div class="flex items-center gap-sm"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">auto_awesome</span><h2 class="font-title text-title-md">AI summary</h2></div>
+      <p class="font-body text-body-md max-w-prose">Waterside Conference Centre costs £50 more than The Granby Rooms (£320 more than Cultural Quarter Studio) but includes 120 free parking spaces and room for up to 120 guests. The Granby Rooms is 4 minutes from Leicester station with limited parking. Cultural Quarter Studio has the lowest total at £2,780 but the Granby Rooms cannot seat 60 in classroom layout.</p>
+      <p class="font-caption text-caption text-light-ink-2">All totals are calculated by Venora from the venue's quote. The summary is AI-generated and the lowest total is never auto-recommended.</p>
+    </section>
+  </main>
+
+  <script>
+    function toggleDiffOnly(hideSame) {
+      document.querySelectorAll('.same-row').forEach(r => r.classList.toggle('hidden', hideSame));
+    }
+  </script>
+</body></html>

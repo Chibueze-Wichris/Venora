@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "//": "This directory is deployed as the 'api' service, declared in the repository-root vercel.json. A framework preset here would become the framework for the whole repository, which is why this file is deliberately minimal.",
+  "functions": {
+    "api/**": { "maxDuration": 60 }
+  }
+}

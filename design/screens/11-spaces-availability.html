@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora Venue OS — Spaces &amp; Availability</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased pb-xl">
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-line px-base md:px-lg h-16 flex items-center justify-between">
+    <h1 class="font-title text-title-md">Spaces &amp; availability — Waterside Conference Centre</h1>
+    <div class="flex items-center gap-sm">
+      <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+      <button type="button" class="min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg">Save changes</button>
+    </div>
+  </header>
+
+  <main class="max-w-[1200px] mx-auto px-base md:px-lg py-lg grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+    <aside class="lg:col-span-4 space-y-lg">
+      <div class="bg-light-surface border border-light-line rounded-lg divide-y divide-light-line">
+        <div class="p-base flex items-center justify-between"><h2 class="font-title text-title-md">Spaces (3)</h2><button type="button" class="font-label text-label-md text-light-primary">+ Add space</button></div>
+        <div class="p-base bg-light-primary-tint/50"><p class="font-label text-label-lg">Waterside Main Hall</p><p class="font-caption text-caption text-light-ink-2">210 sqm · 100 classroom · £1,150/day</p></div>
+        <div class="p-base"><p class="font-label text-label-lg">Canal View Syndicate Suite</p><p class="font-caption text-caption text-light-ink-2">85 sqm · 40 classroom · £680/day</p></div>
+        <div class="p-base"><p class="font-label text-label-lg">Foundry Boardroom</p><p class="font-caption text-caption text-light-ink-2">42 sqm · 18 boardroom · £420/day</p></div>
+      </div>
+
+      <div class="bg-light-surface border border-light-line rounded-lg p-base space-y-sm">
+        <div class="flex items-center justify-between"><h2 class="font-title text-title-md">Verification status</h2><span class="px-sm py-0.5 rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md">5/5 Verified</span></div>
+        <ul class="space-y-xs text-body-md text-light-ink-2">
+          <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px] text-success">check_circle</span>Info &amp; address checked</li>
+          <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px] text-success">check_circle</span>Photos checked (24)</li>
+          <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px] text-success">check_circle</span>Capacities confirmed</li>
+          <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px] text-success">check_circle</span>Pricing rules confirmed</li>
+          <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px] text-success">check_circle</span>Cancellation terms agreed</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="lg:col-span-8 bg-light-surface border border-light-line rounded-lg p-lg space-y-lg">
+      <div class="flex items-center gap-lg border-b border-light-line overflow-x-auto" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="min-h-[44px] py-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg whitespace-nowrap">Availability</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[44px] py-sm border-b-2 border-transparent text-light-ink-2 font-label text-label-lg whitespace-nowrap">Layouts &amp; capacity</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[44px] py-sm border-b-2 border-transparent text-light-ink-2 font-label text-label-lg whitespace-nowrap">Pricing</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[44px] py-sm border-b-2 border-transparent text-light-ink-2 font-label text-label-lg whitespace-nowrap">Facilities</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[44px] py-sm border-b-2 border-transparent text-light-ink-2 font-label text-label-lg whitespace-nowrap">Photos</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-sm">
+        <div><h2 class="font-title text-title-md">January 2027 — Waterside Main Hall</h2><p class="font-caption text-caption text-light-ink-2">Only the venue can confirm availability. Held days expire automatically.</p></div>
+        <div class="flex flex-wrap gap-sm text-caption">
+          <span class="px-sm py-0.5 rounded bg-success-tint text-on-success-tint">Available</span>
+          <span class="px-sm py-0.5 rounded bg-warning-tint text-on-warning-tint">Held</span>
+          <span class="px-sm py-0.5 rounded bg-light-primary-tint text-light-primary-deep">Booked</span>
+          <span class="px-sm py-0.5 rounded bg-light-surface-2 text-light-ink-2">Blocked</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-7 gap-xs text-center font-mono text-mono-sm" role="grid" aria-label="January 2027 availability">
+        <div class="py-xs text-light-ink-2" role="columnheader">Mon</div><div class="py-xs text-light-ink-2" role="columnheader">Tue</div><div class="py-xs text-light-ink-2" role="columnheader">Wed</div><div class="py-xs text-light-ink-2" role="columnheader">Thu</div><div class="py-xs text-light-ink-2" role="columnheader">Fri</div><div class="py-xs text-light-ink-2" role="columnheader">Sat</div><div class="py-xs text-light-ink-2" role="columnheader">Sun</div>
+        <div class="p-sm rounded bg-light-surface-2 text-light-ink-2" role="gridcell">4</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">5</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">6</div>
+        <div class="p-sm rounded bg-light-primary-tint text-light-primary-deep" role="gridcell">7</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">8</div>
+        <div class="p-sm rounded bg-light-surface-2 text-light-ink-2" role="gridcell">9</div>
+        <div class="p-sm rounded bg-light-surface-2 text-light-ink-2" role="gridcell">10</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">11</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">12</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">13</div>
+        <div class="p-sm rounded bg-warning-tint text-on-warning-tint font-semibold" role="gridcell" title="Held for Midlands Advisory">14</div>
+        <div class="p-sm rounded bg-success-tint text-on-success-tint" role="gridcell">15</div>
+        <div class="p-sm rounded bg-light-surface-2 text-light-ink-2" role="gridcell">16</div>
+        <div class="p-sm rounded bg-light-surface-2 text-light-ink-2" role="gridcell">17</div>
+      </div>
+
+      <div class="pt-md border-t border-light-line space-y-sm">
+        <h3 class="font-title text-title-md">Layouts &amp; capacity</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-sm">
+          <label class="flex flex-col gap-xs"><span class="text-caption text-light-ink-2">Theatre</span><input type="number" value="180" class="min-h-[36px] px-sm rounded border border-light-line bg-light-canvas font-mono"></label>
+          <label class="flex flex-col gap-xs"><span class="text-caption text-light-ink-2">Classroom</span><input type="number" value="100" class="min-h-[36px] px-sm rounded border border-light-line bg-light-canvas font-mono"></label>
+          <label class="flex flex-col gap-xs"><span class="text-caption text-light-ink-2">Boardroom</span><input type="number" value="40" class="min-h-[36px] px-sm rounded border border-light-line bg-light-canvas font-mono"></label>
+          <label class="flex flex-col gap-xs"><span class="text-caption text-light-ink-2">Banquet</span><input type="number" value="120" class="min-h-[36px] px-sm rounded border border-light-line bg-light-canvas font-mono"></label>
+          <label class="flex flex-col gap-xs"><span class="text-caption text-light-ink-2">U-shape</span><input type="number" value="50" class="min-h-[36px] px-sm rounded border border-light-line bg-light-canvas font-mono"></label>
+        </div>
+      </div>
+    </section>
+  </main>
+</body></html>

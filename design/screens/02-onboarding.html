@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venora — Create your buyer account</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./assets/venora.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}</style>
+</head>
+<body class="bg-light-canvas text-light-on-canvas font-body antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Brand panel: desktop only, calm, one reassurance -->
+    <aside class="hidden lg:flex lg:col-span-5 bg-light-ink text-light-on-primary p-2xl flex-col justify-between border-r border-light-line">
+      <div class="flex items-center justify-between">
+        <a href="/" class="flex items-center gap-1.5"><span class="font-headline text-title-lg">Venora</span><span class="w-2 h-2 rounded-full bg-light-primary inline-block" aria-hidden="true"></span></a>
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-champagne-tint text-on-champagne-tint font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px] text-champagne" style="font-variation-settings:'FILL' 1;" aria-hidden="true">verified_user</span> Verified venues only
+        </span>
+      </div>
+      <div class="space-y-lg max-w-md">
+        <h1 class="font-headline text-display-md text-balance">Every event. The right space.</h1>
+        <p class="font-body text-body-lg text-light-on-primary/80">Set up your organisation profile once so Leicester venues can send accurate, comparable quotes with your invoicing details ready.</p>
+        <blockquote class="bg-light-surface/10 border border-light-on-primary/15 rounded-lg p-lg space-y-sm">
+          <p class="font-body text-body-md text-light-on-primary/90">Buyer testimonials will appear here once our first Leicester bookings complete. We don't publish invented reviews.</p>
+          <footer class="font-caption text-caption text-light-on-primary/70">Venora Leicester pilot · Office &amp; People Operations</footer>
+        </blockquote>
+      </div>
+      <p class="font-caption text-caption text-light-on-primary/65">Progress is saved automatically · UK GDPR compliant</p>
+    </aside>
+
+    <main class="lg:col-span-7 flex flex-col justify-between p-base md:p-2xl max-w-2xl w-full mx-auto">
+      <div>
+        <div class="flex items-center justify-between mb-lg">
+          <a href="/" class="lg:hidden flex items-center gap-1.5"><span class="font-headline text-title-lg">Venora</span><span class="w-2 h-2 rounded-full bg-light-primary inline-block" aria-hidden="true"></span></a>
+          <div class="flex items-center gap-sm ml-auto">
+            <span class="font-caption text-caption text-light-ink-2">Progress saved</span>
+            <button type="button" onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-2"><span class="material-symbols-outlined text-[20px]">contrast</span></button>
+          </div>
+        </div>
+
+        <!-- Stepper: current step is colour + label + border, never colour alone -->
+        <nav aria-label="Onboarding steps" class="mb-xl">
+          <ol class="grid grid-cols-3 gap-sm">
+            <li><button type="button" onclick="goStep(1)" id="stepper-1" aria-current="step" class="w-full text-left p-sm rounded border border-light-primary bg-light-primary-tint"><span class="font-mono text-mono-sm text-light-primary-deep block">Step 1</span><span class="font-label text-label-md">Account</span></button></li>
+            <li><button type="button" onclick="goStep(2)" id="stepper-2" class="w-full text-left p-sm rounded border border-light-line bg-light-surface"><span class="font-mono text-mono-sm text-light-ink-2 block">Step 2</span><span class="font-label text-label-md text-light-ink-2">Company</span></button></li>
+            <li><button type="button" onclick="goStep(3)" id="stepper-3" class="w-full text-left p-sm rounded border border-light-line bg-light-surface"><span class="font-mono text-mono-sm text-light-ink-2 block">Step 3</span><span class="font-label text-label-md text-light-ink-2">Booking habits</span></button></li>
+          </ol>
+        </nav>
+
+        <section id="step-1" class="space-y-lg" aria-labelledby="s1-title">
+          <div>
+            <h2 id="s1-title" class="font-headline text-headline-lg-mobile md:text-headline-lg">Create your account</h2>
+            <p class="font-body text-body-md text-light-ink-2 mt-xs">Use your work email so quotes and invoices stay with your organisation.</p>
+          </div>
+          <div class="space-y-base">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-lg">Full name</span>
+              <input type="text" name="full_name" autocomplete="name" value="Claire Bennett" class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-lg">Work email</span>
+              <input type="email" name="email" autocomplete="email" value="claire.bennett@midlandsadvisory.co.uk" class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              <span class="font-caption text-caption text-light-ink-2">We send venue replies and booking confirmations here.</span>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-lg">Password</span>
+              <input type="password" name="password" autocomplete="new-password" oninput="updateStrength(this.value)" value="Leicester2027!" aria-describedby="pw-strength-text" class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              <div class="grid grid-cols-4 gap-xs pt-xs" role="img" aria-label="Password strength: strong" id="pw-bars">
+                <div class="h-1.5 rounded-full bg-success"></div><div class="h-1.5 rounded-full bg-success"></div><div class="h-1.5 rounded-full bg-success"></div><div class="h-1.5 rounded-full bg-light-surface-2"></div>
+              </div>
+              <span id="pw-strength-text" class="font-caption text-caption text-success" role="status">Strong password · 12+ characters with symbol</span>
+            </label>
+            <label class="flex items-start gap-sm pt-xs cursor-pointer">
+              <input type="checkbox" checked class="mt-1 rounded text-light-primary">
+              <span class="font-body text-body-md text-light-ink-2">I agree to the terms of service and UK GDPR privacy notice.</span>
+            </label>
+          </div>
+          <div class="pt-md flex justify-end">
+            <button type="button" onclick="goStep(2)" class="min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-deep font-label text-label-lg">Continue to company details</button>
+          </div>
+        </section>
+
+        <section id="step-2" class="space-y-lg hidden" aria-labelledby="s2-title">
+          <div>
+            <h2 id="s2-title" class="font-headline text-headline-lg-mobile md:text-headline-lg">Your organisation</h2>
+            <p class="font-body text-body-md text-light-ink-2 mt-xs">Helps venues prepare accurate quotes and VAT invoices.</p>
+          </div>
+          <div class="space-y-base">
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-lg">Company name</span><input type="text" value="Midlands Advisory Ltd" class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md"></label>
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-lg">Industry</span>
+              <select class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md">
+                <option selected>Professional &amp; financial services</option><option>Technology &amp; software</option><option>Manufacturing &amp; engineering</option><option>Healthcare &amp; life sciences</option><option>Public sector &amp; education</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-lg">Team size</span>
+              <select class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md"><option>10–49 employees</option><option selected>50–249 employees</option><option>250+ employees</option></select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-lg">Billing email</span>
+              <input type="email" value="accounts@midlandsadvisory.co.uk" class="min-h-[44px] px-md rounded bg-light-surface border border-light-line text-body-md">
+              <span class="font-caption text-caption text-light-ink-2">Used when you request a VAT invoice instead of card payment.</span>
+            </label>
+          </div>
+          <div class="pt-md flex items-center justify-between gap-base">
+            <button type="button" onclick="goStep(1)" class="min-h-[44px] px-base rounded border border-light-line font-label text-label-lg">Back</button>
+            <button type="button" onclick="goStep(3)" class="min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to booking habits</button>
+          </div>
+        </section>
+
+        <section id="step-3" class="space-y-lg hidden" aria-labelledby="s3-title">
+          <div>
+            <h2 id="s3-title" class="font-headline text-headline-lg-mobile md:text-headline-lg">How often do you book?</h2>
+            <p class="font-body text-body-md text-light-ink-2 mt-xs">Optional. Helps us tailor your Leicester venue shortlist.</p>
+          </div>
+          <div class="space-y-lg">
+            <div>
+              <span class="font-label text-label-lg block mb-sm">Booking frequency</span>
+              <div class="grid grid-cols-3 gap-sm" role="radiogroup" aria-label="Booking frequency">
+                <button type="button" aria-checked="false" class="min-h-[44px] px-md rounded border border-light-line bg-light-surface font-label text-label-md">A few times a year</button>
+                <button type="button" aria-checked="true" class="min-h-[44px] px-md rounded border border-light-primary bg-light-primary-tint font-label text-label-md">Monthly</button>
+                <button type="button" aria-checked="false" class="min-h-[44px] px-md rounded border border-light-line bg-light-surface font-label text-label-md">Weekly</button>
+              </div>
+            </div>
+            <div>
+              <span class="font-label text-label-lg block mb-sm">Typical event types</span>
+              <div class="flex flex-wrap gap-sm">
+                <button type="button" aria-pressed="true" class="min-h-[44px] px-base rounded-full bg-light-primary-tint border border-light-primary font-label text-label-md">Strategy workshops</button>
+                <button type="button" aria-pressed="true" class="min-h-[44px] px-base rounded-full bg-light-primary-tint border border-light-primary font-label text-label-md">Training days</button>
+                <button type="button" aria-pressed="false" class="min-h-[44px] px-base rounded-full bg-light-surface border border-light-line font-label text-label-md">Board meetings</button>
+                <button type="button" aria-pressed="false" class="min-h-[44px] px-base rounded-full bg-light-surface border border-light-line font-label text-label-md">Team off-sites</button>
+                <button type="button" aria-pressed="false" class="min-h-[44px] px-base rounded-full bg-light-surface border border-light-line font-label text-label-md">Private dining</button>
+              </div>
+            </div>
+          </div>
+          <div class="pt-md flex items-center justify-between gap-base">
+            <button type="button" class="min-h-[44px] px-base rounded text-light-ink-2 hover:text-light-ink font-label text-label-lg">Skip for now</button>
+            <button type="button" class="min-h-[44px] px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg">Finish &amp; create brief</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Inline validation, shown when a field is invalid on blur -->
+      <div id="validation-demo" class="hidden mt-lg p-base rounded-lg bg-danger-tint text-on-danger-tint border border-danger font-label text-label-md flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span> Enter a work email address so invoices reach the right team.
+      </div>
+    </main>
+  </div>
+  <script>
+    function goStep(n) {
+      [1,2,3].forEach(i => {
+        document.getElementById('step-'+i).classList.toggle('hidden', i !== n);
+        const b = document.getElementById('stepper-'+i);
+        const on = i === n;
+        b.className = 'w-full text-left p-sm rounded border ' + (on ? 'border-light-primary bg-light-primary-tint' : 'border-light-line bg-light-surface');
+        if (on) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+      });
+    }
+    function updateStrength(v) {
+      const msg = document.getElementById('pw-strength-text');
+      const bars = document.getElementById('pw-bars');
+      const strong = v.length >= 12 && /[^A-Za-z0-9]/.test(v);
+      msg.textContent = strong ? 'Strong password · 12+ characters with symbol' : 'Add at least 12 characters and a symbol';
+      msg.className = 'font-caption text-caption ' + (strong ? 'text-success' : 'text-warning');
+      bars.innerHTML = Array.from({length:4}, (_,i) => '<div class="h-1.5 rounded-full ' + (i < (strong ? 4 : 2) ? (strong ? 'bg-success' : 'bg-warning') : 'bg-light-surface-2') + '"></div>').join('');
+    }
+  </script>
+</body></html>
