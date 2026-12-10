@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "fastapi",
+  "//": "This directory is deployed as the 'api' service, declared in the repository-root vercel.json. A framework preset here would become the framework for the whole repository, which is why this file is deliberately minimal.",
   "functions": {
-    "app/main.py": { "maxDuration": 60 }
+    "api/**": { "maxDuration": 60 }
   }
 }

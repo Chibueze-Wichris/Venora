@@ -9,9 +9,29 @@ const apiOrigin = process.env.VENORA_API_ORIGIN ?? "http://127.0.0.1:8000";
  */
 const isDeployed = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 
+/**
+ * A deployed build never *offers* the dev identity switcher.
+ *
+ * `lib/dev-auth.ts` checks the hostname at runtime, but that guard ships in the
+ * bundle. This inlines a build-time flag as well, so on Vercel the check is the
+ * constant "1" before any hostname is consulted — a runtime hole cannot expose
+ * the control. Verified against a VERCEL=1 build: the switcher stays unmounted.
+ *
+ * The demo emails themselves remain in the bundle: the local-mode branch of the
+ * login page references them, and a static export cannot drop dead code inside
+ * a component. That is acceptable here and not pretended otherwise — those
+ * addresses are seeded demo accounts, and knowing them grants nothing without
+ * the password and the API's refusal to honour dev headers on a deployment.
+ */
+const publicEnv = {
+  NEXT_PUBLIC_VENORA_DEPLOYED: isDeployed ? "1" : "",
+};
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+
+  env: publicEnv,
 
   /**
    * One origin. The browser only ever calls this deployment; `/api/*` is
@@ -24,11 +44,12 @@ const nextConfig = {
    *   forwarded.
    */
   async rewrites() {
-    // On a deployment this proxy only exists if an upstream API was actually
-    // configured. Rewriting to 127.0.0.1 there is a silent black hole that
-    // turns every data page into an empty state; with no rewrite the failure
-    // names the missing variable instead of pretending there is no data.
-    if (isDeployed && !process.env.VENORA_API_ORIGIN) {
+    // On a deployment, /api/* is not proxied by Next at all: the Vercel
+    // Services rewrite in the repository-root vercel.json sends it to the
+    // FastAPI service before the request ever reaches this app, and that
+    // service serves the same paths. Adding a second rewrite here would shadow
+    // the platform route.
+    if (isDeployed) {
       return [];
     }
     return [

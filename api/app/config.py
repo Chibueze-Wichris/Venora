@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 
 
@@ -34,13 +35,22 @@ class Settings:
 
 def load_settings() -> Settings:
     # The Supabase pooler URL wins in production; DATABASE_URL covers local dev.
+    # "postgresql://..." (libpq's own name) is accepted too: the variable is
+    # set by hand in a dashboard, and pasting the wrong one of the two names is
+    # the easiest mistake to make there.
     database_url = (
         os.getenv("SUPABASE_DB_URL")
+        or os.getenv("SUPABASE_DATABASE_URL")
         or os.getenv("DATABASE_URL")
         or "postgresql://venora:venora@127.0.0.1:5432/venora"
     )
     # asyncpg wants postgresql:// not postgres://, and no libpq-only params.
     database_url = database_url.replace("postgres://", "postgresql://", 1)
+    # Supabase's dashboard hands out the pooler URL with `?sslmode=require`.
+    # The driver takes TLS as a connection argument, so the query parameter has
+    # to come off; db.py sets the ssl argument when the host needs it.
+    database_url = re.sub(r"([?&])sslmode=[^&]*&?", r"\1", database_url)
+    database_url = database_url.replace("?&", "?").rstrip("?&")
     return Settings(
         database_url=database_url,
         auth_mode=(os.getenv("VENORA_AUTH_MODE") or DEV).strip().lower(),

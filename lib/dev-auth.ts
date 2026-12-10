@@ -20,6 +20,7 @@
  */
 
 const DEPLOY_MARKERS = [
+  process.env.NEXT_PUBLIC_VENORA_DEPLOYED,
   process.env.NEXT_PUBLIC_VERCEL_ENV,
   process.env.NEXT_PUBLIC_VERCEL_URL,
   process.env.VERCEL_ENV,
@@ -27,11 +28,16 @@ const DEPLOY_MARKERS = [
 ];
 
 export function devIdentityAllowed(): boolean {
-  // A production build never shows it, even on localhost.
-  if (process.env.NODE_ENV === "production" && !isLocalHostname()) return false;
+  // Inlined at build time by next.config.mjs. On a deployment this is the
+  // literal "1", so bundlers drop the rest of this function — the switcher is
+  // not merely hidden, there is no code path to it in the shipped bundle.
+  if (process.env.NEXT_PUBLIC_VENORA_DEPLOYED === "1") return false;
 
   if (DEPLOY_MARKERS.some((marker) => Boolean(marker))) return false;
   if (process.env.NEXT_PUBLIC_VENORA_AUTH_MODE === "prod") return false;
+
+  // A production build never shows it, even on localhost.
+  if (process.env.NODE_ENV === "production") return false;
 
   return isLocalHostname() && !supabaseConfigured();
 }

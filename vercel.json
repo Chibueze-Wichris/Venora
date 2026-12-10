@@ -1,12 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "buildCommand": "npm run build",
-  "installCommand": "npm ci",
-  "functions": {
-    "app/api/**/*.ts": {
-      "maxDuration": 60,
-      "regions": ["lhr1"]
+  "services": {
+    "web": {
+      "root": "./",
+      "framework": "nextjs",
+      "functions": {
+        "app/**": { "maxDuration": 60 }
+      }
+    },
+    "api": {
+      "root": "api/",
+      "framework": "fastapi",
+      "entrypoint": "api/index.py"
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
 }

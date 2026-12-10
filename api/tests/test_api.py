@@ -520,3 +520,53 @@ async def test_dev_identity_is_header_driven_only_in_dev_mode(client: AsyncClien
     """The dev bypass must be explicit, and is refused when deployed (see config tests)."""
     response = await client.get("/session", headers={"X-Dev-User": ADMIN, "X-Dev-Role": "admin"})
     assert response.json()["role"] == "admin"
+
+
+# ── Deployment contract ────────────────────────────────────────────────────
+# Vercel forwards the public path to the Python function instead of stripping
+# it, so /api/venues has to be a real route in this app. It is published as a
+# second mounting of the same routers (api/api/index.py). These tests fail if
+# the two copies ever diverge: a missing prefix turns every browser call into a
+# 404, and a diverged schema makes generated client types describe the wrong
+# operation.
+async def test_the_deployed_prefix_serves_the_same_operations(client: AsyncClient) -> None:
+    from app.main import app, build_app
+
+    bare = app.openapi()["paths"]
+    prefixed = build_app(prefix="/api").openapi()["paths"]
+
+    assert f"/api{next(iter(bare))}" in prefixed
+    assert {f"/api{path}" for path in bare} == set(prefixed)
+
+
+async def test_the_two_mounts_share_component_schemas() -> None:
+    from app.main import app, build_app
+
+    # Identical schemas mean lib/api/schema.d.ts, generated from the bare copy,
+    # still describes exactly what /api/... returns.
+    assert app.openapi()["components"] == build_app(prefix="/api").openapi()["components"]
+
+
+async def test_health_answers_at_the_deployed_prefix(client: AsyncClient) -> None:
+    from app.main import build_app
+
+    transport = ASGITransport(app=build_app(prefix="/api"))
+    async with AsyncClient(transport=transport, base_url="http://api.test") as http:
+        response = await http.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json()["auth_mode"] in {"dev", "jwt"}
+
+
+async def test_the_deployed_entrypoint_exports_the_prefixed_app() -> None:
+    """The file Vercel actually imports: a wrong app here is a blank 500 in prod."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "api" / "index.py"
+    spec = importlib.util.spec_from_file_location("venora_vercel_entry", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert "/api/venues" in module.app.openapi()["paths"]

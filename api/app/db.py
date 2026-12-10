@@ -25,6 +25,7 @@ import asyncio
 import contextlib
 from collections.abc import AsyncIterator
 from typing import Any
+from urllib.parse import urlparse
 
 import asyncpg
 
@@ -63,12 +64,15 @@ async def get_pool() -> asyncpg.Pool:
         async with _lock_for(loop):
             if _pool is None:
                 settings = load_settings()
-                ssl: Any = None
-                if "supabase" in settings.database_url or "sslmode=require" in settings.database_url:
-                    ssl = "require"
-                url = settings.database_url.replace("?sslmode=require", "")
+                # Both the direct host (db.<ref>.supabase.co) and the pooler
+                # (*.pooler.supabase.com) require TLS. Detecting it from the
+                # host, not from a leftover query parameter, means a URL pasted
+                # straight from the dashboard connects rather than failing the
+                # handshake.
+                host = urlparse(settings.database_url).hostname or ""
+                ssl: Any = "require" if host.endswith((".supabase.co", ".supabase.com")) else None
                 _pool = await asyncpg.create_pool(
-                    url,
+                    settings.database_url,
                     min_size=1,
                     max_size=settings.db_pool_size,
                     init=_init_connection,

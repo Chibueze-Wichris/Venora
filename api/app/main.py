@@ -1,8 +1,13 @@
 """Venora API entrypoint.
 
-One application, one contract, one origin. The Next.js app rewrites ``/api/*``
-here, so the browser only ever talks to the web deployment; there is no CORS
-surface in production and no second cookie domain.
+One application, one contract, one origin. In production everything arrives
+through the Next.js deployment, which owns ``/api/*`` (a Vercel Services rewrite
+routes that prefix to this app), so the browser has a single origin and there is
+no CORS surface.
+
+The same application is built twice — bare paths and an ``/api``-prefixed copy —
+because a platform rewrite forwards the public path rather than stripping it.
+See ``api/api/index.py``.
 """
 
 from __future__ import annotations
@@ -29,6 +34,17 @@ stored, so a quote cannot drift from its own arithmetic. Dates are ISO; the
 client formats them. Errors are `{ "error": { "code", "message" } }`.
 """
 
+ROUTERS = (
+    session.router,
+    venues.router,
+    briefs.router,
+    quotes.router,
+    bookings.router,
+    dashboard.router,
+    console.router,
+    admin.router,
+)
+
 
 def _refuse_dev_auth_in_production() -> None:
     settings = load_settings()
@@ -52,62 +68,80 @@ async def lifespan(_: FastAPI):
     await close_pool()
 
 
-app = FastAPI(
-    title="Venora API",
-    version="0.1.0",
-    description=DESCRIPTION,
-    lifespan=lifespan,
-    docs_url="/docs",
-    openapi_url="/openapi.json",
-)
+def build_app(prefix: str = "") -> FastAPI:
+    """Build the API mounted at ``prefix``.
 
-app.add_exception_handler(HTTPException, http_error_handler)
-app.add_exception_handler(RequestValidationError, validation_error_handler)
-app.router.responses = {400: {"model": ErrorResponse}, 422: {"model": ErrorResponse}}
-
-_settings = load_settings()
-if _settings.cors_origins:
-    # Only needed for local dev where Next may be opened from a preview host.
-    # In production the browser calls the same origin, so this list stays empty.
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=list(_settings.cors_origins),
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+    Empty for local development and the tests; ``/api`` for the Vercel entry
+    point, which receives the public path unchanged. Health and the root
+    document are registered before the routers so their OpenAPI operation ids
+    do not depend on mount order.
+    """
+    entry: dict = {"docs_url": f"{prefix}/docs", "openapi_url": f"{prefix}/openapi.json"}
+    application = FastAPI(
+        title="Venora API",
+        version="0.1.0",
+        description=DESCRIPTION,
+        lifespan=lifespan,
+        **entry,
     )
 
-# Every error the API can emit is documented, so the client's error branch is
-# typed rather than a guess at a shape.
-for router in (
-    session.router,
-    venues.router,
-    briefs.router,
-    quotes.router,
-    bookings.router,
-    dashboard.router,
-    console.router,
-    admin.router,
-):
-    app.include_router(router)
+    application.add_exception_handler(HTTPException, http_error_handler)
+    application.add_exception_handler(RequestValidationError, validation_error_handler)
+    application.router.responses = {400: {"model": ErrorResponse}, 422: {"model": ErrorResponse}}
+
+    settings = load_settings()
+    if settings.cors_origins:
+        # Only needed for local dev where Next may be opened from a preview host.
+        # In production the browser calls the same origin, so this list stays empty.
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+
+    @application.get(
+        f"{prefix}/health",
+        tags=["meta"],
+        operation_id=f"health{'_api' if prefix else ''}",
+        responses={500: {"model": ErrorResponse}},
+    )
+    async def health() -> dict:
+        from .db import fetchval
+
+        try:
+            await fetchval("select 1")
+            database = "ok"
+        except Exception as exc:  # noqa: BLE001 - health must report, not raise
+            database = f"unavailable: {type(exc).__name__}"
+        # Deployed-but-dev-auth is the one state that silently disables
+        # authentication, so it is reported as a failure here rather than being
+        # hidden behind "status: ok".
+        deployed = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+        suspicious_dev = deployed and settings.is_dev_auth
+        return {
+            "status": "ok" if database == "ok" and not suspicious_dev else "degraded",
+            "database": database,
+            "auth_mode": "dev" if settings.is_dev_auth else "jwt",
+            "deployed": deployed,
+            "detail": (
+                "VENORA_AUTH_MODE is dev on a deployed instance; every caller can "
+                "choose their own identity."
+                if suspicious_dev
+                else None
+            ),
+        }
+
+    @application.get(prefix or "/", include_in_schema=False)
+    async def root() -> dict:
+        return {"name": "Venora API", "docs": f"{prefix}/docs", "health": f"{prefix}/health"}
+
+    # Every error the API can emit is documented, so the client's error branch
+    # is typed rather than a guess at a shape.
+    for router in ROUTERS:
+        application.include_router(router, prefix=prefix)
+    return application
 
 
-@app.get("/health", tags=["meta"], responses={500: {"model": ErrorResponse}})
-async def health() -> dict:
-    from .db import fetchval
-
-    try:
-        await fetchval("select 1")
-        database = "ok"
-    except Exception as exc:  # noqa: BLE001 - health must report, not raise
-        database = f"unavailable: {type(exc).__name__}"
-    return {
-        "status": "ok" if database == "ok" else "degraded",
-        "database": database,
-        "auth_mode": "dev" if _settings.is_dev_auth else "jwt",
-    }
-
-
-@app.get("/", include_in_schema=False)
-async def root() -> dict:
-    return {"name": "Venora API", "docs": "/docs", "health": "/health"}
+app = build_app()

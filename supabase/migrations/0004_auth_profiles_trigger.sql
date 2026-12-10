@@ -93,3 +93,62 @@ update venora.profiles p
    and p.auth_user_id is null;
 
 commit;
+
+-- ── 5. Demo accounts ────────────────────────────────────────────────────────
+-- The three seeded profiles also need a real way to sign in once the frontend
+-- stops offering the dev switcher. Supabase's SQL editor runs as `postgres`,
+-- which may insert into `auth.users` directly; the trigger above then links the
+-- profile by the same path any self-service signup takes, which is the point of
+-- putting it in this file rather than doing it by hand once.
+--
+-- The password is deliberately fixed and public: these are demo accounts on a
+-- private, Deployment-Protected site. Rotate or delete them before the project
+-- is ever opened to the public.
+--
+-- Safe to run more than once: the loop skips any email that already exists.
+do $$
+declare
+  seed record;
+  uid uuid;
+  pw text := 'Venora!Demo2026';
+begin
+  for seed in
+    select * from (values
+      ('claire.bennett@midlandsadvisory.co.uk', 'Claire Bennett', 'buyer'),
+      ('tom.harding@watersideleicester.co.uk', 'Tom Harding', 'venue_manager'),
+      ('ops@venora.co.uk', 'Venora Ops', 'admin')
+    ) as v(email, full_name, role)
+  loop
+    select u.id into uid from auth.users u where lower(u.email) = seed.email limit 1;
+    if uid is not null then
+      continue;
+    end if;
+
+    uid := gen_random_uuid();
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
+    ) values (
+      '00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated',
+      seed.email, extensions.crypt(pw, extensions.gen_salt('bf')), now(),
+      -- Role lives in app_metadata: the account holder can edit user_metadata,
+      -- so putting it there would let anyone sign up as an administrator.
+      jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'),
+                         'role', seed.role),
+      jsonb_build_object('full_name', seed.full_name),
+      now(), now(), '', '', '', ''
+    );
+
+    insert into auth.identities (
+      id, user_id, provider_id, identity_data, provider,
+      last_sign_in_at, created_at, updated_at
+    ) values (
+      gen_random_uuid(), uid, uid::text,
+      jsonb_build_object('sub', uid::text, 'email', seed.email, 'email_verified', true),
+      'email', now(), now(), now()
+    );
+  end loop;
+end $$;
+
+commit;
