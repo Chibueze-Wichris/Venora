@@ -21,6 +21,17 @@ no CORS and the session cookie is first-party. See the
 [Services docs](https://vercel.com/docs/services) and
 [routing reference](https://vercel.com/docs/services/routing).
 
+## `vercel.json` files must contain no comments
+
+Vercel validates both `vercel.json` files against its own schema. JSON has no
+comment syntax, and a `"//"` key used as a stand-in for a comment is an invalid
+additional property — the deploy fails with `should NOT have additional property
+"//"` before anything is built.
+
+`api/vercel.json` is therefore deliberately bare: a schema reference and the
+function timeout, nothing else. Explanations belong here, not in the config.
+The root `vercel.json` stays comment-free for the same reason.
+
 ## Why the API is mounted twice
 
 A service rewrite forwards the **original** path: `GET /api/venues` reaches the
