@@ -143,6 +143,7 @@ def render_html(c) -> str:
         parts.append(f"<dt>Put it in</dt><dd>{row['env']}</dd>")
         parts.append(f"<dt>Environments</dt><dd>{escape(row['targets'])}</dd>")
         parts.append(f"<dt>Type</dt><dd>{escape(row['type'])}</dd>")
+        parts.append(f"<dt>Reaches</dt><dd>{row['reaches']}</dd>")
         parts.append("</dl>")
         parts.append(f"<p class='effect'>{row['effect']}</p>")
         if row.get("caution"):
@@ -317,6 +318,7 @@ def render_pdf(c, out: Path) -> None:
                 [P("PUT IT IN", 7, colour=GOLD, font="Bold"), P(row["env"], 8.5)],
                 [P("ENVIRONMENTS", 7, colour=GOLD, font="Bold"), P(escape(row["targets"]), 8.5)],
                 [P("TYPE", 7, colour=GOLD, font="Bold"), P(escape(row["type"]), 8.5)],
+                [P("REACHES", 7, colour=GOLD, font="Bold"), P(row["reaches"], 8.5)],
             ],
             colWidths=[30 * mm, doc.width - 30 * mm - 12],
             style=TableStyle([
@@ -328,7 +330,7 @@ def render_pdf(c, out: Path) -> None:
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
             ]),
         )
-        block.append(Spacer(1, 2.5 * mm))
+        block.append(Spacer(1, 2 * mm))
         block.append(put)
         block.append(Spacer(1, 2 * mm))
         block.append(P(f"<font color='#A2261E'><b>BLOCKING.</b></font> {row['effect']}",
@@ -347,11 +349,11 @@ def render_pdf(c, out: Path) -> None:
                           ("LINEBEFORE", (0, 0), (0, -1), 3, DANGER),
                           ("LEFTPADDING", (0, 0), (-1, -1), 10),
                           ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-                          ("TOPPADDING", (0, 0), (-1, -1), 9),
-                          ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+                          ("TOPPADDING", (0, 0), (-1, -1), 8),
+                          ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
                       ]))
         S.append(KeepTogether(shell))
-        S.append(Spacer(1, 3.5 * mm))
+        S.append(Spacer(1, 2.5 * mm))
 
     S.append(P("<b>Why not just send it in chat?</b> You can, and I will set it for you — but a "
                "JWT secret and a database password then live in this conversation. Doing it in "

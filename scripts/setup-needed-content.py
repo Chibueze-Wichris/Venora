@@ -48,18 +48,16 @@ _JWT_STEPS = [
 ]
 
 _DB_NOTE = (
-    "Percent-encode any of <code>@ : / ? # [ ] %</code> that appear in the password. A raw "
-    "<code>@</code> or <code>:</code> splits the URL in the wrong place and produces a "
-    "confusing DNS error. The application code is already correct for this pooler: it turns "
-    "off prepared statements, which transaction mode requires."
+    "Percent-encode any of <code>@ : / ? #</code> in the password - a raw <code>@</code> or "
+    "<code>:</code> splits the URL and gives a confusing DNS error. The code already handles "
+    "this pooler: it turns off prepared statements, as transaction mode requires."
 )
 
 _JWT_CAUTION = (
     "On this page, do <b>not</b> press <b>Migrate JWT secret</b> or <b>Rotate keys</b>. "
     "Either one switches the project to a new signing key, and this API verifies HS256 "
     "against this one secret - every sign-in would break with no obvious error. Just copy "
-    "the secret. (Supabase also says the private key becomes unextractable after migrating, "
-    "so there is no way back.)"
+    "the secret. Supabase also says the private key becomes unextractable afterwards."
 )
 
 ROWS = [
@@ -68,6 +66,8 @@ ROWS = [
         "what": "Postgres connection string through the pooler (port 6543, transaction mode)",
         "where": _DB_STEPS,
         "env": "Vercel → project <b>venora</b> → Settings → Environment Variables",
+        "reaches": "<b>Both</b> services (web and api) - one project holds both, so its "
+                   "variables are project-wide.",
         "targets": "Production + Preview",
         "type": "Sensitive",
         "effect": (
@@ -82,6 +82,8 @@ ROWS = [
         "what": "The project's legacy JWT secret - this project still signs sessions HS256",
         "where": _JWT_STEPS,
         "env": "Vercel → project <b>venora</b> → Settings → Environment Variables",
+        "reaches": "<b>Both</b> services (web and api) - one project holds both, so its "
+                   "variables are project-wide.",
         "targets": "Production + Preview",
         "type": "Sensitive",
         "effect": (
@@ -91,8 +93,8 @@ ROWS = [
         ),
         "caution": _JWT_CAUTION,
         "note": (
-            "The value is long - around 40 characters. Paste it whole; if it arrives "
-            "truncated, tokens fail to verify even though the variable exists."
+            "About 40 characters long. Paste it whole - a truncated value fails to verify "
+            "even though the variable exists."
         ),
     },
 ]
