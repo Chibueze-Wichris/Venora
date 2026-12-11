@@ -64,7 +64,7 @@ def load_settings() -> Settings:
         database_url=database_url,
         auth_mode=(os.getenv("VENORA_AUTH_MODE") or DEV).strip().lower(),
         supabase_url=(os.getenv("SUPABASE_URL") or "").rstrip("/") or None,
-        supabase_jwt_secret=os.getenv("SUPABASE_JWT_SECRET") or None,
+        supabase_jwt_secret=(os.getenv("SUPABASE_JWT_SECRET") or "").strip() or None,
         admin_emails=_split(os.getenv("VENORA_ADMIN_EMAILS")),
         cors_origins=tuple(
             part.strip()

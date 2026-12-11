@@ -1,5 +1,13 @@
 # Deploying Venora
 
+> **There is more than one Vercel project on this team.** The deployment that
+> serves `venora-brown.vercel.app` is the project named **`venora`**
+> (`prj_h3fPQnhyAqoP2S8ggbc2OhYT3nzl`). A second project, **`venora-api`**
+> (`prj_IRbX469VieFLABn9rRrUzuTAYfIl`, aliased `venora-api-neon.vercel.app`), also
+> exists, has its own environment variables, and is **not** the one the browser
+> talks to. A variable set in `venora-api` does nothing for the live site. Before
+> adding a secret, check the project name in the dashboard header.
+
 One Vercel project, two services, one domain:
 
 ```
@@ -51,7 +59,15 @@ equality test is what keeps that honest.
 
 ## Environment variables
 
-Set in the Vercel dashboard (Project → Settings → Environment Variables).
+Set in the Vercel dashboard (Project → Settings → Environment Variables) — in
+the **`venora`** project, not `venora-api`.
+
+A `sensitive` variable saved with an empty value arrives at the function as
+`""`. It is listed in the dashboard, so it looks configured while the API gets
+nothing from it; this is how a secret can be "set" and still be missing. `/api/health`
+reports `jwt_secret_configured` and `database_url_source` so the two states —
+listed in the dashboard, actually loaded by the function — can be told apart
+without reading the values back.
 
 | Key | Value | Notes |
 | --- | --- | --- |
@@ -62,6 +78,7 @@ Set in the Vercel dashboard (Project → Settings → Environment Variables).
 | `VENORA_ADMIN_EMAILS` | `ops@venora.co.uk` | who may open `/admin` |
 | `VENORA_DB_POOL_SIZE` | `2` | per function instance; the pooler budget is shared |
 | `SUPABASE_DB_URL` | pooler URL | see below |
+| `SUPABASE_JWT_SECRET` | legacy JWT secret | see below |
 
 ### `SUPABASE_JWT_SECRET` — the current gap
 
@@ -72,7 +89,7 @@ therefore needs the project's own secret:
 
 > Supabase dashboard → Settings → API → JWT Settings → JWT Secret
 
-Set it in Vercel as `SUPABASE_JWT_SECRET`, scoped to the **api** service. Until
+Set it in Vercel as `SUPABASE_JWT_SECRET`, in the **`venora`** project. Until
 it is set, `/api/*` is reachable and public reads work, but every signed-in
 request returns `503 auth_not_configured` and says so on screen. That is
 deliberate: a 401 would make the browser discard a perfectly good session.

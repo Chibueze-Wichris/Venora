@@ -6,6 +6,9 @@ fact does not mean editing two layout files.
 Facts verified in this session against the live project:
   Supabase project  rerfoapvypmwnhbqenqz  (eu-west-2)
   Vercel project    prj_h3fPQnhyAqoP2S8ggbc2OhYT3nzl  ("venora")
+                    Not "venora-api" (prj_IRbX469VieFLABn9rRrUzuTAYfIl),
+                    a second project on the same team with its own
+                    variables; secrets set there do not reach the site.
   Domain            https://venora-brown.vercel.app
   Signing           legacy HS256 - the auth schema has no signing_keys table,
                     so the legacy JWT secret is still what signs sessions.
@@ -60,14 +63,26 @@ _JWT_CAUTION = (
     "the secret. Supabase also says the private key becomes unextractable afterwards."
 )
 
+_VERCEL_ENV = (
+    "Vercel → project <b>venora</b> (not <b>venora-api</b>) → Settings → "
+    "Environment Variables"
+)
+
+_DB_BLANK_NOTE = (
+    "If the variable is listed in the dashboard but the API still reports "
+    "<code>database_url_source: \"fallback\"</code>, the value was saved blank or the "
+    "deployment predates it - re-enter the string and redeploy."
+)
+
 ROWS = [
     {
         "key": "SUPABASE_DB_URL",
         "what": "Postgres connection string through the pooler (port 6543, transaction mode)",
         "where": _DB_STEPS,
-        "env": "Vercel → project <b>venora</b> → Settings → Environment Variables",
-        "reaches": "<b>Both</b> services (web and api) - one project holds both, so its "
-                   "variables are project-wide.",
+        "env": _VERCEL_ENV,
+        "reaches": ("<b>Both</b> services (web and api) - one project holds both, so its "
+                    "variables are project-wide. This is true of <b>venora</b>, not of "
+                    "<b>venora-api</b>."),
         "targets": "Production + Preview",
         "type": "Sensitive",
         "effect": (
@@ -75,15 +90,16 @@ ROWS = [
             "and the API answers <code>503 database_unavailable</code>."
         ),
         "caution": None,
-        "note": _DB_NOTE,
+        "note": _DB_NOTE + " " + _DB_BLANK_NOTE,
     },
     {
         "key": "SUPABASE_JWT_SECRET",
         "what": "The project's legacy JWT secret - this project still signs sessions HS256",
         "where": _JWT_STEPS,
-        "env": "Vercel → project <b>venora</b> → Settings → Environment Variables",
-        "reaches": "<b>Both</b> services (web and api) - one project holds both, so its "
-                   "variables are project-wide.",
+        "env": _VERCEL_ENV,
+        "reaches": ("<b>Both</b> services (web and api) - one project holds both, so its "
+                    "variables are project-wide. This is true of <b>venora</b>, not of "
+                    "<b>venora-api</b>."),
         "targets": "Production + Preview",
         "type": "Sensitive",
         "effect": (
@@ -133,7 +149,11 @@ DEMO = [
 DEMO_PASSWORD = "Venora!Demo2026"
 
 VERCEL_STEPS = [
-    "Open <code>vercel.com</code> → team <b>wichriswealth-1859</b> → project <b>venora</b>",
+    (
+        "Open <code>vercel.com</code> → team <b>wichriswealth-1859</b> → project "
+        "<b>venora</b>. There is also a project called <b>venora-api</b> on this "
+        "team - it does not serve the site, and secrets added to it are ignored."
+    ),
     "Go to <b>Settings</b> → <b>Environment Variables</b>",
     "Click <b>Add Another</b> (empty state: <b>Create New</b>)",
     "Paste the <b>Key</b> exactly: upper case, underscores, no spaces",

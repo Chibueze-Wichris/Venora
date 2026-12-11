@@ -113,12 +113,27 @@ def build_app(prefix: str = "") -> FastAPI:
     async def health() -> dict:
         from .db import fetchval
 
+        # Read the environment now, not at import. The app is built once per
+        # process, and these fields exist precisely to report what the running
+        # function can see; a snapshot taken before the process started would
+        # answer a different question than the one being asked.
+        current = load_settings()
         db_error = None
         try:
             await fetchval("select 1")
             database = "ok"
         except Exception as exc:  # noqa: BLE001 - health must report, not raise
-            database = f"unavailable: {type(exc).__name__}"
+            # asyncpg wraps a refused/timed-out connection in InterfaceError
+            # ("cannot connect to host") rather than letting the bare OSError
+            # escape, so the type name alone reads as a driver bug. Report the
+            # chain instead: it is the difference between "nothing is listening
+            # on this port" and "the password was rejected".
+            chain = [type(exc).__name__]
+            cause = exc.__cause__ or exc.__context__
+            while cause is not None and len(chain) < 3:
+                chain.append(type(cause).__name__)
+                cause = cause.__cause__ or cause.__context__
+            database = "unavailable: " + " < ".join(chain)
             # The exception text is what distinguishes a wrong password from a
             # blocked port from a bad host. Without it a 503 in a browser is
             # indistinguishable guesswork. asyncpg messages never echo the
@@ -128,16 +143,22 @@ def build_app(prefix: str = "") -> FastAPI:
         # authentication, so it is reported as a failure here rather than being
         # hidden behind "status: ok".
         deployed = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
-        suspicious_dev = deployed and settings.is_dev_auth
+        suspicious_dev = deployed and current.is_dev_auth
         return {
             "status": "ok" if database == "ok" and not suspicious_dev else "degraded",
             "database": database,
             "database_error": db_error,
             # Which variable the URL came from, and the host it points at — both
             # decide whether the function is even looking at the right database.
-            "database_url_source": settings.database_url_source,
-            "database_host": settings.database_host,
-            "auth_mode": "dev" if settings.is_dev_auth else "jwt",
+            "database_url_source": current.database_url_source,
+            "database_host": current.database_host,
+            # A `sensitive` variable whose value was left blank arrives as "".
+            # It is present in the dashboard, so it looks configured while
+            # giving the API nothing — the same trap DEPLOYING.md documents for
+            # the anon key. Report whether a usable secret is actually loaded,
+            # never the secret itself.
+            "jwt_secret_configured": bool(current.supabase_jwt_secret),
+            "auth_mode": "dev" if current.is_dev_auth else "jwt",
             "deployed": deployed,
             "detail": (
                 "VENORA_AUTH_MODE is dev on a deployed instance; every caller can "

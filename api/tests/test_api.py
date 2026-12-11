@@ -10,6 +10,7 @@ dev extras still runs the pure-domain suite.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -113,6 +114,25 @@ async def test_health_reports_the_database(client: AsyncClient) -> None:
     body = response.json()
     assert body["database"] == "ok"
     assert body["auth_mode"] == "dev"
+
+
+async def test_health_says_whether_a_jwt_secret_is_loaded(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A blank `sensitive` variable looks configured but gives the API nothing.
+
+    The dashboard shows the key, so "it is set" and "it is usable" are
+    different facts. Health reports the second, and never the value itself.
+    """
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "   ")
+    blank = (await client.get("/health")).json()
+    assert blank["jwt_secret_configured"] is False
+    assert "SUPABASE_JWT_SECRET" not in json.dumps(blank)
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "a-real-looking-secret")
+    real = (await client.get("/health")).json()
+    assert real["jwt_secret_configured"] is True
+    assert "a-real-looking-secret" not in json.dumps(real)
 
 
 async def test_session_returns_the_seeded_buyer(client: AsyncClient) -> None:
