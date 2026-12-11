@@ -113,11 +113,17 @@ def build_app(prefix: str = "") -> FastAPI:
     async def health() -> dict:
         from .db import fetchval
 
+        db_error = None
         try:
             await fetchval("select 1")
             database = "ok"
         except Exception as exc:  # noqa: BLE001 - health must report, not raise
             database = f"unavailable: {type(exc).__name__}"
+            # The exception text is what distinguishes a wrong password from a
+            # blocked port from a bad host. Without it a 503 in a browser is
+            # indistinguishable guesswork. asyncpg messages never echo the
+            # password, but the string is still trimmed as a precaution.
+            db_error = str(exc).strip()[:300]
         # Deployed-but-dev-auth is the one state that silently disables
         # authentication, so it is reported as a failure here rather than being
         # hidden behind "status: ok".
@@ -126,6 +132,11 @@ def build_app(prefix: str = "") -> FastAPI:
         return {
             "status": "ok" if database == "ok" and not suspicious_dev else "degraded",
             "database": database,
+            "database_error": db_error,
+            # Which variable the URL came from, and the host it points at — both
+            # decide whether the function is even looking at the right database.
+            "database_url_source": settings.database_url_source,
+            "database_host": settings.database_host,
             "auth_mode": "dev" if settings.is_dev_auth else "jwt",
             "deployed": deployed,
             "detail": (

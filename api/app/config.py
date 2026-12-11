@@ -27,6 +27,11 @@ class Settings:
     db_pool_size: int
     db_command_timeout: float
     is_serverless: bool
+    # Which env var supplied the URL, and the host it resolved to. Both are
+    # reported by /health: a deployment pointing at the local-dev fallback is
+    # otherwise indistinguishable from one with a wrong password in it.
+    database_url_source: str = "fallback"
+    database_host: str | None = None
 
     @property
     def is_dev_auth(self) -> bool:
@@ -38,12 +43,16 @@ def load_settings() -> Settings:
     # "postgresql://..." (libpq's own name) is accepted too: the variable is
     # set by hand in a dashboard, and pasting the wrong one of the two names is
     # the easiest mistake to make there.
-    database_url = (
-        os.getenv("SUPABASE_DB_URL")
-        or os.getenv("SUPABASE_DATABASE_URL")
-        or os.getenv("DATABASE_URL")
-        or "postgresql://venora:venora@127.0.0.1:5432/venora"
-    )
+    database_url = ""
+    database_url_source = "fallback"
+    for candidate in ("SUPABASE_DB_URL", "SUPABASE_DATABASE_URL", "DATABASE_URL"):
+        value = os.getenv(candidate)
+        if value and value.strip():
+            database_url = value
+            database_url_source = candidate
+            break
+    if not database_url:
+        database_url = "postgresql://venora:venora@127.0.0.1:5432/venora"
     # asyncpg wants postgresql:// not postgres://, and no libpq-only params.
     database_url = database_url.replace("postgres://", "postgresql://", 1)
     # Supabase's dashboard hands out the pooler URL with `?sslmode=require`.
@@ -67,7 +76,19 @@ def load_settings() -> Settings:
         db_pool_size=int(os.getenv("VENORA_DB_POOL_SIZE") or ("2" if _serverless() else "5")),
         db_command_timeout=float(os.getenv("VENORA_DB_COMMAND_TIMEOUT") or "15"),
         is_serverless=_serverless(),
+        database_url_source=database_url_source,
+        database_host=_host_of(database_url),
     )
+
+
+def _host_of(database_url: str) -> str | None:
+    """Host from a DSN, for reporting only. Never logs the password."""
+    from urllib.parse import urlparse
+
+    try:
+        return urlparse(database_url).hostname
+    except ValueError:
+        return None
 
 
 def _serverless() -> bool:
