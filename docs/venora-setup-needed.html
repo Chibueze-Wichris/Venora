@@ -1,0 +1,77 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Venora — what I still need from you</title><style>
+:root{
+  --paper:#F7F5F0; --card:#FFFFFF; --ink:#111827; --muted:#4B5563;
+  --line:#E2DED4; --gold:#8A6A2F; --gold-soft:#F1E7D2;
+  --danger:#A2261E; --danger-soft:#FBEAE8; --ok:#1F6F4A; --ok-soft:#E7F3EC;
+  --code:#F3F1EC;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"DejaVu Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:860px;margin:0 auto;padding:44px 40px 60px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:26px}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-size:27px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+.meta{margin-top:14px;font-size:11.5px;color:var(--muted)}
+.meta b{color:var(--ink)}
+h2{font-size:15px;margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);
+   letter-spacing:.01em}
+h2 .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;
+   border-radius:50%;background:var(--ink);color:var(--paper);font-size:11px;margin-right:8px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--danger);
+  border-radius:6px;padding:18px 20px;margin-bottom:16px;break-inside:avoid}
+.card.ok{border-left-color:var(--ok)}
+.card h3{margin:0 0 2px;font-size:15px;font-family:"DejaVu Sans Mono",ui-monospace,monospace;
+  letter-spacing:-.01em}
+.card .what{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+code{background:var(--code);border:1px solid var(--line);border-radius:3px;
+  padding:1px 5px;font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:11.5px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:2px 7px;border-radius:3px;vertical-align:2px}
+.badge.block{background:var(--danger-soft);color:var(--danger)}
+.badge.done{background:var(--ok-soft);color:var(--ok)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 9px 26px;break-inside:avoid}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:17px;height:17px;
+  border:1px solid var(--gold);color:var(--gold);border-radius:50%;font-size:10px;
+  line-height:16px;text-align:center;font-weight:700}
+.put{display:grid;grid-template-columns:104px 1fr;gap:4px 12px;margin:12px 0 0;
+  padding:11px 13px;background:var(--gold-soft);border-radius:4px;font-size:12px}
+.put dt{color:var(--gold);font-weight:700;text-transform:uppercase;font-size:10px;
+  letter-spacing:.07em;padding-top:2px}
+.put dd{margin:0}
+.effect{margin:11px 0 0;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);
+  padding-top:9px}
+table{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);
+  border:1px solid var(--line);border-radius:5px;overflow:hidden}
+th{text-align:left;background:#EFEBE2;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:8px 11px;border-bottom:1px solid var(--line)}
+td{padding:8px 11px;border-bottom:1px solid #F0EDE6;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.k{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
+.note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:13px 16px;
+  font-size:12.5px;color:var(--muted)}
+.note strong{color:var(--ink)}
+.warn{border-left:4px solid var(--gold);background:var(--gold-soft);padding:11px 14px;
+  border-radius:4px;font-size:12px;margin:12px 0 0}
+footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;
+  color:var(--muted)}
+@media print{
+  body{background:#fff}
+  .page{padding:0;max-width:none}
+  .card,.note,.warn,table{break-inside:avoid;page-break-inside:avoid}
+  h2{break-after:avoid;page-break-after:avoid}
+  footer{break-inside:avoid}
+}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin-bottom:5px;font-size:12.5px}
+@media print{
+  body{background:#fff;font-size:10.5px}
+  .page{padding:0;max-width:none}
+  h2{margin-top:20px}
+  .card{margin-bottom:11px;padding:13px 15px}
+  a{color:inherit;text-decoration:none}
+}
+</style></head><body><div class='page'><header><p class='eyebrow'>Venora · deployment setup</p><h1>Two values, and then this is finished</h1><p class='sub'>Everything is built, deployed and linked. Two secrets are still missing, and both have to come from you. Until they are set, the site loads and public pages work, but venue data cannot load and sign-in cannot be verified - both say so on screen rather than failing silently.</p><p class='meta'>Project <b>venora</b> · Supabase ref <b>rerfoapvypmwnhbqenqz</b> · domain <b>venora-brown.vercel.app</b></p></header><h2><span class='n'>1</span>What I need you to paste</h2><div class='card'><h3>1. SUPABASE_DB_URL</h3><p class='what'>Postgres connection string through the pooler (port 6543, transaction mode) <span class='badge block'>blocking</span></p><ul class='steps'><li>Supabase dashboard → project <b>venora</b> (ref <code>rerfoapvypmwnhbqenqz</code>)</li><li>Green <b>Connect</b> button at the top of the page</li><li>Choose <b>Connection string</b> → <b>Transaction pooler</b> (the tile may read <i>Shared pooler, transaction mode</i>)</li><li>Press <b>Copy</b></li><li>The string contains the literal text <code>[YOUR-DATABASE-PASSWORD]</code>. Replace it with your real database password - <b>Supabase does not fill it in for you</b>.</li><li>If you no longer have that password: <b>Reset database password</b> in the same Connect dialog, then use the new one. This breaks any other tool already using the old password.</li></ul><dl class='put'><dt>Put it in</dt><dd>Vercel → project <b>venora</b> → Settings → Environment Variables</dd><dt>Environments</dt><dd>Production + Preview</dd><dt>Type</dt><dd>Sensitive</dd><dt>Reaches</dt><dd><b>Both</b> services (web and api) - one project holds both, so its variables are project-wide.</dd></dl><p class='effect'>Without it nothing can read the database: venue pages show the empty state and the API answers <code>503 database_unavailable</code>.</p><p class='effect'>Percent-encode any of <code>@ : / ? #</code> in the password - a raw <code>@</code> or <code>:</code> splits the URL and gives a confusing DNS error. The code already handles this pooler: it turns off prepared statements, as transaction mode requires.</p></div><div class='card'><h3>2. SUPABASE_JWT_SECRET</h3><p class='what'>The project&#x27;s legacy JWT secret - this project still signs sessions HS256 <span class='badge block'>blocking</span></p><ul class='steps'><li>Supabase dashboard → project → <b>Project Settings</b> (gear icon)</li><li><b>JWT Keys</b> - the page URL is <code>/settings/jwt</code></li><li>Find <b>JWT Secret</b> (older dashboards: <i>API → JWT Settings</i>) and click <b>Reveal</b>, then copy the whole value</li></ul><dl class='put'><dt>Put it in</dt><dd>Vercel → project <b>venora</b> → Settings → Environment Variables</dd><dt>Environments</dt><dd>Production + Preview</dd><dt>Type</dt><dd>Sensitive</dd><dt>Reaches</dt><dd><b>Both</b> services (web and api) - one project holds both, so its variables are project-wide.</dd></dl><p class='effect'>Without it, signed-in requests answer <code>503 auth_not_configured</code> and keep your session (a 401 would have signed everyone out). Public pages already work.</p><div class='warn'><b>Careful.</b> On this page, do <b>not</b> press <b>Migrate JWT secret</b> or <b>Rotate keys</b>. Either one switches the project to a new signing key, and this API verifies HS256 against this one secret - every sign-in would break with no obvious error. Just copy the secret. Supabase also says the private key becomes unextractable afterwards.</div><p class='effect'>About 40 characters long. Paste it whole - a truncated value fails to verify even though the variable exists.</p></div><div class='warn'><b>Why not just send it in chat?</b> You can, and I will set it for you — but a JWT secret and a database password end up in this conversation's history. Doing it yourself in the Vercel box keeps them in exactly one place. Either way works; this is the tidier one.</div><div class='note'><strong>Correction.</strong> Correction to what I told you earlier: I said the Connect dialog copies the database password along with the string. It does not - it copies a placeholder that you have to replace. I checked this against Supabase's own documentation rather than leaving the wrong instruction in place.</div><h2><span class='n'>2</span>How to add a variable in Vercel</h2><div class='note'><ul class='steps'><li>Open <code>vercel.com</code> → team <b>wichriswealth-1859</b> → project <b>venora</b></li><li>Go to <b>Settings</b> → <b>Environment Variables</b></li><li>Click <b>Add Another</b> (empty state: <b>Create New</b>)</li><li>Paste the <b>Key</b> exactly: upper case, underscores, no spaces</li><li>Paste the <b>Value</b> - no quotes around it, and nothing wrapped or truncated</li><li>Tick <b>Production</b> and <b>Preview</b>; leave Development unticked</li><li>Keep the type <b>Sensitive</b> for secrets; <b>Plain</b> for URLs and numbers</li><li>Click <b>Save</b>, then <b>Deployments</b> → newest → <b>⋯</b> → <b>Redeploy</b></li></ul></div><h2><span class='n'>3</span>Already set — nothing to do</h2><table><thead><tr><th>Variable</th><th>Value</th><th>Type</th></tr></thead><tbody><tr><td class='k'>NEXT_PUBLIC_SUPABASE_URL</td><td>https://rerfoapvypmwnhbqenqz.supabase.co</td><td>Plain</td></tr><tr><td class='k'>NEXT_PUBLIC_SUPABASE_ANON_KEY</td><td>the legacy anon key (a public JWT)</td><td>Plain</td></tr><tr><td class='k'>SUPABASE_URL</td><td>same project URL, for the API</td><td>Plain</td></tr><tr><td class='k'>VENORA_AUTH_MODE</td><td>jwt</td><td>Plain</td></tr><tr><td class='k'>NEXT_PUBLIC_VENORA_AUTH_MODE</td><td>prod</td><td>Plain</td></tr><tr><td class='k'>VENORA_ADMIN_EMAILS</td><td>ops@venora.co.uk</td><td>Plain</td></tr><tr><td class='k'>VENORA_DB_POOL_SIZE</td><td>2</td><td>Plain</td></tr><tr><td class='k'>VENORA_STORE</td><td>supabase</td><td>Plain</td></tr><tr><td class='k'>VENORA_SEED</td><td>demo</td><td>Plain</td></tr></tbody></table><h2><span class='n'>4</span>Two empty variables to delete</h2><table><thead><tr><th>Variable</th><th>Why</th><th>Do this</th></tr></thead><tbody><tr><td class='k'>SUPABASE_SECRET_KEY</td><td>Exists as <b>Sensitive</b> with an <b>empty value</b>. Nothing reads it.</td><td>Delete</td></tr><tr><td class='k'>VENORA_SESSION_SECRET</td><td>Exists as <b>Sensitive</b> with an <b>empty value</b>. Nothing reads it.</td><td>Delete</td></tr></tbody></table><h2><span class='n'>5</span>Demo accounts that already work</h2><table><thead><tr><th>Person</th><th>Email</th><th>Role</th><th>Lands on</th></tr></thead><tbody><tr><td>Claire Bennett</td><td class='k'>claire.bennett@midlandsadvisory.co.uk</td><td>buyer</td><td class='k'>/dashboard</td></tr><tr><td>Tom Harding</td><td class='k'>tom.harding@watersideleicester.co.uk</td><td>venue manager</td><td class='k'>/console</td></tr><tr><td>Venora Ops</td><td class='k'>ops@venora.co.uk</td><td>admin</td><td class='k'>/admin</td></tr></tbody></table><p class='note' style='margin-top:10px'>Shared password for all three: <code>Venora!Demo2026</code>. They are real Supabase Auth users and every profile is linked to its <code>auth.users</code> row. Change them before the site is ever public.</p><h2><span class='n'>6</span>Deliberately not needed</h2><div class='note'><ul class='plain'><li><b>SUPABASE_SECRET_KEY / service_role key</b> — The API talks to Postgres directly over asyncpg; it never calls the REST API.</li><li><b>VENORA_API_ORIGIN</b> — Only used by local <code>next dev</code>. On Vercel, <code>vercel.json</code> already routes <code>/api/*</code> to the FastAPI service.</li><li><b>A key without the NEXT_PUBLIC_ prefix</b> — The browser only reads <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.</li><li><b>Supabase SMTP settings</b> — Auto-confirm is on now, so sign-up does not need to send mail. Only relevant if you later want real confirmation emails.</li><li><b>Any Vercel token or CLI login</b> — Deployment already runs through the connected GitHub app.</li></ul></div><h2><span class='n'>7</span>How to tell it worked</h2><div class='note'><ol class='steps'><li>After the redeploy finishes, open <code>venora-brown.vercel.app/api/health</code> - it should return <code>{"status":"ok"}</code>.</li><li>Then open <code>/venues</code>. Real venues means the database URL worked.</li><li>Then sign in as <code>claire.bennett@midlandsadvisory.co.uk</code>. Reaching <code>/dashboard</code> means the JWT secret worked.</li><li>If it still fails, send me the URL and what you saw. I can read the deployment log and tell you which of the two is still wrong.</li></ol></div><footer>Built from <code>scripts/setup-needed-content.py</code>, the same content that produced the PDF. If the dashboard wording differs slightly, the stable parts are the section names: <b>Connect</b>, and <b>Project Settings → JWT Keys</b>.</footer></div></body></html>
