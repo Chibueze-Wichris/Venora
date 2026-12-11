@@ -158,6 +158,10 @@ def build_app(prefix: str = "") -> FastAPI:
             # the anon key. Report whether a usable secret is actually loaded,
             # never the secret itself.
             "jwt_secret_configured": bool(current.supabase_jwt_secret),
+            # Which project this function actually belongs to. A second project
+            # ("venora-api") exists on the same team with its own variables;
+            # secrets added there are invisible here and nothing else says so.
+            "project": os.getenv("VERCEL_PROJECT_NAME"),
             "auth_mode": "dev" if current.is_dev_auth else "jwt",
             "deployed": deployed,
             "detail": (
