@@ -51,9 +51,22 @@ _JWT_STEPS = [
 ]
 
 _DB_NOTE = (
-    "Percent-encode any of <code>@ : / ? #</code> in the password - a raw <code>@</code> or "
-    "<code>:</code> splits the URL and gives a confusing DNS error. The code already handles "
-    "this pooler: it turns off prepared statements, as transaction mode requires."
+    "Two things about the string are worth knowing. The username must read "
+    "<code>postgres.&lt;project-ref&gt;</code> - plain <code>postgres</code> is only valid on the "
+    "direct connection, and on the pooler it means there is no tenant to route to. And the "
+    "password must replace the literal <code>[YOUR-PASSWORD]</code> placeholder: the dashboard "
+    "copies the placeholder, never the real password, and the pooler rejects the placeholder "
+    "with the same message a wrong password gives."
+)
+
+_PASSWORD_NOTE = (
+    "A rejected password is the same error whether it is wrong, masked, truncated, or has an "
+    "unencoded special character in it. In order of likelihood: (1) the placeholder was left "
+    "in place; (2) the password was typed from memory rather than copied - the dashboard only "
+    "shows it once, at creation, so reset it to get a value you can see; (3) it contains "
+    "<code>@ : / ? # &amp;</code> and was not percent-encoded; (4) a trailing space or newline "
+    "came along with the paste. Resetting the password fixes (2) but breaks anything still "
+    "using the old one."
 )
 
 _JWT_CAUTION = (
@@ -90,7 +103,7 @@ ROWS = [
             "and the API answers <code>503 database_unavailable</code>."
         ),
         "caution": None,
-        "note": _DB_NOTE + " " + _DB_BLANK_NOTE,
+        "note": _DB_NOTE + " " + _PASSWORD_NOTE + " " + _DB_BLANK_NOTE,
     },
     {
         "key": "SUPABASE_JWT_SECRET",

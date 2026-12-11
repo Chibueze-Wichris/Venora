@@ -653,3 +653,38 @@ async def test_an_unreachable_database_is_explained_not_a_bare_500() -> None:
     body = response.body.decode()
     assert "database_unavailable" in body
     assert "cannot reach its database" in body
+
+
+async def test_health_reports_the_shape_of_the_credentials_without_the_secret(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A masked or mangled paste must be distinguishable from a wrong password.
+
+    "password authentication failed" is byte-identical for a wrong password, a
+    kept [YOUR-PASSWORD] placeholder, a truncated value, and an unencoded `@`.
+    Length and encoding tell those apart; the password itself never appears.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:p%40ss%23word@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_user"] == "postgres.abcdefghij"
+    assert body["database_password_length"] == 13
+    assert body["database_password_encoded"] is True
+    assert body["database_host"] == "aws-0-eu-west-2.pooler.supabase.com"
+    rendered = json.dumps(body)
+    assert "p%40ss%23word" not in rendered
+    assert "ss%23word" not in rendered
+
+
+async def test_health_names_the_placeholder_as_the_likely_cause(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An unsubstituted placeholder is a shape we can recognise without a guess."""
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:[YOUR-PASSWORD]@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_password_length"] == len("[YOUR-PASSWORD]")

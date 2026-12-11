@@ -139,6 +139,19 @@ def build_app(prefix: str = "") -> FastAPI:
             # indistinguishable guesswork. asyncpg messages never echo the
             # password, but the string is still trimmed as a precaution.
             db_error = str(exc).strip()[:300]
+        # When the server rejected the credentials, say which fact about them is
+        # most often the reason. Deliberately generic: it must not reveal
+        # anything beyond the shape already reported above.
+        password_rejected = bool(db_error and "password authentication failed" in db_error)
+        credential_hint = (
+            "The server reached Postgres and rejected the password. Check, in order: "
+            "the string still contains the literal [YOUR-PASSWORD] placeholder; the "
+            "password was copied from Database Settings and not retyped; any of "
+            "@ : / ? # & in it were percent-encoded; and no whitespace or newline was "
+            "pasted with it."
+            if password_rejected
+            else None
+        )
         # Deployed-but-dev-auth is the one state that silently disables
         # authentication, so it is reported as a failure here rather than being
         # hidden behind "status: ok".
@@ -152,6 +165,13 @@ def build_app(prefix: str = "") -> FastAPI:
             # decide whether the function is even looking at the right database.
             "database_url_source": current.database_url_source,
             "database_host": current.database_host,
+            # The shape of the credentials, never the credentials. "password
+            # authentication failed" is the same message for a wrong password,
+            # a masked paste, a truncated value and an unencoded special
+            # character; these three fields narrow it without printing a secret.
+            "database_user": current.database_user,
+            "database_password_length": current.database_password_length,
+            "database_password_encoded": current.database_password_encoded,
             # A `sensitive` variable whose value was left blank arrives as "".
             # It is present in the dashboard, so it looks configured while
             # giving the API nothing — the same trap DEPLOYING.md documents for
@@ -163,6 +183,7 @@ def build_app(prefix: str = "") -> FastAPI:
             # secrets added there are invisible here and nothing else says so.
             "project": os.getenv("VERCEL_PROJECT_NAME"),
             "auth_mode": "dev" if current.is_dev_auth else "jwt",
+            "credential_hint": credential_hint,
             "deployed": deployed,
             "detail": (
                 "VENORA_AUTH_MODE is dev on a deployed instance; every caller can "

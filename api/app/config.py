@@ -32,6 +32,13 @@ class Settings:
     # otherwise indistinguishable from one with a wrong password in it.
     database_url_source: str = "fallback"
     database_host: str | None = None
+    # The *shape* of what arrived, for reporting only: the user part as written,
+    # how long the password is, and whether it arrived percent-encoded. None of
+    # these is the secret, and all three decide whether a paste that looks
+    # correct will authenticate.
+    database_user: str | None = None
+    database_password_length: int | None = None
+    database_password_encoded: bool = False
 
     @property
     def is_dev_auth(self) -> bool:
@@ -78,6 +85,9 @@ def load_settings() -> Settings:
         is_serverless=_serverless(),
         database_url_source=database_url_source,
         database_host=_host_of(database_url),
+        database_user=_user_of(database_url),
+        database_password_length=_password_length(database_url),
+        database_password_encoded=_password_is_encoded(database_url),
     )
 
 
@@ -89,6 +99,50 @@ def _host_of(database_url: str) -> str | None:
         return urlparse(database_url).hostname
     except ValueError:
         return None
+
+
+def _user_of(database_url: str) -> str | None:
+    """User part exactly as written, for reporting only.
+
+    On the shared pooler this must read ``postgres.<project-ref>``. It is not a
+    secret: the form ``postgres`` vs ``postgres.<ref>`` is the difference
+    between a routable and a non-routable connection.
+    """
+    from urllib.parse import urlparse
+
+    try:
+        return urlparse(database_url).username
+    except ValueError:
+        return None
+
+
+def _password_of(database_url: str) -> str | None:
+    """The raw password as it appears in the URL, or None.
+
+    Split by hand rather than with urlparse: urlparse silently drops an
+    unencoded ``#`` (it begins a fragment) and percent-decodes the rest, so it
+    cannot tell "the password contains an @ or #" from "the password is wrong".
+    """
+    scheme, _, remainder = database_url.partition("://")
+    if not remainder:
+        return None
+    authority = remainder.split("/", 1)[0]
+    if "@" not in authority:
+        return None
+    userinfo = authority.rsplit("@", 1)[0]
+    if ":" not in userinfo:
+        return None
+    return userinfo.split(":", 1)[1].split("?", 1)[0]
+
+
+def _password_length(database_url: str) -> int | None:
+    password = _password_of(database_url)
+    return None if password is None else len(password)
+
+
+def _password_is_encoded(database_url: str) -> bool:
+    password = _password_of(database_url)
+    return bool(password and "%" in password)
 
 
 def _serverless() -> bool:

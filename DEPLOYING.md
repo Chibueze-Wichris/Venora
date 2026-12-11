@@ -109,6 +109,23 @@ Connections must go through the **pooler**: a serverless function opens its own
 connections, and the pooler is the only place they can be shared. `db.py` already
 sets `statement_cache_size=0`, which transaction-mode PgBouncer requires.
 
+Two properties of the string matter, and `/api/health` reports both (plus the
+password's length and whether it is percent-encoded - never the value):
+
+- **The username is `postgres.<project-ref>`.** The shared pooler is
+  multi-tenant and finds the project from the username. Plain `postgres` is
+  valid only on the direct connection; against the pooler it means there is no
+  tenant, which Supabase answers with `Tenant or user not found` rather than an
+  authentication failure. If the error names the user, the tenant was resolved
+  and the username was fine.
+- **The password must replace the `[YOUR-PASSWORD]` placeholder.** The
+  dashboard copies the placeholder, never the secret. A leftover placeholder is
+  rejected with exactly the same `password authentication failed` message as a
+  genuinely wrong password, which is why the length is reported.
+
+Resetting the database password is the reliable way to recover a lost one, but
+it invalidates the value in every environment that holds the old one.
+
 ## Verifying a deployment from outside
 
 `curl` from CI cannot reach `*.vercel.app` here (no egress), and Hobby's
