@@ -142,16 +142,36 @@ def build_app(prefix: str = "") -> FastAPI:
         # When the server rejected the credentials, say which fact about them is
         # most often the reason. Deliberately generic: it must not reveal
         # anything beyond the shape already reported above.
+        # Strip whitespace before deciding: a value pasted from a dashboard copy
+        # box routinely carries a trailing newline, and the hint should name
+        # that as the cause rather than list it as one possibility among four.
+        from .config import has_paste_damage
+
         password_rejected = bool(db_error and "password authentication failed" in db_error)
-        credential_hint = (
-            "The server reached Postgres and rejected the password. Check, in order: "
-            "the string still contains the literal [YOUR-PASSWORD] placeholder; the "
-            "password was copied from Database Settings and not retyped; any of "
-            "@ : / ? # & in it were percent-encoded; and no whitespace or newline was "
-            "pasted with it."
-            if password_rejected
-            else None
+        damaged = has_paste_damage(os.getenv("SUPABASE_DB_URL") or "")
+        placeholder_kept = any(
+            (os.getenv(name) or "").find("[YOUR-PASSWORD]") >= 0
+            for name in ("SUPABASE_DB_URL", "SUPABASE_DATABASE_URL", "DATABASE_URL")
         )
+        if damaged:
+            credential_hint = (
+                "The connection string contains whitespace or a newline, usually a trailing "
+                "line break picked up when copying it. Re-save the value without it."
+            )
+        elif placeholder_kept:
+            credential_hint = (
+                "The connection string still contains the literal [YOUR-PASSWORD] placeholder. "
+                "Replace it with the database password; Supabase never fills it in."
+            )
+        elif password_rejected:
+            credential_hint = (
+                "The server reached Postgres and rejected the password. Check, in order: the "
+                "password was copied from Database Settings and not retyped; any of "
+                "@ : / ? # & in it were percent-encoded; and the value matches the password "
+                "most recently set, since a reset invalidates the old one everywhere."
+            )
+        else:
+            credential_hint = None
         # Deployed-but-dev-auth is the one state that silently disables
         # authentication, so it is reported as a failure here rather than being
         # hidden behind "status: ok".

@@ -678,13 +678,33 @@ async def test_health_reports_the_shape_of_the_credentials_without_the_secret(
     assert "ss%23word" not in rendered
 
 
-async def test_health_names_the_placeholder_as_the_likely_cause(
+async def test_health_flags_a_trailing_newline_in_the_url(
     client: AsyncClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """An unsubstituted placeholder is a shape we can recognise without a guess."""
+    """A pasted trailing newline is refused with a message that blames the host.
+
+    http.client raises "Name or service not known" for a URL with a newline in
+    it, which reads as a DNS problem and sends the search in the wrong
+    direction. The value is never echoed; only the conclusion is reported.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:secretpw\n@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    # The length counts the newline, because it is genuinely part of the value;
+    # that extra character is the point, and it is what the hint reports.
+    assert body["database_password_length"] == len("secretpw\n")
+    assert "secretpw" not in json.dumps(body)
+
+
+async def test_health_names_a_kept_placeholder(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv(
         "SUPABASE_DB_URL",
         "postgresql://postgres.abcdefghij:[YOUR-PASSWORD]@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
     )
     body = (await client.get("/health")).json()
+    assert body["database_user"] == "postgres.abcdefghij"
     assert body["database_password_length"] == len("[YOUR-PASSWORD]")

@@ -54,7 +54,13 @@ def load_settings() -> Settings:
     database_url_source = "fallback"
     for candidate in ("SUPABASE_DB_URL", "SUPABASE_DATABASE_URL", "DATABASE_URL"):
         value = os.getenv(candidate)
-        if value and value.strip():
+        # Trim around the value: a dashboard copy box hands over a trailing
+        # line break easily, and http.client answers it with "Name or service
+        # not known", which reads as a DNS fault. Whitespace *inside* the
+        # userinfo is left alone and reported instead, because a password may
+        # legitimately contain a space.
+        value = value.strip() if value else value
+        if value:
             database_url = value
             database_url_source = candidate
             break
@@ -85,7 +91,7 @@ def load_settings() -> Settings:
         is_serverless=_serverless(),
         database_url_source=database_url_source,
         database_host=_host_of(database_url),
-        database_user=_user_of(database_url),
+        database_user=_user_as_sent(database_url),
         database_password_length=_password_length(database_url),
         database_password_encoded=_password_is_encoded(database_url),
     )
@@ -101,29 +107,16 @@ def _host_of(database_url: str) -> str | None:
         return None
 
 
-def _user_of(database_url: str) -> str | None:
-    """User part exactly as written, for reporting only.
-
-    On the shared pooler this must read ``postgres.<project-ref>``. It is not a
-    secret: the form ``postgres`` vs ``postgres.<ref>`` is the difference
-    between a routable and a non-routable connection.
-    """
-    from urllib.parse import urlparse
-
-    try:
-        return urlparse(database_url).username
-    except ValueError:
-        return None
-
-
-def _password_of(database_url: str) -> str | None:
-    """The raw password as it appears in the URL, or None.
+def _userinfo_of(database_url: str) -> tuple[str, str] | None:
+    """(username, password) exactly as they appear in the URL, or None.
 
     Split by hand rather than with urlparse: urlparse silently drops an
     unencoded ``#`` (it begins a fragment) and percent-decodes the rest, so it
     cannot tell "the password contains an @ or #" from "the password is wrong".
+    It also truncates the password at a newline, which is exactly the paste
+    damage this function exists to catch.
     """
-    scheme, _, remainder = database_url.partition("://")
+    _, _, remainder = database_url.partition("://")
     if not remainder:
         return None
     authority = remainder.split("/", 1)[0]
@@ -132,7 +125,38 @@ def _password_of(database_url: str) -> str | None:
     userinfo = authority.rsplit("@", 1)[0]
     if ":" not in userinfo:
         return None
-    return userinfo.split(":", 1)[1].split("?", 1)[0]
+    user, _, password = userinfo.partition(":")
+    return user, password.split("?", 1)[0]
+
+
+def _password_of(database_url: str) -> str | None:
+    parts = _userinfo_of(database_url)
+    return None if parts is None else parts[1]
+
+
+def _user_as_sent(database_url: str) -> str:
+    """The user part as it will actually be transmitted.
+
+    Percent-encoded bytes are decoded because that is what the server compares;
+    showing the encoded form would make a correct ``postgres.%72ef`` look wrong.
+    """
+    from urllib.parse import unquote
+
+    parts = _userinfo_of(database_url)
+    return "" if parts is None else unquote(parts[0]).strip()
+
+
+def has_paste_damage(database_url: str) -> bool:
+    """Whitespace or a newline inside the userinfo.
+
+    A trailing newline is refused by http.client with an exception that reads
+    like a DNS failure ("Name or service not known"), which sends the search
+    after the host instead of after the paste.
+    """
+    parts = _userinfo_of(database_url)
+    if parts is None:
+        return False
+    return any(char.isspace() for part in parts for char in part)
 
 
 def _password_length(database_url: str) -> int | None:
