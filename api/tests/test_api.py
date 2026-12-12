@@ -746,3 +746,37 @@ async def test_health_flags_a_partially_encoded_url(
     )
     body = (await client.get("/health")).json()
     assert body["database_url_malformed"] is True
+
+
+async def test_health_checks_the_jwt_secret_against_the_anon_key(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A wrong secret is silent: sign-in works, then every request is rejected.
+
+    The anon key is a public JWT signed with the same secret, so verifying it
+    settles the question without any credential leaving the process.
+    """
+    import base64
+    import hashlib
+    import hmac
+
+    def b64(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+    def make_anon(secret: str) -> str:
+        header = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+        payload = b64(json.dumps({"role": "anon"}).encode())
+        signature = b64(hmac.new(secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest())
+        return f"{header}.{payload}.{signature}"
+
+    real_secret = "the-projects-real-jwt-secret-0123456789"
+    monkeypatch.setenv("NEXT_PUBLIC_SUPABASE_ANON_KEY", make_anon(real_secret))
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", real_secret)
+    assert (await client.get("/health")).json()["jwt_secret_matches_anon_key"] is True
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "a-completely-different-secret-0000")
+    body = (await client.get("/health")).json()
+    assert body["jwt_secret_matches_anon_key"] is False
+    # The secret itself must never appear in the response.
+    assert "a-completely-different-secret-0000" not in json.dumps(body)

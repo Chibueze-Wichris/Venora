@@ -243,6 +243,33 @@ def _password_is_encoded(database_url: str) -> bool:
     return bool(password and "%" in password)
 
 
+def jwt_secret_signs_anon_key(jwt_secret: str | None, anon_key: str | None) -> bool | None:
+    """Does the configured secret actually verify the browser's public key?
+
+    The anon key is a JWT signed with the project's JWT secret, and it is
+    public by design (``NEXT_PUBLIC_*``). Re-signing its header and payload with
+    the configured secret therefore proves, without any credential leaving the
+    process, whether this deployment can verify the tokens Supabase issues to
+    the browser. A mismatch is the silent case: every sign-in succeeds at
+    Supabase and is then rejected here as "session expired".
+
+    Returns None when either value is unavailable, which is not a failure.
+    """
+    import base64
+    import hashlib
+    import hmac
+
+    if not jwt_secret or not anon_key:
+        return None
+    parts = anon_key.split(".")
+    if len(parts) != 3:
+        return None
+    signing_input = f"{parts[0]}.{parts[1]}".encode()
+    expected = hmac.new(jwt_secret.encode(), signing_input, hashlib.sha256).digest()
+    actual = base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
+    return hmac.compare_digest(expected, actual)
+
+
 def _serverless() -> bool:
     """True inside a function runtime that freezes between requests."""
     return bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))

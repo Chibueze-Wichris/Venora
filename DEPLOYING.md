@@ -98,6 +98,13 @@ Never set this to a guess. The API verifies signatures, and an invented value
 looks configured while rejecting every real token — which is how the first
 attempt at this went wrong.
 
+`/api/health` settles this without reading the secret back: it reports
+`jwt_secret_matches_anon_key`, computed by re-signing the public anon key's
+header and payload with the configured secret. The anon key is a JWT signed with
+the same secret, so a match proves the deployment can verify the tokens Supabase
+issues to the browser. `false` means sign-in will appear to work and every
+subsequent request will be rejected as an expired session.
+
 ## The database URL
 
 Supabase → project → **Connect** gives the pooler string (port `6543`). Paste it

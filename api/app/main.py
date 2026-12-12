@@ -20,7 +20,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
-from .config import load_settings
+from .config import jwt_secret_signs_anon_key, load_settings
 from .db import close_pool
 from .errors import database_error_handler, http_error_handler, validation_error_handler
 from .routers import admin, bookings, briefs, console, dashboard, quotes, session, venues
@@ -155,6 +155,9 @@ def build_app(prefix: str = "") -> FastAPI:
         )
         # Checked before the password hypotheses: a bad scheme or an @ that got
         # encoded is a structural fault, and no password is even compared.
+        secret_matches = jwt_secret_signs_anon_key(
+            current.supabase_jwt_secret, os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+        )
         if current.database_url_malformed:
             credential_hint = (
                 "The connection string is only partly percent-encoded: the @ that separates "
@@ -184,6 +187,13 @@ def build_app(prefix: str = "") -> FastAPI:
                 "password was copied from Database Settings and not retyped; any of "
                 "@ : / ? # & in it were percent-encoded; and the value matches the password "
                 "most recently set, since a reset invalidates the old one everywhere."
+            )
+        elif secret_matches is False:
+            credential_hint = (
+                "SUPABASE_JWT_SECRET does not verify the project's anon key, so it is not "
+                "this project's JWT secret. Sign-in will appear to succeed and every "
+                "signed-in request will be rejected as an expired session. Copy it from "
+                "Project Settings -> JWT Keys, and do not press Rotate or Migrate."
             )
         else:
             credential_hint = None
@@ -215,6 +225,14 @@ def build_app(prefix: str = "") -> FastAPI:
             # the anon key. Report whether a usable secret is actually loaded,
             # never the secret itself.
             "jwt_secret_configured": bool(current.supabase_jwt_secret),
+            # Configured is not the same as correct, and a wrong secret fails
+            # silently: Supabase signs the user in, then every verified request
+            # is rejected as an expired session. The anon key is a public JWT
+            # signed with this same secret, so it can be used to check.
+            "jwt_secret_matches_anon_key": jwt_secret_signs_anon_key(
+                current.supabase_jwt_secret,
+                os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
+            ),
             # Which project this function actually belongs to. A second project
             # ("venora-api") exists on the same team with its own variables;
             # secrets added there are invisible here and nothing else says so.
