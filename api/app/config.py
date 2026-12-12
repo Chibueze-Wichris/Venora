@@ -39,6 +39,8 @@ class Settings:
     database_user: str | None = None
     database_password_length: int | None = None
     database_password_encoded: bool = False
+    database_password_decoded: bool = False
+    database_url_malformed: bool = False
 
     @property
     def is_dev_auth(self) -> bool:
@@ -66,8 +68,19 @@ def load_settings() -> Settings:
             break
     if not database_url:
         database_url = "postgresql://venora:venora@127.0.0.1:5432/venora"
+    # A URL that arrived fully percent-encoded ("postgresql%3A%2F%2F...") has no
+    # scheme to parse: asyncpg reports `scheme is expected to be either
+    # "postgresql" or "postgres", got ''`, which reads as a broken config rather
+    # than as an over-encoded paste. Percent-encoding belongs to the password's
+    # reserved characters only, so one whole-string decode is always the intent.
+    database_url = _decode_whole_url(database_url)
     # asyncpg wants postgresql:// not postgres://, and no libpq-only params.
     database_url = database_url.replace("postgres://", "postgresql://", 1)
+    # Double-encoded passwords (%2523 for a literal "23") would be sent as
+    # "%2523" and rejected. Collapsing is opt-in in the naive sense: it only
+    # happens when decoding produces a valid URL and changes the password, and
+    # the health endpoint reports that it happened.
+    database_url, password_fixed = _collapse_double_encoded_password(database_url)
     # Supabase's dashboard hands out the pooler URL with `?sslmode=require`.
     # The driver takes TLS as a connection argument, so the query parameter has
     # to come off; db.py sets the ssl argument when the host needs it.
@@ -94,6 +107,13 @@ def load_settings() -> Settings:
         database_user=_user_as_sent(database_url),
         database_password_length=_password_length(database_url),
         database_password_encoded=_password_is_encoded(database_url),
+        database_password_decoded=password_fixed,
+        # A DSN that still has no "@" after whole-URL decoding was only
+        # *partially* encoded: the "@" before the host became "%40", so the
+        # driver reads the host as part of the username and compares a password
+        # that was never sent. That failure looks like bad credentials, which is
+        # precisely why it needs naming.
+        database_url_malformed=("://" in database_url and "@" not in database_url),
     )
 
 
@@ -127,6 +147,60 @@ def _userinfo_of(database_url: str) -> tuple[str, str] | None:
         return None
     user, _, password = userinfo.partition(":")
     return user, password.split("?", 1)[0]
+
+
+def _decode_whole_url(database_url: str) -> str:
+    """Undo a whole-URL percent-encoding, and only that.
+
+    The tell is unambiguous: a real DSN contains ``://`` and ``@``; a
+    percent-encoded copy of one contains ``%3A%2F%2F`` and ``%40`` and no
+    scheme at all. Decoding only when the result is a parseable URL keeps this
+    from corrupting a correct value.
+    """
+    from urllib.parse import unquote
+
+    if "://" in database_url or "%3A" not in database_url.upper():
+        return database_url
+    decoded = unquote(database_url)
+    if "://" in decoded and "@" in decoded:
+        return decoded
+    return database_url
+
+
+def _collapse_double_encoded_password(database_url: str) -> tuple[str, bool]:
+    """Send the password the user meant when they encoded it twice.
+
+    ``%2540`` decodes to the literal text ``%40``, which the server compares as
+    four characters rather than as ``@``. One further decode restores the
+    intent. Only applied when the extra pass actually changes the password.
+    """
+    from urllib.parse import unquote
+
+    parts = _userinfo_of(database_url)
+    if parts is None:
+        return database_url, False
+    user, password = parts
+    if "%25" not in password:
+        return database_url, False
+    decoded = unquote(password)
+    if decoded == password:
+        return database_url, False
+
+    scheme, _, tail = database_url.partition("://")
+    _, _, hostpart = tail.rpartition("@")
+    return f"{scheme}://{user}:{decoded}@{hostpart}", True
+
+
+def userinfo_has_encoded_at(database_url: str) -> bool:
+    """True when a ``%40`` in the userinfo was almost certainly meant as ``@``.
+
+    This is the pooler host arriving percent-encoded while the rest of the URL
+    is not, which happens when only part of the string is passed through an
+    encoder. The decoded ``@`` then sits inside the username, and the driver
+    treats everything after the real ``@`` as the password.
+    """
+    parts = _userinfo_of(database_url)
+    return bool(parts and "%40" in parts[0].upper())
 
 
 def _password_of(database_url: str) -> str | None:

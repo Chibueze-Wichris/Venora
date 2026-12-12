@@ -708,3 +708,41 @@ async def test_health_names_a_kept_placeholder(
     body = (await client.get("/health")).json()
     assert body["database_user"] == "postgres.abcdefghij"
     assert body["database_password_length"] == len("[YOUR-PASSWORD]")
+
+
+async def test_health_recovers_a_whole_url_percent_encoding(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Encoding the entire URI leaves no scheme, which reads as a broken config.
+
+    It is a mechanical paste error, not a credential one, and the intent is
+    never ambiguous: a percent-encoded copy of a URL is still that URL.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql%3A%2F%2Fpostgres.abcdefghij%3AsHn7bKLKsqRI8aG7"
+        "%40aws-0-eu-west-2.pooler.supabase.com%3A6543%2Fpostgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_host"] == "aws-0-eu-west-2.pooler.supabase.com"
+    assert body["database_user"] == "postgres.abcdefghij"
+    # The decoded password is 16 characters - the length the URI actually carries.
+    assert body["database_password_length"] == 16
+    assert body["database_url_malformed"] is False
+
+
+async def test_health_flags_a_partially_encoded_url(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An encoded @ before the host turns the host into part of the username.
+
+    That fails with a password error even though the password was never the
+    problem, so it has to be reported as a structural fault.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:sHn7bKLKsqRI8aG7"
+        "%40aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_url_malformed"] is True

@@ -153,7 +153,22 @@ def build_app(prefix: str = "") -> FastAPI:
             (os.getenv(name) or "").find("[YOUR-PASSWORD]") >= 0
             for name in ("SUPABASE_DB_URL", "SUPABASE_DATABASE_URL", "DATABASE_URL")
         )
-        if damaged:
+        # Checked before the password hypotheses: a bad scheme or an @ that got
+        # encoded is a structural fault, and no password is even compared.
+        if current.database_url_malformed:
+            credential_hint = (
+                "The connection string is only partly percent-encoded: the @ that separates "
+                "the password from the host was encoded too, so the driver reads the host as "
+                "part of the user name. Re-copy the string from Supabase; encode only "
+                "characters inside the password, never the @ or the ://."
+            )
+        elif db_error and "scheme is expected" in db_error:
+            credential_hint = (
+                "The whole connection string was percent-encoded, so it has no postgresql:// "
+                "scheme left in it. Paste it exactly as Supabase shows it and encode only "
+                "characters inside the password."
+            )
+        elif damaged:
             credential_hint = (
                 "The connection string contains whitespace or a newline, usually a trailing "
                 "line break picked up when copying it. Re-save the value without it."
@@ -192,6 +207,8 @@ def build_app(prefix: str = "") -> FastAPI:
             "database_user": current.database_user,
             "database_password_length": current.database_password_length,
             "database_password_encoded": current.database_password_encoded,
+            "database_password_decoded": current.database_password_decoded,
+            "database_url_malformed": current.database_url_malformed,
             # A `sensitive` variable whose value was left blank arrives as "".
             # It is present in the dashboard, so it looks configured while
             # giving the API nothing — the same trap DEPLOYING.md documents for
