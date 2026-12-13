@@ -176,6 +176,16 @@ VERCEL_STEPS = [
     "Click <b>Save</b>, then <b>Deployments</b> → newest → <b>⋯</b> → <b>Redeploy</b>",
 ]
 
+VENUE_LOGIN_NOTE = (
+    "Venue login is not an environment variable. It is one row in "
+    "<code>venora.venue_members</code>, joined to <code>profiles</code> by email. "
+    "The seed creates exactly one: <b>tom.harding@watersideleicester.co.uk</b> on "
+    "<b>Waterside Conference Centre</b>. The other four venues have no member, so "
+    "no account can sign in as them and their enquiries cannot be answered until a "
+    "row is added. A buyer account and a venue console are separate grants: the "
+    "same person can hold both."
+)
+
 NOT_NEEDED = [
     (
         "SUPABASE_SECRET_KEY / service_role key",

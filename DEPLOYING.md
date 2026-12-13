@@ -133,6 +133,49 @@ password's length and whether it is percent-encoded - never the value):
 Resetting the database password is the reliable way to recover a lost one, but
 it invalidates the value in every environment that holds the old one.
 
+## Who can see what: buyers and venues
+
+Both roles sign in through the same Supabase Auth, and the API decides what they
+see from one table.
+
+**A buyer** is anyone who signs up. `POST /api/session` calls `ensure_profile`,
+which creates the `venora.profiles` row (role `buyer`) on first visit, and a
+trigger on `auth.users` does the same at signup. No setup is required, but a
+buyer with no `business_id` gets an empty dashboard and `409 onboarding_required`
+when sending a brief — so a profile row alone is not enough to run the loop.
+
+**A venue manager** is decided by `venora.venue_members`, joined to `profiles` by
+email (`venue_ops.member_venue`). One row grants that account access to exactly
+one venue's console at `/console`, and to nothing else. Consequences worth
+knowing before a demo:
+
+- Seeding the demo creates **one** member: `tom.harding@watersideleicester.co.uk`
+  on Waterside Conference Centre. The other four venues have no member at all, so
+  nobody can sign in as them and their enquiries cannot be answered.
+- A user can be both: the membership join is by email, so adding a row is enough
+  to give an existing buyer account a venue console.
+- `403 "This account is not a member of a venue"` is the whole failure mode. It
+  is not a configuration error and no environment variable changes it.
+
+Venues do not accept quotes; they *send* them. `PUT /api/console/enquiries/{id}/quote`
+with `send: true` writes the `proposals` and `proposal_items` rows and moves the
+enquiry to `quoted` and the brief to `quotes_in`. The buyer then accepts on
+`/book/{quoteId}`, and the venue confirms the resulting booking.
+
+## One definition of an actionable quote
+
+Three screens report how many quotes a brief has. They used to each decide for
+themselves, and disagreed: the quotes page counted `('sent','accepted')`, the
+dashboard counted only `'sent'` *and* required the quote to still be in date, and
+the brief list counted `enquiries.status = 'quoted'` rather than proposals at
+all. A booked brief therefore showed "1 quoted" in its list entry and "0 quotes
+ready" on the dashboard, for the same quote.
+
+`repo/quotes.py::actionable_quote_filter` is now the single definition — a quote
+in `('sent','accepted')` that is either accepted or still within `valid_until` —
+and all three call it. If a fourth caller appears, use it rather than writing a
+new predicate.
+
 ## Verifying a deployment from outside
 
 `curl` from CI cannot reach `*.vercel.app` here (no egress), and Hobby's

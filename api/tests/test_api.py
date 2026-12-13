@@ -780,3 +780,26 @@ async def test_health_checks_the_jwt_secret_against_the_anon_key(
     assert body["jwt_secret_matches_anon_key"] is False
     # The secret itself must never appear in the response.
     assert "a-completely-different-secret-0000" not in json.dumps(body)
+
+
+async def test_a_booked_brief_counts_its_accepted_quote_everywhere(
+    client: AsyncClient, database_url: str
+) -> None:
+    """The quotes page, the dashboard counter and the brief list must agree.
+
+    They used to disagree: the dashboard counted only status 'sent' and ignored
+    an accepted quote, so a brief that had been booked reported zero quotes
+    ready while its own list entry said one. An accepted quote is actionable
+    even when its validity date has passed - it is the one the buyer chose.
+    """
+    await client.get("/session")  # ensures the seeded buyer's profile exists
+    briefs = (await client.get("/briefs")).json()["briefs"]
+    booked = next(b for b in briefs if b["status"] == "booked")
+    assert booked["quoted_count"] >= 1
+
+    quotes = (await client.get(f"/briefs/{booked['id']}/quotes")).json()
+    assert len(quotes["quotes"]) == booked["quoted_count"]
+
+    dashboard = (await client.get("/dashboard")).json()
+    assert dashboard["quotes_ready"] >= 1
+    assert dashboard["quotes_ready"] >= booked["quoted_count"]

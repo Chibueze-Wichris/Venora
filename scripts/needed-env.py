@@ -199,6 +199,7 @@ def render_html(c) -> str:
         "every profile is linked to its <code>auth.users</code> row. Change them before the "
         "site is ever public.</p>"
     )
+    parts.append(f"<p class='effect'>{c.VENUE_LOGIN_NOTE}</p>")
 
     parts.append("<h2><span class='n'>6</span>Deliberately not needed</h2>")
     parts.append("<div class='note'><ul class='plain'>")
@@ -418,6 +419,7 @@ def render_pdf(c, out: Path) -> None:
                "They are real Supabase Auth users and every profile is linked to its "
                "<font face='Mono'>auth.users</font> row. Change them before the site is public.",
                8, colour=MUTED))
+    S.append(P(c.VENUE_LOGIN_NOTE, 8, colour=MUTED, space=1.5 * mm))
 
     # Kept whole: a bullet list split across a page turn reads as two lists.
     keep6: list = [
