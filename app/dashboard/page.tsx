@@ -60,7 +60,13 @@ function DashboardView() {
   }
 
   const data = dashboard.data;
-  const firstQuoteBrief = (briefs.data?.briefs ?? []).find((brief) => brief.quoted_count > 0);
+  // The brief list is already ordered by updated_at desc, so the first brief
+  // with quotes is the one most recently acted on. Picking any brief with
+  // quotes silently pointed the banner at a seeded demo brief while the brief
+  // the buyer had just written sat at "0 quotes" above it.
+  const quoteBriefs = (briefs.data?.briefs ?? []).filter((brief) => brief.quoted_count > 0);
+  const firstQuoteBrief = quoteBriefs[0];
+  const othersWithQuotes = quoteBriefs.length - 1;
 
   return (
     <div className="mx-auto max-w-shell px-4 py-10 md:px-8 md:py-14">
@@ -87,10 +93,17 @@ function DashboardView() {
                 {data.quotes_ready} {data.quotes_ready === 1 ? "quote" : "quotes"} ready
               </StatusChip>
               <p className="mt-2 font-display text-2xl text-ink">
-                {firstQuoteBrief.title} has quotes to compare
+                &ldquo;{firstQuoteBrief.title}&rdquo; has quotes to compare
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                {firstQuoteBrief.quoted_count} venues replied. Totals are calculated, VAT separated.
+                {firstQuoteBrief.quoted_count} {firstQuoteBrief.quoted_count === 1 ? "venue" : "venues"} replied
+                {firstQuoteBrief.fields?.event_date
+                  ? ` for ${longDate(firstQuoteBrief.fields.event_date)}`
+                  : ""}
+                . Totals are calculated, VAT separated.
+                {othersWithQuotes > 0
+                  ? ` ${othersWithQuotes} other ${othersWithQuotes === 1 ? "brief has" : "briefs have"} quotes too.`
+                  : ""}
               </p>
             </div>
             <Link href={`/briefs/${firstQuoteBrief.id}/quotes`} className="btn btn-primary shrink-0">

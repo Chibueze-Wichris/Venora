@@ -6,6 +6,7 @@ from datetime import date
 
 from ..db import execute, fetch, fetchrow, transaction
 from ..domain.dates import format_date_long, iso_timestamp
+from .quotes import actionable_quote_filter
 
 
 def _fields_from_row(row) -> dict:
@@ -250,10 +251,16 @@ async def _insert_brief(conn, profile: dict, title: str, fields: dict, brief_tex
 
 async def list_briefs(business_id: str) -> list[dict]:
     rows = await fetch(
-        """
+        f"""
         select er.*,
                count(e.id) as enquiry_count,
-               count(e.id) filter (where e.status = 'quoted') as quoted_count
+               (
+                   select count(*)
+                     from venora.proposals p
+                     join venora.enquiries qe on qe.id = p.enquiry_id
+                    where qe.request_id = er.id
+                      and {actionable_quote_filter()}
+               ) as quoted_count
           from venora.event_requests er
           left join venora.enquiries e on e.request_id = er.id
          where er.business_id = $1
@@ -309,12 +316,12 @@ async def dashboard(business_id: str) -> dict:
         pipeline[brief["status"]] = pipeline.get(brief["status"], 0) + 1
 
     quotes_ready = await fetchrow(
-        """
+        f"""
         select count(distinct p.id) as n
           from venora.proposals p
           join venora.enquiries e on e.id = p.enquiry_id
           join venora.event_requests er on er.id = e.request_id
-         where er.business_id = $1 and p.status = 'sent' and p.valid_until >= current_date
+         where er.business_id = $1 and {actionable_quote_filter()}
         """,
         business_id,
     )

@@ -10,6 +10,7 @@ dev extras still runs the pure-domain suite.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -113,6 +114,25 @@ async def test_health_reports_the_database(client: AsyncClient) -> None:
     body = response.json()
     assert body["database"] == "ok"
     assert body["auth_mode"] == "dev"
+
+
+async def test_health_says_whether_a_jwt_secret_is_loaded(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A blank `sensitive` variable looks configured but gives the API nothing.
+
+    The dashboard shows the key, so "it is set" and "it is usable" are
+    different facts. Health reports the second, and never the value itself.
+    """
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "   ")
+    blank = (await client.get("/health")).json()
+    assert blank["jwt_secret_configured"] is False
+    assert "SUPABASE_JWT_SECRET" not in json.dumps(blank)
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "a-real-looking-secret")
+    real = (await client.get("/health")).json()
+    assert real["jwt_secret_configured"] is True
+    assert "a-real-looking-secret" not in json.dumps(real)
 
 
 async def test_session_returns_the_seeded_buyer(client: AsyncClient) -> None:
@@ -633,3 +653,153 @@ async def test_an_unreachable_database_is_explained_not_a_bare_500() -> None:
     body = response.body.decode()
     assert "database_unavailable" in body
     assert "cannot reach its database" in body
+
+
+async def test_health_reports_the_shape_of_the_credentials_without_the_secret(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A masked or mangled paste must be distinguishable from a wrong password.
+
+    "password authentication failed" is byte-identical for a wrong password, a
+    kept [YOUR-PASSWORD] placeholder, a truncated value, and an unencoded `@`.
+    Length and encoding tell those apart; the password itself never appears.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:p%40ss%23word@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_user"] == "postgres.abcdefghij"
+    assert body["database_password_length"] == 13
+    assert body["database_password_encoded"] is True
+    assert body["database_host"] == "aws-0-eu-west-2.pooler.supabase.com"
+    rendered = json.dumps(body)
+    assert "p%40ss%23word" not in rendered
+    assert "ss%23word" not in rendered
+
+
+async def test_health_flags_a_trailing_newline_in_the_url(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A pasted trailing newline is refused with a message that blames the host.
+
+    http.client raises "Name or service not known" for a URL with a newline in
+    it, which reads as a DNS problem and sends the search in the wrong
+    direction. The value is never echoed; only the conclusion is reported.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:secretpw\n@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    # The length counts the newline, because it is genuinely part of the value;
+    # that extra character is the point, and it is what the hint reports.
+    assert body["database_password_length"] == len("secretpw\n")
+    assert "secretpw" not in json.dumps(body)
+
+
+async def test_health_names_a_kept_placeholder(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:[YOUR-PASSWORD]@aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_user"] == "postgres.abcdefghij"
+    assert body["database_password_length"] == len("[YOUR-PASSWORD]")
+
+
+async def test_health_recovers_a_whole_url_percent_encoding(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Encoding the entire URI leaves no scheme, which reads as a broken config.
+
+    It is a mechanical paste error, not a credential one, and the intent is
+    never ambiguous: a percent-encoded copy of a URL is still that URL.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql%3A%2F%2Fpostgres.abcdefghij%3AsHn7bKLKsqRI8aG7"
+        "%40aws-0-eu-west-2.pooler.supabase.com%3A6543%2Fpostgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_host"] == "aws-0-eu-west-2.pooler.supabase.com"
+    assert body["database_user"] == "postgres.abcdefghij"
+    # The decoded password is 16 characters - the length the URI actually carries.
+    assert body["database_password_length"] == 16
+    assert body["database_url_malformed"] is False
+
+
+async def test_health_flags_a_partially_encoded_url(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An encoded @ before the host turns the host into part of the username.
+
+    That fails with a password error even though the password was never the
+    problem, so it has to be reported as a structural fault.
+    """
+    monkeypatch.setenv(
+        "SUPABASE_DB_URL",
+        "postgresql://postgres.abcdefghij:sHn7bKLKsqRI8aG7"
+        "%40aws-0-eu-west-2.pooler.supabase.com:6543/postgres",
+    )
+    body = (await client.get("/health")).json()
+    assert body["database_url_malformed"] is True
+
+
+async def test_health_checks_the_jwt_secret_against_the_anon_key(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A wrong secret is silent: sign-in works, then every request is rejected.
+
+    The anon key is a public JWT signed with the same secret, so verifying it
+    settles the question without any credential leaving the process.
+    """
+    import base64
+    import hashlib
+    import hmac
+
+    def b64(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+    def make_anon(secret: str) -> str:
+        header = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+        payload = b64(json.dumps({"role": "anon"}).encode())
+        signature = b64(hmac.new(secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest())
+        return f"{header}.{payload}.{signature}"
+
+    real_secret = "the-projects-real-jwt-secret-0123456789"
+    monkeypatch.setenv("NEXT_PUBLIC_SUPABASE_ANON_KEY", make_anon(real_secret))
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", real_secret)
+    assert (await client.get("/health")).json()["jwt_secret_matches_anon_key"] is True
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "a-completely-different-secret-0000")
+    body = (await client.get("/health")).json()
+    assert body["jwt_secret_matches_anon_key"] is False
+    # The secret itself must never appear in the response.
+    assert "a-completely-different-secret-0000" not in json.dumps(body)
+
+
+async def test_a_booked_brief_counts_its_accepted_quote_everywhere(
+    client: AsyncClient, database_url: str
+) -> None:
+    """The quotes page, the dashboard counter and the brief list must agree.
+
+    They used to disagree: the dashboard counted only status 'sent' and ignored
+    an accepted quote, so a brief that had been booked reported zero quotes
+    ready while its own list entry said one. An accepted quote is actionable
+    even when its validity date has passed - it is the one the buyer chose.
+    """
+    await client.get("/session")  # ensures the seeded buyer's profile exists
+    briefs = (await client.get("/briefs")).json()["briefs"]
+    booked = next(b for b in briefs if b["status"] == "booked")
+    assert booked["quoted_count"] >= 1
+
+    quotes = (await client.get(f"/briefs/{booked['id']}/quotes")).json()
+    assert len(quotes["quotes"]) == booked["quoted_count"]
+
+    dashboard = (await client.get("/dashboard")).json()
+    assert dashboard["quotes_ready"] >= 1
+    assert dashboard["quotes_ready"] >= booked["quoted_count"]
